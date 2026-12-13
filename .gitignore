@@ -15,3 +15,8 @@ website/.astro/
 
 # Built plugin packages (`island-plugin index`); published as release assets, not committed
 examples/plugins/packages/
+
+# Fork: personal notes and local logs stay out of git
+CLAUDE.local.md
+docs/fork/local/
+*.jsonl
