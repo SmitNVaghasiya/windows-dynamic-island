@@ -266,6 +266,10 @@
     permission: {
       // {project}: session's project folder, {tool}: tool name (Bash, Edit…)
       title: "{project} wants to use {tool}",
+      // {project}: session's project folder
+      asks: "{project} asks you",
+      // {project}: session's project folder
+      plan: "{project} has a plan for you",
       // {tool}: tool name
       compact: "Allow {tool}?",
       allow: "Allow",

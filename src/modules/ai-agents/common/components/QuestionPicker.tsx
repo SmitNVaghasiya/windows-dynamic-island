@@ -1,6 +1,9 @@
 import { cn } from "../../../../core/cn";
 import type { AgentQuestion, QuestionAnswers } from "../types";
 
+/** Question text → picked labels (kept as a list: a label may contain ", "). */
+export type Picked = Record<string, string[]>;
+
 /** Fork: Claude Code's multiple-choice questions (`AskUserQuestion`), answered in the island. */
 export function QuestionPicker({
 	questions,
@@ -8,26 +11,23 @@ export function QuestionPicker({
 	onChange,
 }: {
 	questions: AgentQuestion[];
-	answers: QuestionAnswers;
-	onChange: (answers: QuestionAnswers) => void;
+	answers: Picked;
+	onChange: (answers: Picked) => void;
 }) {
 	const toggle = (q: AgentQuestion, label: string) => {
-		const picked = answers[q.question]?.split(", ").filter(Boolean) ?? [];
+		const picked = answers[q.question] ?? [];
 		const next = q.multiSelect
 			? picked.includes(label)
 				? picked.filter((l) => l !== label)
 				: [...picked, label]
 			: [label];
-		const rest = { ...answers };
-		if (next.length) rest[q.question] = next.join(", ");
-		else delete rest[q.question];
-		onChange(rest);
+		onChange({ ...answers, [q.question]: next });
 	};
 
 	return (
 		<div className="flex max-h-48 flex-col gap-2.5 overflow-y-auto [scrollbar-width:none]" data-scroll>
 			{questions.map((q) => {
-				const picked = answers[q.question]?.split(", ") ?? [];
+				const picked = answers[q.question] ?? [];
 				return (
 					<div key={q.question} className="flex flex-col gap-1.5">
 						<span className="text-[12.5px] font-[650] text-text">{q.question}</span>
@@ -55,5 +55,13 @@ export function QuestionPicker({
 }
 
 /** Every question has an answer. */
-export const allAnswered = (questions: AgentQuestion[], answers: QuestionAnswers) =>
-	questions.every((q) => !!answers[q.question]);
+export const allAnswered = (questions: AgentQuestion[], answers: Picked) =>
+	questions.every((q) => !!answers[q.question]?.length);
+
+/** What Claude Code expects: multi-select labels joined with commas. */
+export const joinAnswers = (answers: Picked): QuestionAnswers =>
+	Object.fromEntries(
+		Object.entries(answers)
+			.filter(([, labels]) => labels.length)
+			.map(([q, labels]) => [q, labels.join(", ")]),
+	);

@@ -25,6 +25,7 @@ Error cases: answering in the terminal while the reply box is open → box's req
 - [ ] Reply with text: the `decision` line has your text as `message`.
 - [ ] Answer in the terminal instead: `request` then `ran`, no `decision`.
 - [ ] Turn the toggle off: no new lines are written.
+- [ ] Claude writes a big file: its log line's input is cut with "…".
 - [ ] Ask Claude Code: "read today's claude-log and list commands I allowed more than 3 times".
 Error cases: folder deleted while running → recreated on next line; disk full / file locked → line skipped, app keeps working.
 
@@ -46,7 +47,9 @@ Error cases: answering in the terminal first → island card disappears; very lo
 - [ ] Reply in a card: typing works; Esc gives the keyboard back.
 - [ ] Taskbar moved to the top / display scaling 125% or 150%: stack stays inside the screen at the top-right.
 - [ ] Second monitor: stack follows the monitor the island is on.
-- [ ] Setting off: no cards; the island behaves as before.
+- [ ] Setting off: no cards; the island behaves as before (pops open, reply shortcut opens the island).
+- [ ] Two requests: Ctrl+Alt+Y answers the top card; Ctrl+Alt+R opens the reply box on the top card only.
+- [ ] Reply box open, then answer the request in the terminal: card disappears and the keyboard returns to your app.
 Error cases: many cards → window caps at screen height (scroll inside cards); no notifications access → only Claude cards.
 
 ## D. `cc` launcher + jump to tab

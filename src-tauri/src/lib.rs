@@ -120,9 +120,7 @@ pub fn run() {
             display::spawn_placement(handle.clone());
 
             // Fork: the top-right notification stack.
-            if let Err(e) = corner::create(&handle) {
-                log::error!("corner window: {e}");
-            }
+            corner::setup(&handle);
             tray::setup(&handle)?;
             tray::enable_autostart_on_first_run(&handle);
             updater::spawn(handle.clone());

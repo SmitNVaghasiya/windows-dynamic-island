@@ -12,6 +12,10 @@ use crate::settings::Settings;
 
 /// Read by the frontend too (`ai-agents/settings.ts`).
 const ENABLED_KEY: &str = "agents.commandLog";
+/// Longer inputs (a whole file in `Write`) are cut to this many characters.
+const MAX_INPUT_CHARS: usize = 2000;
+/// Day files older than this are deleted.
+const KEEP_DAYS: u64 = 60;
 
 pub fn dir(app: &AppHandle) -> Option<PathBuf> {
     Some(app.path().app_data_dir().ok()?.join("claude-log"))
@@ -37,8 +41,39 @@ pub fn hook_entry(v: &Value) -> Option<Value> {
         "session": v["session_id"],
         "cwd": v["cwd"],
         "tool": v["tool_name"],
-        "input": v["tool_input"],
+        "input": short(&v["tool_input"]),
     }))
+}
+
+/// The input as is, or cut to a string when it's long.
+pub fn short(input: &Value) -> Value {
+    let text = input.to_string();
+    if text.chars().count() <= MAX_INPUT_CHARS {
+        return input.clone();
+    }
+    json!(format!(
+        "{}…",
+        text.chars().take(MAX_INPUT_CHARS).collect::<String>()
+    ))
+}
+
+/// Deletes day files older than `KEEP_DAYS` (run when a new day starts).
+fn prune(dir: &std::path::Path) {
+    let max_age = std::time::Duration::from_secs(KEEP_DAYS * 86_400);
+    let Ok(entries) = std::fs::read_dir(dir) else {
+        return;
+    };
+    for entry in entries.flatten() {
+        let old = entry
+            .metadata()
+            .and_then(|m| m.modified())
+            .ok()
+            .and_then(|t| t.elapsed().ok())
+            .is_some_and(|age| age > max_age);
+        if old && entry.path().extension().is_some_and(|e| e == "jsonl") {
+            let _ = std::fs::remove_file(entry.path());
+        }
+    }
 }
 
 /// Appends `entry` with the local time; failures only reach the log file.
@@ -50,6 +85,9 @@ pub fn write(app: &AppHandle, mut entry: Value) {
     let now = chrono::Local::now();
     entry["time"] = json!(now.to_rfc3339());
     let path = dir.join(format!("{}.jsonl", now.format("%Y-%m-%d")));
+    if !path.exists() {
+        prune(&dir);
+    }
     let result = std::fs::create_dir_all(&dir).and_then(|_| {
         let mut file = std::fs::OpenOptions::new()
             .create(true)
@@ -81,5 +119,11 @@ mod tests {
         );
         assert!(hook_entry(&json!({ "hook_event_name": "Stop" })).is_none());
         assert!(hook_entry(&Value::Null).is_none());
+        let long = json!({ "content": "x".repeat(5000) });
+        assert!(short(&long).as_str().unwrap().ends_with('…'));
+        assert_eq!(
+            short(&json!({ "command": "ls" })),
+            json!({ "command": "ls" })
+        );
     }
 }

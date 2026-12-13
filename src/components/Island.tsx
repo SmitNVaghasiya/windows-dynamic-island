@@ -24,6 +24,7 @@ import { cn } from "../core/cn";
 import { useSyncLocale } from "../core/i18n";
 import { type IslandApi, IslandContext } from "../core/island";
 import { setIslandControls } from "../core/plugins/host";
+import { useSetting } from "../core/settings";
 import { useDock } from "../core/useDock";
 import { useGlass } from "../core/useGlass";
 import { useHitRects } from "../core/useHitRects";
@@ -31,6 +32,7 @@ import { useIslandController } from "../core/useIslandController";
 import { useIslandDrag } from "../core/useIslandDrag";
 import { modules } from "../modules";
 import { replyRequest } from "../modules/ai-agents/common/components/PermissionPrompt";
+import { agentSettings } from "../modules/ai-agents/settings";
 import { requestAskFocus } from "../modules/ask/store";
 import { requestFindFocus } from "../modules/find/store";
 import { AmbientBubbles, SecondaryBubble } from "./island/Bubbles";
@@ -79,7 +81,9 @@ export function Island() {
 
 	// Global shortcut: the page opens (controller) and its input takes the keyboard.
 	useTauriEvent("island://ask", requestAskFocus);
-	useTauriEvent("island://permission-reply", () => replyRequest.set(true));
+	// Fork: with the corner stack on, the corner window takes the reply.
+	const corner = useSetting(agentSettings.corner);
+	useTauriEvent("island://permission-reply", () => !corner && replyRequest.set(true));
 	useTauriEvent("island://find", requestFindFocus);
 
 	const api: IslandApi = useMemo(

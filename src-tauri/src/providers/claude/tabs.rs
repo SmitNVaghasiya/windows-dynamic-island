@@ -46,6 +46,9 @@ pub fn select(title: &str) -> Result<bool, String> {
         TreeScope_Descendants, UIA_ClassNamePropertyId, UIA_ControlTypePropertyId,
         UIA_NamePropertyId, UIA_SelectionItemPatternId, UIA_TabItemControlTypeId,
     };
+    use windows::Win32::UI::Input::KeyboardAndMouse::{
+        KEYBD_EVENT_FLAGS, KEYEVENTF_KEYUP, VK_MENU, keybd_event,
+    };
     use windows::Win32::UI::WindowsAndMessaging::{
         IsIconic, SW_RESTORE, SetForegroundWindow, ShowWindow,
     };
@@ -94,6 +97,10 @@ pub fn select(title: &str) -> Result<bool, String> {
             if IsIconic(hwnd).as_bool() {
                 let _ = ShowWindow(hwnd, SW_RESTORE);
             }
+            // The island never holds the foreground; a tapped Alt lets Windows
+            // hand it over instead of only flashing the taskbar button.
+            keybd_event(VK_MENU.0 as u8, 0, KEYBD_EVENT_FLAGS(0), 0);
+            keybd_event(VK_MENU.0 as u8, 0, KEYEVENTF_KEYUP, 0);
             let _ = SetForegroundWindow(hwnd);
             return Ok(true);
         }

@@ -4,8 +4,8 @@ import { command, isTauri } from "../../../../core/bridge";
 import { useT } from "../../../../core/i18n";
 import { createStore, useIsland } from "../../../../core/island";
 import { formatAgo } from "../format";
-import type { AgentSessionRef, PermissionDecision, QuestionAnswers } from "../types";
-import { allAnswered, QuestionPicker } from "./QuestionPicker";
+import type { AgentSessionRef, PermissionDecision } from "../types";
+import { allAnswered, joinAnswers, type Picked, QuestionPicker } from "./QuestionPicker";
 import { StatusGlyph } from "./StatusGlyph";
 
 /** Fork: shown in the top-right corner window, which takes the keyboard itself. */
@@ -19,7 +19,18 @@ export const replyRequest = createStore(false);
  * and Allow / Always / Deny. Answering in the terminal or the editor still
  * works; the request then just goes away.
  */
-export function PermissionPrompt({ item, now, more }: { item: AgentSessionRef; now: number; more: number }) {
+export function PermissionPrompt({
+	item,
+	now,
+	more,
+	primary = true,
+}: {
+	item: AgentSessionRef;
+	now: number;
+	more: number;
+	/** Fork: the card the reply shortcut opens (the oldest request). */
+	primary?: boolean;
+}) {
 	const t = useT();
 	const { agent, session } = item;
 	// biome-ignore lint/style/noNonNullAssertion: only rendered for sessions with a pending permission
@@ -32,7 +43,7 @@ export function PermissionPrompt({ item, now, more }: { item: AgentSessionRef; n
 	const [replying, setReplying] = useState(false);
 	const [reply, setReply] = useState("");
 	// Fork: questions to answer / a plan to approve instead of a yes/no.
-	const [answers, setAnswers] = useState<QuestionAnswers>({});
+	const [answers, setAnswers] = useState<Picked>({});
 	const questions = request.questions ?? null;
 	const canAllow = !questions || allAnswered(questions, answers);
 
@@ -45,10 +56,21 @@ export function PermissionPrompt({ item, now, more }: { item: AgentSessionRef; n
 	const replyPending = replyRequest.use();
 	// biome-ignore lint/correctness/useExhaustiveDependencies: runs only when a reply request arrives
 	useEffect(() => {
-		if (!replyPending) return;
+		if (!replyPending || !primary) return;
 		replyRequest.set(false);
 		openReply();
 	}, [replyPending]);
+
+	// Answered elsewhere while typing: give the keyboard back.
+	const replyingRef = useRef(false);
+	replyingRef.current = replying;
+	// biome-ignore lint/correctness/useExhaustiveDependencies: unmount only
+	useEffect(
+		() => () => {
+			if (replyingRef.current) closeReply();
+		},
+		[],
+	);
 
 	function closeReply() {
 		setReplying(false);
@@ -60,22 +82,27 @@ export function PermissionPrompt({ item, now, more }: { item: AgentSessionRef; n
 	function onReplyKey(e: KeyboardEvent<HTMLTextAreaElement>) {
 		if (e.key === "Enter" && !e.shiftKey) {
 			e.preventDefault();
-			if (reply.trim()) decide("deny", reply).then(closeReply);
+			if (reply.trim())
+				decide("deny", reply).then((ok) => {
+					if (ok) closeReply();
+				});
 		} else if (e.key === "Escape") {
 			e.preventDefault();
 			closeReply();
 		}
 	}
 
-	const decide = async (decision: PermissionDecision, message?: string) => {
-		if (!agent.decide) return;
+	const decide = async (decision: PermissionDecision, message?: string): Promise<boolean> => {
+		if (!agent.decide) return false;
 		setBusy(decision);
 		setError(null);
 		try {
-			await agent.decide(session, decision, message, questions ? answers : undefined);
+			await agent.decide(session, decision, message, questions ? joinAnswers(answers) : undefined);
+			return true;
 		} catch (e) {
 			setError(String(e));
 			setBusy(null);
+			return false;
 		}
 	};
 
@@ -87,7 +114,10 @@ export function PermissionPrompt({ item, now, more }: { item: AgentSessionRef; n
 			<div className="flex min-w-0 items-center gap-2">
 				<StatusGlyph agent={agent} status="waiting" size={16} />
 				<span className="min-w-0 flex-1 truncate text-[14px] font-[650]">
-					{t("agents.permission.title", { project: session.title || agent.name, tool: request.tool })}
+					{t(
+						questions ? "agents.permission.asks" : request.plan ? "agents.permission.plan" : "agents.permission.title",
+						{ project: session.title || agent.name, tool: request.tool },
+					)}
 				</span>
 				{more > 0 && (
 					<span className="flex-none rounded-full bg-[rgba(255,189,46,0.16)] px-2 py-px text-[11px] font-bold text-warn">
@@ -131,7 +161,7 @@ export function PermissionPrompt({ item, now, more }: { item: AgentSessionRef; n
 			<div className="flex items-center gap-2">
 				<button
 					type="button"
-					className="h-7 rounded-[14px] px-3.5 text-[12px] font-bold transition-[filter,background] duration-150 disabled:opacity-55 bg-(--agent) text-white enabled:hover:brightness-112"
+					className="h-7 rounded-[14px] px-3.5 whitespace-nowrap text-[12px] font-bold transition-[filter,background] duration-150 disabled:opacity-55 bg-(--agent) text-white enabled:hover:brightness-112"
 					disabled={!!busy || !canAllow}
 					onClick={() => decide("allow")}
 				>
@@ -148,7 +178,7 @@ export function PermissionPrompt({ item, now, more }: { item: AgentSessionRef; n
 				{request.always && !questions && !request.plan && (
 					<button
 						type="button"
-						className="h-7 rounded-[14px] px-3.5 text-[12px] font-bold transition-[filter,background] duration-150 disabled:opacity-55 bg-white/10 text-text enabled:hover:bg-white/18"
+						className="h-7 rounded-[14px] px-3.5 whitespace-nowrap text-[12px] font-bold transition-[filter,background] duration-150 disabled:opacity-55 bg-white/10 text-text enabled:hover:bg-white/18"
 						disabled={!!busy}
 						title={t("agents.permission.alwaysTitle", { rule: request.always })}
 						onClick={() => decide("always")}
@@ -158,7 +188,7 @@ export function PermissionPrompt({ item, now, more }: { item: AgentSessionRef; n
 				)}
 				<button
 					type="button"
-					className="h-7 rounded-[14px] px-3.5 text-[12px] font-bold transition-[filter,background] duration-150 disabled:opacity-55 text-[#ff453a] enabled:hover:bg-[rgba(255,69,58,0.14)]"
+					className="h-7 rounded-[14px] px-3.5 whitespace-nowrap text-[12px] font-bold transition-[filter,background] duration-150 disabled:opacity-55 text-[#ff453a] enabled:hover:bg-[rgba(255,69,58,0.14)]"
 					disabled={!!busy}
 					onClick={() => decide("deny")}
 				>
@@ -167,7 +197,7 @@ export function PermissionPrompt({ item, now, more }: { item: AgentSessionRef; n
 				{!replying && (
 					<button
 						type="button"
-						className="h-7 rounded-[14px] px-3.5 text-[12px] font-bold transition-[filter,background] duration-150 disabled:opacity-55 bg-white/10 text-text enabled:hover:bg-white/18"
+						className="h-7 rounded-[14px] px-3.5 whitespace-nowrap text-[12px] font-bold transition-[filter,background] duration-150 disabled:opacity-55 bg-white/10 text-text enabled:hover:bg-white/18"
 						disabled={!!busy}
 						onClick={openReply}
 					>
@@ -177,7 +207,9 @@ export function PermissionPrompt({ item, now, more }: { item: AgentSessionRef; n
 				{error ? (
 					<span className="ml-auto truncate text-[11px] text-[#ff453a]">{error}</span>
 				) : (
-					<span className="ml-auto truncate text-[11px] text-text-faint">{t("agents.permission.hint")}</span>
+					!inCorner && (
+						<span className="ml-auto truncate text-[11px] text-text-faint">{t("agents.permission.hint")}</span>
+					)
 				)}
 			</div>
 		</div>

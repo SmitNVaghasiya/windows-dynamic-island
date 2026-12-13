@@ -36,7 +36,7 @@ export function CornerApp() {
 	const add = (card: InfoCard) =>
 		setInfo((list) => [card, ...list.filter((c) => c.key !== card.key)].slice(0, MAX_INFO));
 
-	useTauriEvent("island://permission-reply", () => replyRequest.set(true));
+	useTauriEvent("island://permission-reply", () => enabled && replyRequest.set(true));
 
 	// A session that just finished.
 	const statuses = useRef(new Map<string, string>());
@@ -75,7 +75,12 @@ export function CornerApp() {
 		}
 	}, [notifications]);
 
-	const asking = enabled ? snapshot.sessions.filter((s) => s.permission) : [];
+	// Oldest first, like the backend: the shortcuts answer the top card.
+	const asking = enabled
+		? snapshot.sessions
+				.filter((s) => s.permission)
+				.sort((a, b) => (a.permission?.since ?? 0) - (b.permission?.since ?? 0))
+		: [];
 	const cards = enabled ? info : [];
 
 	// Keep the window exactly as tall as the stack (0 hides it).
@@ -92,9 +97,9 @@ export function CornerApp() {
 
 	return (
 		<div ref={stack} className="flex w-full flex-col gap-2">
-			{asking.map((session) => (
+			{asking.map((session, i) => (
 				<div key={session.permission?.id} className="rounded-[20px] bg-black/92">
-					<PermissionPrompt item={{ agent: claudeAgent, session }} now={now} more={0} />
+					<PermissionPrompt item={{ agent: claudeAgent, session }} now={now} more={0} primary={i === 0} />
 				</div>
 			))}
 			{cards.map((card) => (

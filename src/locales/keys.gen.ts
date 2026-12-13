@@ -156,6 +156,8 @@ export type MessageKey =
 	| "agents.approveInIsland.label"
 	| "agents.approveInIsland.desc"
 	| "agents.permission.title"
+	| "agents.permission.asks"
+	| "agents.permission.plan"
 	| "agents.permission.compact"
 	| "agents.permission.allow"
 	| "agents.permission.always"

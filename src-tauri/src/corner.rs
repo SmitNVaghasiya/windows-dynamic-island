@@ -4,15 +4,51 @@
 //! window that tall, pinned to the top-right of the work area (the screen
 //! minus the taskbar), or hidden when there's nothing to show.
 
-use tauri::{AppHandle, LogicalSize, Manager, PhysicalPosition, WebviewUrl, WebviewWindowBuilder};
+use tauri::{
+    AppHandle, Listener, LogicalSize, Manager, PhysicalPosition, WebviewUrl, WebviewWindowBuilder,
+};
 
 pub const CORNER_LABEL: &str = "corner";
 /// Logical px.
 const WIDTH: f64 = 380.0;
 const MARGIN: f64 = 12.0;
 
-/// Created hidden at startup; shown once it has cards.
-pub fn create(app: &AppHandle) -> tauri::Result<()> {
+/// The "Notifications in the top-right corner" setting (`ai-agents/settings.ts`).
+const ENABLED_KEY: &str = "agents.corner";
+
+/// Keeps the window in step with the setting, now and whenever it changes:
+/// no window (and no webview memory) while it's off.
+pub fn setup(app: &AppHandle) {
+    sync(app);
+    let handle = app.clone();
+    app.listen(crate::settings::CHANGED_EVENT, move |_| sync(&handle));
+}
+
+fn sync(app: &AppHandle) {
+    let on = app
+        .state::<crate::settings::Settings>()
+        .get(ENABLED_KEY)
+        .and_then(|v| v.as_bool())
+        .unwrap_or(true);
+    match (on, app.get_webview_window(CORNER_LABEL)) {
+        (true, None) => {
+            // Building a webview from an event handler can deadlock on Windows.
+            let app = app.clone();
+            std::thread::spawn(move || {
+                if let Err(e) = create(&app) {
+                    log::error!("corner window: {e}");
+                }
+            });
+        }
+        (false, Some(win)) => {
+            let _ = win.close();
+        }
+        _ => {}
+    }
+}
+
+/// Created hidden; shown once it has cards.
+fn create(app: &AppHandle) -> tauri::Result<()> {
     WebviewWindowBuilder::new(app, CORNER_LABEL, WebviewUrl::App("index.html".into()))
         .title("Island for Windows — Notifications")
         .inner_size(WIDTH, 1.0)
@@ -49,8 +85,6 @@ pub fn corner_resize(app: AppHandle, height: f64) -> Result<(), String> {
     let scale = monitor.scale_factor();
     let area = monitor.work_area();
     let max_height = area.size.height as f64 / scale - 2.0 * MARGIN;
-    win.set_size(LogicalSize::new(WIDTH, height.min(max_height)))
-        .map_err(e)?;
     let (x, y) = top_right(
         (area.position.x, area.position.y),
         area.size.width,
@@ -58,7 +92,10 @@ pub fn corner_resize(app: AppHandle, height: f64) -> Result<(), String> {
         MARGIN,
         scale,
     );
+    // Move first: on a screen with another scaling, the size then follows it.
     win.set_position(PhysicalPosition::new(x, y)).map_err(e)?;
+    win.set_size(LogicalSize::new(WIDTH, height.min(max_height)))
+        .map_err(e)?;
     if !win.is_visible().map_err(e)? {
         win.show().map_err(e)?;
     }

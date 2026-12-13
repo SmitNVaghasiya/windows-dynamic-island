@@ -165,7 +165,9 @@ pub fn decide_oldest(ctx: &Ctx, decision: Decision) -> Result<(), String> {
         .pending
         .lock()
         .unwrap()
-        .first()
+        .iter()
+        // A question needs picked answers: Allow skips it, Deny can still skip it.
+        .find(|p| decision == Decision::Deny || p.view.tool != ASK_TOOL)
         .map(|p| p.view.id.clone())
         .ok_or("nothing to answer")?;
     decide(ctx, &id, decision, None, None)
@@ -200,8 +202,8 @@ pub fn decide(
             "kind": "decision",
             "session": session_id,
             "tool": pending.view.tool,
-            "input": pending.input,
-            "decision": body["hookSpecificOutput"]["decision"],
+            "input": command_log::short(&pending.input),
+            "decision": command_log::short(&body["hookSpecificOutput"]["decision"]),
         }),
     );
     respond(pending.request, &body);
