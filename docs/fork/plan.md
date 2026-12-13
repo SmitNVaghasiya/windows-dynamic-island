@@ -12,7 +12,7 @@ Base: upstream HeyyCzer/windows-dynamic-island v0.6.3 (commit 918a6ca).
 | 5 | B. Permission and command log (JSONL per day) | built, awaiting test |
 | 6 | E. Answer questions and plan approvals | built, awaiting test |
 | 7 | C. Top-right notification stack (all notifications as cards) | built, awaiting test |
-| 8 | D. `cc` launcher + jump to the exact Windows Terminal tab | todo |
+| 8 | D. `cc` launcher + jump to the exact Windows Terminal tab | built, awaiting test |
 | 9 | Checks, reviewer pass, testing checklist | todo |
 
 Order: A, B, E, C, D (safest first, most Windows-specific last).

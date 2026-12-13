@@ -14,9 +14,8 @@ export const claudeAgent: AgentDefinition = {
 	Icon: ClaudeIcon,
 	useAgent: useClaude,
 	usageUrl: "https://claude.ai/settings/usage",
-	openSession: (session) => {
-		if (session.cwd) providerAction("claude", "openProject", session.cwd);
-	},
+	// Fork: jumps to the session's terminal tab when it was started with `cc`.
+	openSession: (session) => providerAction("claude", "openSession", { id: session.id, cwd: session.cwd }),
 	decide: (session, decision, message, answers) =>
 		providerAction("claude", "permission", { id: session.permission?.id, decision, message, answers }),
 	SettingsSection: ClaudeSettings,

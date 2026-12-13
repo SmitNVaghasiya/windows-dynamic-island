@@ -19,6 +19,7 @@ pub mod integration;
 pub(crate) mod permissions;
 mod sounds;
 pub mod statusline;
+mod tabs;
 mod transcripts;
 mod usage;
 
@@ -370,6 +371,23 @@ impl Provider for ClaudeProvider {
             .clone()
             .ok_or("claude provider not started")?;
         match action {
+            // Fork: clicking a session started with `cc` jumps to its terminal
+            // tab; otherwise its project opens in VS Code, as before.
+            "openSession" => {
+                let id = payload["id"].as_str().unwrap_or_default().to_string();
+                let cwd = payload["cwd"].as_str().unwrap_or_default().to_string();
+                std::thread::spawn(move || {
+                    let jumped = tabs::title_of(&id).is_some_and(|title| {
+                        tabs::select(&title)
+                            .inspect_err(|e| log::warn!("terminal tab: {e}"))
+                            .unwrap_or(false)
+                    });
+                    if !jumped && !cwd.is_empty() {
+                        crate::settings::open_url(&vscode_url(&cwd));
+                    }
+                });
+                return Ok(Value::Null);
+            }
             // Clicking a session opens its project in VS Code.
             "openProject" => {
                 let cwd = payload.as_str().unwrap_or_default();

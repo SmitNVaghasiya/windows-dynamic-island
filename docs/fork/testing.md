@@ -48,3 +48,14 @@ Error cases: answering in the terminal first → island card disappears; very lo
 - [ ] Second monitor: stack follows the monitor the island is on.
 - [ ] Setting off: no cards; the island behaves as before.
 Error cases: many cards → window caps at screen height (scroll inside cards); no notifications access → only Claude cards.
+
+## D. `cc` launcher + jump to tab
+Setup: copy `scripts/fork/cc.ps1` and `cc.cmd` to a folder on PATH; open a new terminal.
+- [ ] In a project folder run `cc research`: a new tab "project - research" opens with Claude running.
+- [ ] `cc` twice: tabs "project-1" and "project-2".
+- [ ] Switch to another tab/app, click the "research" session in the island: that exact tab is selected and its window comes to the front.
+- [ ] Session started with plain `claude`: click opens the project in VS Code (as before).
+- [ ] In the cc tab run /clear, then click the session again: still jumps to the tab.
+- [ ] Two Terminal windows (one per screen): click jumps to the right window and tab without moving it.
+- [ ] Terminal minimised: click restores it on the right tab.
+Error cases: tab closed → falls back to VS Code; renamed tab → falls back to VS Code; `wt.exe` missing → `cc` prints an error.

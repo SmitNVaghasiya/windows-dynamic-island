@@ -29,3 +29,10 @@ For each feature: what it does, its settings, and every upstream file it touches
 - It never steals focus; the Reply box makes it focusable for typing, then gives focus back.
 - Setting: AI Agents → "Notifications in the top-right corner" (default on). While on, the island doesn't pop open for waiting/finished agents.
 - Upstream files touched: `src-tauri/src/lib.rs` (`mod corner`, create at startup, 2 commands), `src-tauri/capabilities/default.json` (window label), `src/main.tsx` (route), `src/core/useIslandController.ts`, `ai-agents/index.tsx` (no peek with corner on; taller prompt for questions/plans), `ai-agents/settings.ts`, `PermissionPrompt.tsx` (keyboard in corner), `en.json5`. New: `src-tauri/src/corner.rs`, `src/corner/CornerApp.tsx`.
+
+## D. `cc` launcher + jump to the terminal tab
+- `cc [label] [claude args]` opens a new Windows Terminal tab titled `<project> - <label>` (or `<project>-N`) and starts Claude Code there with a `SessionStart` hook that records `%LOCALAPPDATA%\island-cc\tabs\<session id>.txt` = tab title (covers /clear and resume too).
+- Clicking a session in the island: if it has a recorded tab, UI Automation selects that tab in whichever Terminal window and brings it forward; otherwise the project opens in VS Code as before.
+- Install (once): copy `scripts/fork/cc.ps1` and `cc.cmd` into a folder on your PATH (e.g. `%USERPROFILE%\bin`). Rename both if `cc` clashes with another tool.
+- Upstream files touched: `claude/mod.rs` (`mod tabs`, `openSession` action), `src-tauri/Cargo.toml` (`Win32_UI_Accessibility` feature), `ai-agents/claude/index.tsx` (`openSession`). New: `claude/tabs.rs`, `scripts/fork/cc.ps1`, `scripts/fork/cc.cmd`.
+- v2 idea: find the tab without `cc`.
