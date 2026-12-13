@@ -3,7 +3,7 @@ import { Card } from "../../components/ui/card";
 import { useT } from "../../core/i18n";
 import { useAllModules } from "../../core/plugins/modules";
 import { isRunnable, pluginKey, pluginShortcutId, usePlugins } from "../../core/plugins/store";
-import { moduleShortcutId } from "../../core/shortcuts";
+import { moduleShortcutId, PERMISSION_SHORTCUTS } from "../../core/shortcuts";
 import { Lead, Title } from "../components/Heading";
 import { ShortcutRow } from "../components/ShortcutRow";
 
@@ -39,6 +39,12 @@ export function ShortcutsPage({ values }: { values: Record<string, unknown> }) {
 						/>
 					)),
 				)}
+			</Card>
+			<Lead>{t("shortcuts.permissionDesc")}</Lead>
+			<Card>
+				{PERMISSION_SHORTCUTS.map((id) => (
+					<ShortcutRow key={id} id={id} values={values} label={t(`shortcuts.${id}`)} hint={false} />
+				))}
 			</Card>
 		</>
 	);

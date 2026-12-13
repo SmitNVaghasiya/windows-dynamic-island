@@ -14,11 +14,12 @@
 
 use std::io::{Read, Seek, SeekFrom};
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
 use serde::Serialize;
 use serde_json::{Value, json};
-use tauri::Manager;
+use tauri::{Emitter, Manager};
 use tiny_http::{Header, Request, Response};
 
 use super::activity::Activity;
@@ -36,6 +37,22 @@ const TRANSCRIPT_TAIL: u64 = 512 * 1024;
 const NOT_APPROVABLE: &[&str] = &["AskUserQuestion", "ExitPlanMode"];
 const DETAIL_CHARS: usize = 400;
 const DENY_MESSAGE: &str = "The user denied this from Island for Windows.";
+/// Fork: emitted when the allow/deny/reply shortcuts turn on or off.
+pub const KEYS_EVENT: &str = "island://permission-keys";
+/// Fork: a request is waiting, so its shortcuts are registered.
+static KEYS_ACTIVE: AtomicBool = AtomicBool::new(false);
+
+pub fn keys_active() -> bool {
+    KEYS_ACTIVE.load(Ordering::SeqCst)
+}
+
+/// Fork: the shortcuts only exist while something waits for an answer.
+fn update_keys(ctx: &Ctx) {
+    let active = !ctx.pending.lock().unwrap().is_empty();
+    if KEYS_ACTIVE.swap(active, Ordering::SeqCst) != active {
+        let _ = ctx.hub.app().emit(KEYS_EVENT, active);
+    }
+}
 
 /// What the island shows for a pending request.
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -123,12 +140,30 @@ pub fn hold(ctx: &Ctx, v: &Value, request: Request) -> Option<Request> {
     };
     ctx.pending.lock().unwrap().push(pending);
     sync(ctx, session_id);
+    update_keys(ctx);
     ctx.publish();
     None
 }
 
-/// The island's answer.
-pub fn decide(ctx: &Ctx, id: &str, decision: Decision) -> Result<(), String> {
+/// Fork: a shortcut answers the oldest waiting request.
+pub fn decide_oldest(ctx: &Ctx, decision: Decision) -> Result<(), String> {
+    let id = ctx
+        .pending
+        .lock()
+        .unwrap()
+        .first()
+        .map(|p| p.view.id.clone())
+        .ok_or("nothing to answer")?;
+    decide(ctx, &id, decision, None)
+}
+
+/// The island's answer. `message` (fork) is the user's typed reply on Deny.
+pub fn decide(
+    ctx: &Ctx,
+    id: &str,
+    decision: Decision,
+    message: Option<&str>,
+) -> Result<(), String> {
     let pending = {
         let mut list = ctx.pending.lock().unwrap();
         let i = list
@@ -138,7 +173,7 @@ pub fn decide(ctx: &Ctx, id: &str, decision: Decision) -> Result<(), String> {
         list.remove(i)
     };
     let session_id = pending.session_id.clone();
-    let body = decision_body(decision, &pending.suggestions);
+    let body = decision_body(decision, &pending.suggestions, message);
     respond(pending.request, &body);
     {
         let mut store = ctx.store.lock().unwrap();
@@ -149,6 +184,7 @@ pub fn decide(ctx: &Ctx, id: &str, decision: Decision) -> Result<(), String> {
         }
     }
     sync(ctx, &session_id);
+    update_keys(ctx);
     ctx.publish();
     Ok(())
 }
@@ -199,6 +235,7 @@ fn release(ctx: &Ctx, matches: impl Fn(&Pending) -> bool) {
     for s in &sessions {
         sync(ctx, s);
     }
+    update_keys(ctx);
     ctx.publish();
 }
 
@@ -333,7 +370,7 @@ fn same_input(a: &Value, b: &Value) -> bool {
     a == b || within(a, b) || within(b, a)
 }
 
-fn decision_body(decision: Decision, suggestions: &Value) -> Value {
+fn decision_body(decision: Decision, suggestions: &Value, message: Option<&str>) -> Value {
     let decision = match decision {
         Decision::Allow => json!({ "behavior": "allow" }),
         // The same rules the dialog's "don't ask again" would save.
@@ -341,7 +378,10 @@ fn decision_body(decision: Decision, suggestions: &Value) -> Value {
             json!({ "behavior": "allow", "updatedPermissions": suggestions })
         }
         Decision::Always => json!({ "behavior": "allow" }),
-        Decision::Deny => json!({ "behavior": "deny", "message": DENY_MESSAGE }),
+        Decision::Deny => json!({
+            "behavior": "deny",
+            "message": message.map(str::trim).filter(|m| !m.is_empty()).unwrap_or(DENY_MESSAGE),
+        }),
     };
     json!({ "hookSpecificOutput": { "hookEventName": "PermissionRequest", "decision": decision } })
 }
@@ -472,19 +512,25 @@ mod tests {
     #[test]
     fn decisions() {
         let suggestions = json!(["Bash(npm test)"]);
-        let d = |x| decision_body(x, &suggestions)["hookSpecificOutput"]["decision"].clone();
+        let d = |x| decision_body(x, &suggestions, None)["hookSpecificOutput"]["decision"].clone();
         assert_eq!(d(Decision::Allow), json!({ "behavior": "allow" }));
         assert_eq!(
             d(Decision::Always),
             json!({ "behavior": "allow", "updatedPermissions": ["Bash(npm test)"] })
         );
         assert_eq!(d(Decision::Deny)["behavior"], "deny");
+        assert_eq!(d(Decision::Deny)["message"], DENY_MESSAGE);
+        let reply = |m| {
+            decision_body(Decision::Deny, &suggestions, m)["hookSpecificOutput"]["decision"]["message"].clone()
+        };
+        assert_eq!(reply(Some("  use pnpm  ")), "use pnpm");
+        assert_eq!(reply(Some("   ")), DENY_MESSAGE);
         assert_eq!(
-            decision_body(Decision::Always, &Value::Null)["hookSpecificOutput"]["decision"],
+            decision_body(Decision::Always, &Value::Null, None)["hookSpecificOutput"]["decision"],
             json!({ "behavior": "allow" })
         );
         assert_eq!(
-            decision_body(Decision::Allow, &suggestions)["hookSpecificOutput"]["hookEventName"],
+            decision_body(Decision::Allow, &suggestions, None)["hookSpecificOutput"]["hookEventName"],
             "PermissionRequest"
         );
     }

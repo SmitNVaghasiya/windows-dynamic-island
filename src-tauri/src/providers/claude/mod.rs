@@ -15,7 +15,7 @@
 pub mod activity;
 mod hooks;
 pub mod integration;
-mod permissions;
+pub(crate) mod permissions;
 mod sounds;
 pub mod statusline;
 mod transcripts;
@@ -301,6 +301,15 @@ pub fn handle_hook(payload: &Value) {
     }
 }
 
+/// Fork: the allow/deny shortcuts answer the oldest waiting request.
+pub fn answer_oldest(decision: permissions::Decision) {
+    if let Some(ctx) = CTX.get()
+        && let Err(e) = permissions::decide_oldest(ctx, decision)
+    {
+        log::warn!("permission shortcut: {e}");
+    }
+}
+
 /// `vscode://file/C:/path/to/project`
 pub(crate) fn vscode_url(cwd: &str) -> String {
     let path = cwd.replace('\\', "/");
@@ -375,7 +384,7 @@ impl Provider for ClaudeProvider {
                     .as_str()
                     .and_then(permissions::Decision::parse)
                     .ok_or("bad decision")?;
-                permissions::decide(&ctx, id, decision)?;
+                permissions::decide(&ctx, id, decision, payload["message"].as_str())?;
                 return Ok(Value::Null);
             }
             "testSound" => {

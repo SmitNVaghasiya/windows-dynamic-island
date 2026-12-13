@@ -19,7 +19,7 @@ export interface AgentDefinition {
 	/** Opens a session (e.g. its project in the editor). */
 	openSession?: (session: AgentSession) => void;
 	/** Answers a session's pending permission request from the island. */
-	decide?: (session: AgentSession, decision: PermissionDecision) => Promise<unknown>;
+	decide?: (session: AgentSession, decision: PermissionDecision, message?: string) => Promise<unknown>;
 	/** Agent-specific block in the settings window (integration setup…). */
 	SettingsSection?: ComponentType;
 }

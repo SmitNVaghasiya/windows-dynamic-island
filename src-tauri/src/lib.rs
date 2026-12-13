@@ -66,6 +66,9 @@ pub fn run() {
                             providers::shortcuts::ShortcutTarget::Event(event) => {
                                 open_page(app, event)
                             }
+                            providers::shortcuts::ShortcutTarget::Permission(decision) => {
+                                providers::claude::answer_oldest(decision)
+                            }
                             providers::shortcuts::ShortcutTarget::Module(id) => {
                                 open_module(app, &id)
                             }

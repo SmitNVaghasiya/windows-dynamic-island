@@ -8,7 +8,7 @@ Base: upstream HeyyCzer/windows-dynamic-island v0.6.3 (commit 918a6ca).
 | 1 | Setup: docs, rules, reviewer agent, Ponytail, gitignore | done |
 | 2 | Fork build workflow (installer on every push to main) | done |
 | 3 | Auto-update points at this fork's releases | done (key: see user to-dos) |
-| 4 | A. Typed reply + keyboard shortcuts for permission requests | todo |
+| 4 | A. Typed reply + keyboard shortcuts for permission requests | built, awaiting test |
 | 5 | B. Permission and command log (JSONL per day) | todo |
 | 6 | E. Answer plan approvals (and questions, if hooks allow) | todo |
 | 7 | C. Top-right notification stack (all notifications as cards) | todo |

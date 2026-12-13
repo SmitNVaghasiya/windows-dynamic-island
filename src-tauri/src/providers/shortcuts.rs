@@ -42,6 +42,27 @@ const BUILTIN_ACTIONS: [Action; 2] = [
     },
 ];
 
+/// Fork: answer Claude Code's permission requests. Registered only while one
+/// is waiting (`claude::permissions::keys_active`), so they don't take these
+/// keys from other apps the rest of the time.
+const PERMISSION_ACTIONS: [Action; 3] = [
+    Action {
+        id: "permissionAllow",
+        default: "Ctrl+Alt+Y",
+        fallback: None,
+    },
+    Action {
+        id: "permissionDeny",
+        default: "Ctrl+Alt+N",
+        fallback: None,
+    },
+    Action {
+        id: "permissionReply",
+        default: "Ctrl+Alt+R",
+        fallback: None,
+    },
+];
+
 #[derive(Clone)]
 struct RegisteredShortcut {
     id: String,
@@ -53,6 +74,8 @@ static REGISTERED: Mutex<Vec<RegisteredShortcut>> = Mutex::new(Vec::new());
 
 pub enum ShortcutTarget {
     Event(&'static str),
+    /// Fork: answers the oldest waiting permission request.
+    Permission(super::claude::permissions::Decision),
     Module(String),
     /// Sent to the plugin as `onShortcut(shortcut)`.
     Plugin {
@@ -70,6 +93,13 @@ pub fn event_for(shortcut: &Shortcut) -> Option<ShortcutTarget> {
     match id.as_str() {
         "ask" => Some(ShortcutTarget::Event("island://ask")),
         "find" => Some(ShortcutTarget::Event("island://find")),
+        "permissionAllow" => Some(ShortcutTarget::Permission(
+            super::claude::permissions::Decision::Allow,
+        )),
+        "permissionDeny" => Some(ShortcutTarget::Permission(
+            super::claude::permissions::Decision::Deny,
+        )),
+        "permissionReply" => Some(ShortcutTarget::Event("island://permission-reply")),
         _ => {
             if let Some((plugin, shortcut)) =
                 id.strip_prefix("plugin:").and_then(|p| p.split_once(':'))
@@ -110,6 +140,11 @@ impl Provider for ShortcutsProvider {
         hub.app().listen(settings::CHANGED_EVENT, move |_| {
             let _ = on_settings.send(());
         });
+        let on_permission = tx.clone();
+        hub.app()
+            .listen(super::claude::permissions::KEYS_EVENT, move |_| {
+                let _ = on_permission.send(());
+            });
         let on_plugins = tx.clone();
         hub.app().listen(crate::plugins::CHANGED_EVENT, move |_| {
             let _ = on_plugins.send(());
@@ -153,6 +188,7 @@ struct DesiredShortcut {
 fn desired_shortcuts(app: &tauri::AppHandle, settings: &Settings) -> Vec<DesiredShortcut> {
     let mut actions = BUILTIN_ACTIONS
         .iter()
+        .chain(&PERMISSION_ACTIONS)
         .map(|action| DesiredShortcut {
             id: action.id.to_string(),
             default: Some(action.default.to_string()),
@@ -213,7 +249,8 @@ fn sync(hub: &Hub, paused: bool) {
                 .collect::<Vec<_>>(),
         };
         candidates.retain(|keys| !keys.trim().is_empty());
-        if paused {
+        let waiting_only = PERMISSION_ACTIONS.iter().any(|a| a.id == action.id);
+        if paused || (waiting_only && !super::claude::permissions::keys_active()) {
             candidates.clear();
         }
 

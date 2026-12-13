@@ -273,6 +273,9 @@
       // {rule}: the permission rules that get saved, e.g. "Bash(npm test)"
       alwaysTitle: "Don't ask again for: {rule}",
       deny: "Deny",
+      reply: "Reply",
+      replyPlaceholder: "Tell Claude what to do instead…",
+      replyHint: "Enter sends · Esc cancels",
       // {n}: other requests waiting
       more: "+{n} waiting",
       hint: "or answer in Claude Code",
@@ -659,6 +662,10 @@
     label: "Keyboard shortcut",
     ask: "Open Ask Claude",
     find: "Open Find on screen",
+    permissionAllow: "Allow the waiting Claude Code request",
+    permissionDeny: "Deny the waiting Claude Code request",
+    permissionReply: "Reply to the waiting Claude Code request",
+    permissionDesc: "These only work while Claude Code waits for your answer; the rest of the time the keys stay free for other apps.",
     desc: "Works from anywhere. Click and press the new keys; Esc cancels.",
     press: "Press the keys…",
     off: "Off",

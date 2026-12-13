@@ -24,7 +24,29 @@ export type ShortcutsState = Partial<Record<string, ShortcutStatus>>;
 const BUILTIN_SHORTCUTS: Record<string, SettingDef<string | null> & { fallback: string }> = {
 	ask: { key: "shortcut.ask", label: "shortcuts.ask", default: null, fallback: "Ctrl+Alt+Space" },
 	find: { key: "shortcut.find", label: "shortcuts.find", default: null, fallback: "Ctrl+Alt+F" },
+	// Fork: only active while Claude Code waits for a permission answer.
+	permissionAllow: {
+		key: "shortcut.permissionAllow",
+		label: "shortcuts.permissionAllow",
+		default: null,
+		fallback: "Ctrl+Alt+Y",
+	},
+	permissionDeny: {
+		key: "shortcut.permissionDeny",
+		label: "shortcuts.permissionDeny",
+		default: null,
+		fallback: "Ctrl+Alt+N",
+	},
+	permissionReply: {
+		key: "shortcut.permissionReply",
+		label: "shortcuts.permissionReply",
+		default: null,
+		fallback: "Ctrl+Alt+R",
+	},
 };
+
+/** Fork: the permission shortcuts, listed on the Shortcuts page. */
+export const PERMISSION_SHORTCUTS = ["permissionAllow", "permissionDeny", "permissionReply"] as const;
 
 export function shortcutSetting(id: ShortcutId): SettingDef<string | null> & { fallback: string } {
 	// `plugin:<plugin>:<shortcut>`: a plugin's action, its default from plugin.json.
@@ -58,6 +80,7 @@ export function shortcutStateIds(values: Record<string, unknown>): string[] {
 	return [
 		"ask",
 		"find",
+		...PERMISSION_SHORTCUTS,
 		...Object.keys(values)
 			.filter((key) => key.startsWith("shortcut.module."))
 			.map((key) => `module:${key.slice(16)}`),

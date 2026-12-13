@@ -30,6 +30,7 @@ import { useHitRects } from "../core/useHitRects";
 import { useIslandController } from "../core/useIslandController";
 import { useIslandDrag } from "../core/useIslandDrag";
 import { modules } from "../modules";
+import { replyRequest } from "../modules/ai-agents/common/components/PermissionPrompt";
 import { requestAskFocus } from "../modules/ask/store";
 import { requestFindFocus } from "../modules/find/store";
 import { AmbientBubbles, SecondaryBubble } from "./island/Bubbles";
@@ -78,6 +79,7 @@ export function Island() {
 
 	// Global shortcut: the page opens (controller) and its input takes the keyboard.
 	useTauriEvent("island://ask", requestAskFocus);
+	useTauriEvent("island://permission-reply", () => replyRequest.set(true));
 	useTauriEvent("island://find", requestFindFocus);
 
 	const api: IslandApi = useMemo(

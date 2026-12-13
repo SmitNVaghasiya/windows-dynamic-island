@@ -17,6 +17,7 @@ export const claudeAgent: AgentDefinition = {
 	openSession: (session) => {
 		if (session.cwd) providerAction("claude", "openProject", session.cwd);
 	},
-	decide: (session, decision) => providerAction("claude", "permission", { id: session.permission?.id, decision }),
+	decide: (session, decision, message) =>
+		providerAction("claude", "permission", { id: session.permission?.id, decision, message }),
 	SettingsSection: ClaudeSettings,
 };

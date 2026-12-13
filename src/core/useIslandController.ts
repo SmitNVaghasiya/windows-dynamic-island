@@ -107,6 +107,8 @@ export function useIslandController(modules: IslandModule[]) {
 	const enabled = (id: string) => entries.some((e) => e.module.id === id);
 	useTauriEvent("island://ask", () => enabled("ask") && expand("ask"));
 	useTauriEvent("island://find", () => enabled("find") && expand("find"));
+	// Fork: the reply shortcut opens the AI Agents panel, where the reply box is.
+	useTauriEvent("island://permission-reply", () => enabled("ai-agents") && expand("ai-agents"));
 	useTauriEvent<string>("island://open-module", (id) => enabled(id) && expand(id));
 	const onPointer = useCallback(
 		(inside: boolean) => {
