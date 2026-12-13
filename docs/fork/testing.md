@@ -36,3 +36,15 @@ Error cases: folder deleted while running → recreated on next line; disk full 
 - [ ] Reply on a plan with "add tests first": Claude stays in plan mode and revises.
 - [ ] Ctrl+Alt+Y on a question does nothing (needs an answer); Ctrl+Alt+N skips it.
 Error cases: answering in the terminal first → island card disappears; very long plan → scrolls, cut at 20,000 characters.
+
+## C. Top-right notification stack
+- [ ] A permission request appears as a card at the top-right, not over the taskbar; the island doesn't pop open.
+- [ ] Two sessions ask at once: two cards stacked; answering one removes it.
+- [ ] Claude finishes: a "Finished" card with the start of its reply; x closes it.
+- [ ] A WhatsApp/Teams notification (Notifications module enabled) shows as a card; clicking opens the app.
+- [ ] Cards appearing never steal the keyboard from the app you're typing in.
+- [ ] Reply in a card: typing works; Esc gives the keyboard back.
+- [ ] Taskbar moved to the top / display scaling 125% or 150%: stack stays inside the screen at the top-right.
+- [ ] Second monitor: stack follows the monitor the island is on.
+- [ ] Setting off: no cards; the island behaves as before.
+Error cases: many cards → window caps at screen height (scroll inside cards); no notifications access → only Claude cards.

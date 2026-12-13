@@ -282,6 +282,13 @@
       more: "+{n} waiting",
       hint: "or answer in Claude Code",
     },
+    corner: {
+      label: "Notifications in the top-right corner",
+      desc: "Claude Code requests, finished agents and app notifications stack up as cards there; the island stops popping open for them.",
+      done: "Finished",
+      close: "Close",
+      clear: "Clear all",
+    },
     commandLog: {
       label: "Keep a command log",
       desc: "Saves each permission request, your answer and every command Claude Code ran, one file per day, on this PC only.",

@@ -1,11 +1,15 @@
+import { getCurrentWindow } from "@tauri-apps/api/window";
 import { type KeyboardEvent, useEffect, useRef, useState } from "react";
-import { command } from "../../../../core/bridge";
+import { command, isTauri } from "../../../../core/bridge";
 import { useT } from "../../../../core/i18n";
 import { createStore, useIsland } from "../../../../core/island";
 import { formatAgo } from "../format";
 import type { AgentSessionRef, PermissionDecision, QuestionAnswers } from "../types";
 import { allAnswered, QuestionPicker } from "./QuestionPicker";
 import { StatusGlyph } from "./StatusGlyph";
+
+/** Fork: shown in the top-right corner window, which takes the keyboard itself. */
+const inCorner = isTauri && getCurrentWindow().label === "corner";
 
 /** Fork: the reply shortcut was pressed; the prompt (once shown) opens its reply box. */
 export const replyRequest = createStore(false);
@@ -35,7 +39,7 @@ export function PermissionPrompt({ item, now, more }: { item: AgentSessionRef; n
 	function openReply() {
 		setReplying(true);
 		island.keepOpen(true);
-		command("focus_island");
+		command(inCorner ? "corner_keyboard" : "focus_island", inCorner ? { take: true } : undefined);
 		window.setTimeout(() => input.current?.focus(), 30);
 	}
 	const replyPending = replyRequest.use();
@@ -49,6 +53,7 @@ export function PermissionPrompt({ item, now, more }: { item: AgentSessionRef; n
 	function closeReply() {
 		setReplying(false);
 		island.keepOpen(false);
+		if (inCorner) command("corner_keyboard", { take: false });
 		command("restore_focus");
 	}
 

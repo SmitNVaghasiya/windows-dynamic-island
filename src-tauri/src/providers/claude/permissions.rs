@@ -566,7 +566,9 @@ mod tests {
     #[test]
     fn decisions() {
         let suggestions = json!(["Bash(npm test)"]);
-        let d = |x| decision_body(x, &suggestions, None, None)["hookSpecificOutput"]["decision"].clone();
+        let d = |x| {
+            decision_body(x, &suggestions, None, None)["hookSpecificOutput"]["decision"].clone()
+        };
         assert_eq!(d(Decision::Allow), json!({ "behavior": "allow" }));
         assert_eq!(
             d(Decision::Always),

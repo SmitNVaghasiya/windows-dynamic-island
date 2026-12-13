@@ -17,6 +17,7 @@
 // Additional terms under GPLv3 section 7(b) apply: see the NOTICE file.
 
 mod autostart;
+mod corner;
 mod dialog;
 mod display;
 mod file_drop;
@@ -118,6 +119,10 @@ pub fn run() {
             window::spawn_hit_test(handle.clone());
             display::spawn_placement(handle.clone());
 
+            // Fork: the top-right notification stack.
+            if let Err(e) = corner::create(&handle) {
+                log::error!("corner window: {e}");
+            }
             tray::setup(&handle)?;
             tray::enable_autostart_on_first_run(&handle);
             updater::spawn(handle.clone());
@@ -152,6 +157,8 @@ pub fn run() {
             pip::is_pip_open,
             pip::pip_snap,
             pip::pip_resize,
+            corner::corner_resize,
+            corner::corner_keyboard,
             plugins::plugins_list,
             plugins::plugin_sources,
             plugins::plugin_source_add,

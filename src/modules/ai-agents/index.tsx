@@ -34,6 +34,8 @@ const RECENT_MS = 30 * 60_000;
 const USAGE_CHART = 74;
 /** The permission request card plus the "Now" heading. */
 const PERMISSION_PROMPT = 196;
+/** Fork: room for questions or a plan in the prompt. */
+const PROMPT_EXTRA = 200;
 /** The agent tabs, when more than one agent is installed. */
 const AGENT_TABS = 34;
 
@@ -51,9 +53,11 @@ export const aiAgentsModule: IslandModule = {
 		const peekOnWaiting = useSetting(agentSettings.peekOnWaiting);
 		const peekOnDone = useSetting(agentSettings.peekOnDone);
 		const peekOnLimitsReset = useSetting(agentSettings.peekOnLimitsReset);
+		// Fork: with the corner stack on, it shows these instead of the island peeking.
+		const corner = useSetting(agentSettings.corner);
 		const peekOn: Partial<Record<AgentStatus, boolean>> = {
-			waiting: peekOnWaiting,
-			done: peekOnDone,
+			waiting: peekOnWaiting && !corner,
+			done: peekOnDone && !corner,
 			limitsReset: peekOnLimitsReset,
 		};
 
@@ -87,6 +91,7 @@ export const aiAgentsModule: IslandModule = {
 
 		const primary = pickPrimary(visible, snapshots);
 		const asking = sessions.some((s) => s.session.permission && s.agent.decide);
+		const big = sessions.some((s) => s.session.permission?.questions || s.session.permission?.plan);
 
 		return {
 			active: !!hot,
@@ -101,7 +106,7 @@ export const aiAgentsModule: IslandModule = {
 			},
 			expanded: <AgentsPanel agents={visible} snapshots={snapshots} sessions={recent} />,
 			expandedSize: asking
-				? { width: 620, height: PERMISSION_PROMPT + Math.max(1, recent.length) * 30 }
+				? { width: 620, height: PERMISSION_PROMPT + (big ? PROMPT_EXTRA : 0) + Math.max(1, recent.length) * 30 }
 				: {
 						width: 620,
 						height:

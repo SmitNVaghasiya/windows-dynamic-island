@@ -22,3 +22,10 @@ For each feature: what it does, its settings, and every upstream file it touches
 - Plan approvals (`ExitPlanMode`) show the plan; "Approve plan" approves, Reply rejects with your instructions.
 - How: the `PermissionRequest` answer is `allow` + `updatedInput` (the input echoed back, with `answers` for questions), as the Claude Code hooks docs require.
 - Upstream files touched: `claude/permissions.rs` (removed `NOT_APPROVABLE`; `PermissionView.questions/plan`; `updated_input`; `decide` gets `answers`), `claude/mod.rs` (`permission` action passes `answers`), `ai-agents/common/types.ts`, `ai-agents/claude/useClaude.ts`, `ai-agents/claude/index.tsx`, `PermissionPrompt.tsx`, `en.json5`. New: `ai-agents/common/components/QuestionPicker.tsx`.
+
+## C. Top-right notification stack
+- A separate window pinned to the top-right of the work area (screen minus taskbar) of the island's monitor, 380 px wide, as tall as its cards; hidden when empty. Position is recomputed on every change, in physical pixels from the monitor's scale factor.
+- Cards: permission requests / questions / plans (stay until answered), "finished" alerts and app notifications (stay until x; click opens the app). "Clear all" when 2+.
+- It never steals focus; the Reply box makes it focusable for typing, then gives focus back.
+- Setting: AI Agents → "Notifications in the top-right corner" (default on). While on, the island doesn't pop open for waiting/finished agents.
+- Upstream files touched: `src-tauri/src/lib.rs` (`mod corner`, create at startup, 2 commands), `src-tauri/capabilities/default.json` (window label), `src/main.tsx` (route), `src/core/useIslandController.ts`, `ai-agents/index.tsx` (no peek with corner on; taller prompt for questions/plans), `ai-agents/settings.ts`, `PermissionPrompt.tsx` (keyboard in corner), `en.json5`. New: `src-tauri/src/corner.rs`, `src/corner/CornerApp.tsx`.

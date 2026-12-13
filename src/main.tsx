@@ -32,7 +32,7 @@ startSettings();
 const label = isTauri ? getCurrentWindow().label : location.hash.slice(1) || "island";
 
 // The PiP window never shows plugins.
-if (label !== "pip") startPlugins();
+if (label !== "pip" && label !== "corner") startPlugins();
 
 // No browser context menu (reload, inspect…) in release builds.
 if (import.meta.env.PROD) document.addEventListener("contextmenu", (e) => e.preventDefault());
@@ -47,6 +47,8 @@ const windows: Record<string, LoadUi> = {
 	island: async () => ({ default: (await import("./components/Island")).Island }),
 	settings: async () => ({ default: (await import("./settings/SettingsApp")).SettingsApp }),
 	pip: async () => ({ default: (await import("./pip/PipApp")).PipApp }),
+	// Fork: top-right notification stack.
+	corner: async () => ({ default: (await import("./corner/CornerApp")).CornerApp }),
 };
 
 const App = React.lazy(windows[label] ?? windows.island);

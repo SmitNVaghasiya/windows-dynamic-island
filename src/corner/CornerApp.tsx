@@ -1,0 +1,137 @@
+import { XIcon } from "lucide-react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { command, providerAction, useProvider, useTauriEvent } from "../core/bridge";
+import { useSyncLocale, useT } from "../core/i18n";
+import { useSetting } from "../core/settings";
+import { claudeAgent } from "../modules/ai-agents/claude";
+import { PermissionPrompt, replyRequest } from "../modules/ai-agents/common/components/PermissionPrompt";
+import { useNow } from "../modules/ai-agents/common/format";
+import { agentSettings } from "../modules/ai-agents/settings";
+import { NOTIFICATIONS_PROVIDER, type NotificationsState } from "../modules/notifications/types";
+
+/** Shown at most; older info cards drop off the bottom. */
+const MAX_INFO = 6;
+
+interface InfoCard {
+	key: string;
+	title: string;
+	text: string | null;
+	/** Click: open what it's about. */
+	open?: () => void;
+}
+
+/**
+ * Fork: the top-right notification stack. Permission requests (and questions,
+ * plans) stay until answered; "finished" alerts and app notifications stay
+ * until closed with x. Reports its height so the window fits the cards.
+ */
+export function CornerApp() {
+	useSyncLocale();
+	const t = useT();
+	const enabled = useSetting(agentSettings.corner);
+	const snapshot = claudeAgent.useAgent();
+	const notifications = useProvider<NotificationsState>(NOTIFICATIONS_PROVIDER)?.items;
+	const now = useNow(1000);
+	const [info, setInfo] = useState<InfoCard[]>([]);
+	const add = (card: InfoCard) =>
+		setInfo((list) => [card, ...list.filter((c) => c.key !== card.key)].slice(0, MAX_INFO));
+
+	useTauriEvent("island://permission-reply", () => replyRequest.set(true));
+
+	// A session that just finished.
+	const statuses = useRef(new Map<string, string>());
+	// biome-ignore lint/correctness/useExhaustiveDependencies: reacts to new snapshots only
+	useEffect(() => {
+		for (const s of snapshot.sessions) {
+			const before = statuses.current.get(s.id);
+			statuses.current.set(s.id, s.status);
+			if (s.status === "done" && before && before !== "done")
+				add({
+					key: `done:${s.id}:${s.finishedAt}`,
+					title: `${s.title} · ${t("agents.corner.done")}`,
+					text: s.summary ?? null,
+				});
+		}
+	}, [snapshot.sessions]);
+
+	// App notifications that arrived after the corner started.
+	const seen = useRef<Set<number> | null>(null);
+	// biome-ignore lint/correctness/useExhaustiveDependencies: reacts to new notifications only
+	useEffect(() => {
+		if (!notifications) return;
+		if (!seen.current) {
+			seen.current = new Set(notifications.map((n) => n.id));
+			return;
+		}
+		for (const n of notifications) {
+			if (seen.current.has(n.id)) continue;
+			seen.current.add(n.id);
+			add({
+				key: `n:${n.id}`,
+				title: n.app ? `${n.app} · ${n.title}` : n.title,
+				text: n.body,
+				open: () => providerAction(NOTIFICATIONS_PROVIDER, "open", n.id),
+			});
+		}
+	}, [notifications]);
+
+	const asking = enabled ? snapshot.sessions.filter((s) => s.permission) : [];
+	const cards = enabled ? info : [];
+
+	// Keep the window exactly as tall as the stack (0 hides it).
+	const stack = useRef<HTMLDivElement>(null);
+	useLayoutEffect(() => {
+		const el = stack.current;
+		if (!el) return;
+		const report = () => command("corner_resize", { height: el.offsetHeight });
+		const observer = new ResizeObserver(report);
+		observer.observe(el);
+		report();
+		return () => observer.disconnect();
+	}, []);
+
+	return (
+		<div ref={stack} className="flex w-full flex-col gap-2">
+			{asking.map((session) => (
+				<div key={session.permission?.id} className="rounded-[20px] bg-black/92">
+					<PermissionPrompt item={{ agent: claudeAgent, session }} now={now} more={0} />
+				</div>
+			))}
+			{cards.map((card) => (
+				<div
+					key={card.key}
+					className="flex items-start gap-2 rounded-[18px] bg-black/92 px-4 py-3 text-text shadow-[inset_0_0_0_1px_var(--hairline)]"
+				>
+					<button
+						type="button"
+						className="min-w-0 flex-1 text-left"
+						onClick={() => {
+							card.open?.();
+							setInfo((list) => list.filter((c) => c.key !== card.key));
+						}}
+					>
+						<div className="truncate text-[13px] font-[650]">{card.title}</div>
+						{card.text && <div className="line-clamp-2 text-[12px] text-text-dim">{card.text}</div>}
+					</button>
+					<button
+						type="button"
+						title={t("agents.corner.close")}
+						className="grid size-6 flex-none place-items-center rounded-full text-text-faint hover:bg-white/10 hover:text-text"
+						onClick={() => setInfo((list) => list.filter((c) => c.key !== card.key))}
+					>
+						<XIcon size={12} />
+					</button>
+				</div>
+			))}
+			{cards.length > 1 && (
+				<button
+					type="button"
+					className="self-end rounded-full bg-black/80 px-3 py-1 text-[11px] text-text-dim hover:text-text"
+					onClick={() => setInfo([])}
+				>
+					{t("agents.corner.clear")}
+				</button>
+			)}
+		</div>
+	);
+}

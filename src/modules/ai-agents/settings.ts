@@ -8,6 +8,13 @@ export const agentSettings = {
 		description: "agents.approveInIsland.desc",
 		default: true,
 	},
+	/** Fork: the top-right notification stack (`src/corner`). */
+	corner: {
+		key: "agents.corner",
+		label: "agents.corner.label",
+		description: "agents.corner.desc",
+		default: true,
+	},
 	/** Fork: daily JSONL log of requests, answers and commands (`providers/claude/command_log.rs`). */
 	commandLog: {
 		key: "agents.commandLog",

@@ -1,4 +1,5 @@
 import { type MouseEvent, useCallback, useEffect, useMemo, useRef, useState, type WheelEvent } from "react";
+import { agentSettings } from "../modules/ai-agents/settings";
 import { command, isTauri, useTauriEvent } from "./bridge";
 import { usePluginEntries, usePluginModules } from "./plugins/modules";
 import {
@@ -11,6 +12,7 @@ import {
 	placementSettings,
 	readSetting,
 	type Values as Settings,
+	useSetting,
 	useSettings,
 } from "./settings";
 import type { IslandMode, IslandModule, ModuleEntry } from "./types";
@@ -107,8 +109,10 @@ export function useIslandController(modules: IslandModule[]) {
 	const enabled = (id: string) => entries.some((e) => e.module.id === id);
 	useTauriEvent("island://ask", () => enabled("ask") && expand("ask"));
 	useTauriEvent("island://find", () => enabled("find") && expand("find"));
-	// Fork: the reply shortcut opens the AI Agents panel, where the reply box is.
-	useTauriEvent("island://permission-reply", () => enabled("ai-agents") && expand("ai-agents"));
+	// Fork: the reply shortcut opens the AI Agents panel, where the reply box is
+	// (unless the corner stack shows requests).
+	const corner = useSetting(agentSettings.corner);
+	useTauriEvent("island://permission-reply", () => !corner && enabled("ai-agents") && expand("ai-agents"));
 	useTauriEvent<string>("island://open-module", (id) => enabled(id) && expand(id));
 	const onPointer = useCallback(
 		(inside: boolean) => {
