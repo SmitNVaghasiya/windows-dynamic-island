@@ -385,7 +385,8 @@ impl Provider for ClaudeProvider {
                     .as_str()
                     .and_then(permissions::Decision::parse)
                     .ok_or("bad decision")?;
-                permissions::decide(&ctx, id, decision, payload["message"].as_str())?;
+                let answers = payload.get("answers").filter(|a| a.is_object());
+                permissions::decide(&ctx, id, decision, payload["message"].as_str(), answers)?;
                 return Ok(Value::Null);
             }
             // Fork: opens the folder of the daily command logs.

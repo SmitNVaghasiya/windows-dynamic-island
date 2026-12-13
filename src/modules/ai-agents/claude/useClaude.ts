@@ -1,7 +1,7 @@
 import { providerAction, useProvider } from "../../../core/bridge";
 import { type MessageKey, type Translate, useT } from "../../../core/i18n";
 import { useSetting } from "../../../core/settings";
-import type { AgentSession, AgentSnapshot, AgentStatus, UsageLimit } from "../common/types";
+import type { AgentSession, AgentSnapshot, AgentStatus, PendingPermission, UsageLimit } from "../common/types";
 import { agentSettings } from "../settings";
 
 /** Mirrors `ClaudeState` in `src-tauri/src/providers/claude/mod.rs`. */
@@ -21,7 +21,7 @@ interface ClaudeState {
 		source: "hooks" | "transcript";
 		summary: string | null;
 		prompt: string | null;
-		permission: { id: string; tool: string; detail: string | null; always: string | null; since: number } | null;
+		permission: PendingPermission | null;
 	}[];
 	limits: {
 		fiveHour: { usedPct: number; resetsAt: number | null } | null;

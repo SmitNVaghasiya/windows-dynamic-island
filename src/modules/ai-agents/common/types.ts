@@ -19,7 +19,12 @@ export interface AgentDefinition {
 	/** Opens a session (e.g. its project in the editor). */
 	openSession?: (session: AgentSession) => void;
 	/** Answers a session's pending permission request from the island. */
-	decide?: (session: AgentSession, decision: PermissionDecision, message?: string) => Promise<unknown>;
+	decide?: (
+		session: AgentSession,
+		decision: PermissionDecision,
+		message?: string,
+		answers?: QuestionAnswers,
+	) => Promise<unknown>;
 	/** Agent-specific block in the settings window (integration setup…). */
 	SettingsSection?: ComponentType;
 }
@@ -59,7 +64,21 @@ export interface PendingPermission {
 	always: string | null;
 	/** Unix ms. */
 	since: number;
+	/** Fork: `AskUserQuestion`'s questions, answered in the island. */
+	questions?: AgentQuestion[] | null;
+	/** Fork: `ExitPlanMode`'s plan (Markdown), approved in the island. */
+	plan?: string | null;
 }
+
+export interface AgentQuestion {
+	question: string;
+	header?: string;
+	options: { label: string; description?: string }[];
+	multiSelect?: boolean;
+}
+
+/** Fork: question text → chosen label(s), comma-joined for multi-select. */
+export type QuestionAnswers = Record<string, string>;
 
 export type PermissionDecision = "allow" | "always" | "deny";
 

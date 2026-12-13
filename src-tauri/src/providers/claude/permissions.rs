@@ -33,9 +33,12 @@ const MAX_HOLD: Duration = Duration::from_secs(590);
 const CHECK_EVERY: Duration = Duration::from_secs(1);
 /// Only the end of the transcript can hold the answer to a pending request.
 const TRANSCRIPT_TAIL: u64 = 512 * 1024;
-/// Tools whose dialog is a question or a plan to read, not a yes/no.
-const NOT_APPROVABLE: &[&str] = &["AskUserQuestion", "ExitPlanMode"];
+/// Fork: tools whose answer must echo the input back (`updatedInput`).
+const ASK_TOOL: &str = "AskUserQuestion";
+const PLAN_TOOL: &str = "ExitPlanMode";
 const DETAIL_CHARS: usize = 400;
+/// Fork: a plan shown in full, up to this many characters.
+const PLAN_CHARS: usize = 20_000;
 const DENY_MESSAGE: &str = "The user denied this from Island for Windows.";
 /// Fork: emitted when the allow/deny/reply shortcuts turn on or off.
 pub const KEYS_EVENT: &str = "island://permission-keys";
@@ -65,6 +68,10 @@ pub struct PermissionView {
     /// The "don't ask again" rules Claude Code suggests, for the Always button.
     pub always: Option<String>,
     pub since: u64,
+    /// Fork: `AskUserQuestion`'s questions (question, header, options, multiSelect).
+    pub questions: Option<Value>,
+    /// Fork: `ExitPlanMode`'s plan, in Markdown.
+    pub plan: Option<String>,
 }
 
 pub struct Pending {
@@ -111,7 +118,7 @@ fn enabled(ctx: &Ctx) -> bool {
 pub fn hold(ctx: &Ctx, v: &Value, request: Request) -> Option<Request> {
     let session_id = v["session_id"].as_str().unwrap_or_default();
     let tool = v["tool_name"].as_str().unwrap_or_default();
-    if session_id.is_empty() || NOT_APPROVABLE.contains(&tool) || !enabled(ctx) {
+    if session_id.is_empty() || !enabled(ctx) {
         return Some(request);
     }
     let tool_use_id = v["tool_use_id"]
@@ -129,6 +136,13 @@ pub fn hold(ctx: &Ctx, v: &Value, request: Request) -> Option<Request> {
             detail: detail(tool, &v["tool_input"]),
             always: always_label(&suggestions),
             since: now_ms(),
+            questions: (tool == ASK_TOOL)
+                .then(|| v["tool_input"]["questions"].clone())
+                .filter(Value::is_array),
+            plan: (tool == PLAN_TOOL)
+                .then(|| v["tool_input"]["plan"].as_str())
+                .flatten()
+                .map(|p| p.chars().take(PLAN_CHARS).collect()),
         },
         session_id: session_id.to_string(),
         tool_use_id,
@@ -154,15 +168,17 @@ pub fn decide_oldest(ctx: &Ctx, decision: Decision) -> Result<(), String> {
         .first()
         .map(|p| p.view.id.clone())
         .ok_or("nothing to answer")?;
-    decide(ctx, &id, decision, None)
+    decide(ctx, &id, decision, None, None)
 }
 
-/// The island's answer. `message` (fork) is the user's typed reply on Deny.
+/// The island's answer. Fork: `message` is the typed reply on Deny; `answers`
+/// maps each question's text to the chosen label(s) for `AskUserQuestion`.
 pub fn decide(
     ctx: &Ctx,
     id: &str,
     decision: Decision,
     message: Option<&str>,
+    answers: Option<&Value>,
 ) -> Result<(), String> {
     let pending = {
         let mut list = ctx.pending.lock().unwrap();
@@ -170,10 +186,14 @@ pub fn decide(
             .iter()
             .position(|p| p.view.id == id)
             .ok_or("this request was already answered")?;
+        if decision != Decision::Deny && list[i].view.tool == ASK_TOOL && answers.is_none() {
+            return Err("pick an answer first".into());
+        }
         list.remove(i)
     };
     let session_id = pending.session_id.clone();
-    let body = decision_body(decision, &pending.suggestions, message);
+    let updated_input = updated_input(&pending.view.tool, &pending.input, answers);
+    let body = decision_body(decision, &pending.suggestions, message, updated_input);
     command_log::write(
         ctx.hub.app(),
         json!({
@@ -380,8 +400,30 @@ fn same_input(a: &Value, b: &Value) -> bool {
     a == b || within(a, b) || within(b, a)
 }
 
-fn decision_body(decision: Decision, suggestions: &Value, message: Option<&str>) -> Value {
+/// Fork: questions and plans only go through with their input echoed back
+/// (plus the answers); "allow" alone isn't enough for them.
+fn updated_input(tool: &str, input: &Value, answers: Option<&Value>) -> Option<Value> {
+    match tool {
+        ASK_TOOL => {
+            let mut input = input.clone();
+            input["answers"] = answers?.clone();
+            Some(input)
+        }
+        PLAN_TOOL => Some(input.clone()),
+        _ => None,
+    }
+}
+
+fn decision_body(
+    decision: Decision,
+    suggestions: &Value,
+    message: Option<&str>,
+    updated_input: Option<Value>,
+) -> Value {
     let decision = match decision {
+        Decision::Allow | Decision::Always if updated_input.is_some() => {
+            json!({ "behavior": "allow", "updatedInput": updated_input })
+        }
         Decision::Allow => json!({ "behavior": "allow" }),
         // The same rules the dialog's "don't ask again" would save.
         Decision::Always if suggestions.as_array().is_some_and(|s| !s.is_empty()) => {
@@ -405,6 +447,8 @@ fn detail(tool: &str, input: &Value) -> Option<String> {
             .filter(|s| !s.trim().is_empty())
     };
     let text = match tool {
+        // Fork: shown as questions / a plan instead.
+        ASK_TOOL | PLAN_TOOL => return None,
         "Bash" | "PowerShell" => field("command").map(str::to_string),
         "Edit" | "MultiEdit" | "Write" | "Read" | "NotebookEdit" => field("file_path")
             .or(field("notebook_path"))
@@ -522,7 +566,7 @@ mod tests {
     #[test]
     fn decisions() {
         let suggestions = json!(["Bash(npm test)"]);
-        let d = |x| decision_body(x, &suggestions, None)["hookSpecificOutput"]["decision"].clone();
+        let d = |x| decision_body(x, &suggestions, None, None)["hookSpecificOutput"]["decision"].clone();
         assert_eq!(d(Decision::Allow), json!({ "behavior": "allow" }));
         assert_eq!(
             d(Decision::Always),
@@ -531,17 +575,35 @@ mod tests {
         assert_eq!(d(Decision::Deny)["behavior"], "deny");
         assert_eq!(d(Decision::Deny)["message"], DENY_MESSAGE);
         let reply = |m| {
-            decision_body(Decision::Deny, &suggestions, m)["hookSpecificOutput"]["decision"]["message"].clone()
+            decision_body(Decision::Deny, &suggestions, m, None)["hookSpecificOutput"]["decision"]["message"].clone()
         };
         assert_eq!(reply(Some("  use pnpm  ")), "use pnpm");
         assert_eq!(reply(Some("   ")), DENY_MESSAGE);
         assert_eq!(
-            decision_body(Decision::Always, &Value::Null, None)["hookSpecificOutput"]["decision"],
+            decision_body(Decision::Always, &Value::Null, None, None)["hookSpecificOutput"]["decision"],
             json!({ "behavior": "allow" })
         );
         assert_eq!(
-            decision_body(Decision::Allow, &suggestions, None)["hookSpecificOutput"]["hookEventName"],
+            decision_body(Decision::Allow, &suggestions, None, None)["hookSpecificOutput"]["hookEventName"],
             "PermissionRequest"
+        );
+    }
+
+    #[test]
+    fn questions_and_plans() {
+        let q = json!({ "questions": [{ "question": "Which?", "options": [{ "label": "A" }] }] });
+        let answers = json!({ "Which?": "A" });
+        let input = updated_input(ASK_TOOL, &q, Some(&answers)).unwrap();
+        assert_eq!(input["answers"], answers);
+        assert_eq!(input["questions"], q["questions"]);
+        assert!(updated_input(ASK_TOOL, &q, None).is_none());
+        let plan = json!({ "plan": "## Plan" });
+        assert_eq!(updated_input(PLAN_TOOL, &plan, None), Some(plan.clone()));
+        assert!(updated_input("Bash", &plan, None).is_none());
+        let body = decision_body(Decision::Allow, &Value::Null, None, Some(plan.clone()));
+        assert_eq!(
+            body["hookSpecificOutput"]["decision"],
+            json!({ "behavior": "allow", "updatedInput": plan })
         );
     }
 

@@ -274,6 +274,8 @@
       alwaysTitle: "Don't ask again for: {rule}",
       deny: "Deny",
       reply: "Reply",
+      sendAnswers: "Send answers",
+      approvePlan: "Approve plan",
       replyPlaceholder: "Tell Claude what to do instead…",
       replyHint: "Enter sends · Esc cancels",
       // {n}: other requests waiting

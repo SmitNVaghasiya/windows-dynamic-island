@@ -3,7 +3,8 @@ import { command } from "../../../../core/bridge";
 import { useT } from "../../../../core/i18n";
 import { createStore, useIsland } from "../../../../core/island";
 import { formatAgo } from "../format";
-import type { AgentSessionRef, PermissionDecision } from "../types";
+import type { AgentSessionRef, PermissionDecision, QuestionAnswers } from "../types";
+import { allAnswered, QuestionPicker } from "./QuestionPicker";
 import { StatusGlyph } from "./StatusGlyph";
 
 /** Fork: the reply shortcut was pressed; the prompt (once shown) opens its reply box. */
@@ -26,6 +27,10 @@ export function PermissionPrompt({ item, now, more }: { item: AgentSessionRef; n
 	const input = useRef<HTMLTextAreaElement>(null);
 	const [replying, setReplying] = useState(false);
 	const [reply, setReply] = useState("");
+	// Fork: questions to answer / a plan to approve instead of a yes/no.
+	const [answers, setAnswers] = useState<QuestionAnswers>({});
+	const questions = request.questions ?? null;
+	const canAllow = !questions || allAnswered(questions, answers);
 
 	function openReply() {
 		setReplying(true);
@@ -62,7 +67,7 @@ export function PermissionPrompt({ item, now, more }: { item: AgentSessionRef; n
 		setBusy(decision);
 		setError(null);
 		try {
-			await agent.decide(session, decision, message);
+			await agent.decide(session, decision, message, questions ? answers : undefined);
 		} catch (e) {
 			setError(String(e));
 			setBusy(null);
@@ -94,6 +99,15 @@ export function PermissionPrompt({ item, now, more }: { item: AgentSessionRef; n
 					{request.detail}
 				</pre>
 			)}
+			{questions && <QuestionPicker questions={questions} answers={answers} onChange={setAnswers} />}
+			{request.plan && (
+				<pre
+					className="max-h-48 overflow-y-auto rounded-[10px] bg-black/35 px-2.5 py-2 text-[12px]/[1.45] whitespace-pre-wrap text-text [scrollbar-width:none]"
+					data-scroll
+				>
+					{request.plan}
+				</pre>
+			)}
 			{replying && (
 				<div className="flex flex-col gap-1">
 					<textarea
@@ -113,12 +127,20 @@ export function PermissionPrompt({ item, now, more }: { item: AgentSessionRef; n
 				<button
 					type="button"
 					className="h-7 rounded-[14px] px-3.5 text-[12px] font-bold transition-[filter,background] duration-150 disabled:opacity-55 bg-(--agent) text-white enabled:hover:brightness-112"
-					disabled={!!busy}
+					disabled={!!busy || !canAllow}
 					onClick={() => decide("allow")}
 				>
-					{busy === "allow" ? "…" : t("agents.permission.allow")}
+					{busy === "allow"
+						? "…"
+						: t(
+								questions
+									? "agents.permission.sendAnswers"
+									: request.plan
+										? "agents.permission.approvePlan"
+										: "agents.permission.allow",
+							)}
 				</button>
-				{request.always && (
+				{request.always && !questions && !request.plan && (
 					<button
 						type="button"
 						className="h-7 rounded-[14px] px-3.5 text-[12px] font-bold transition-[filter,background] duration-150 disabled:opacity-55 bg-white/10 text-text enabled:hover:bg-white/18"

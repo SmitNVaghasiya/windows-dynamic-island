@@ -162,6 +162,8 @@ export type MessageKey =
 	| "agents.permission.alwaysTitle"
 	| "agents.permission.deny"
 	| "agents.permission.reply"
+	| "agents.permission.sendAnswers"
+	| "agents.permission.approvePlan"
 	| "agents.permission.replyPlaceholder"
 	| "agents.permission.replyHint"
 	| "agents.permission.more"

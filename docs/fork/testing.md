@@ -27,3 +27,12 @@ Error cases: answering in the terminal while the reply box is open → box's req
 - [ ] Turn the toggle off: no new lines are written.
 - [ ] Ask Claude Code: "read today's claude-log and list commands I allowed more than 3 times".
 Error cases: folder deleted while running → recreated on next line; disk full / file locked → line skipped, app keeps working.
+
+## E. Questions and plan approvals
+- [ ] Ask Claude something that makes it ask you a multiple-choice question: options show in the island; pick one, Send answers; Claude continues with that answer.
+- [ ] Multi-select question: pick two; Claude receives both.
+- [ ] Send answers stays disabled until every question has an answer.
+- [ ] In plan mode, Claude finishes a plan: the plan shows in the island; Approve plan → Claude leaves plan mode and starts.
+- [ ] Reply on a plan with "add tests first": Claude stays in plan mode and revises.
+- [ ] Ctrl+Alt+Y on a question does nothing (needs an answer); Ctrl+Alt+N skips it.
+Error cases: answering in the terminal first → island card disappears; very long plan → scrolls, cut at 20,000 characters.
