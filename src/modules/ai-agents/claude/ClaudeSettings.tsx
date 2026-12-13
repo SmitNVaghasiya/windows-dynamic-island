@@ -17,6 +17,7 @@ export function ClaudeSettings() {
 	return (
 		<>
 			<Integration />
+			<CommandLogRow />
 			<SoundRow kind="done" />
 			<SoundRow kind="permission" />
 		</>
@@ -73,6 +74,16 @@ function Integration() {
 			{installed && <Desc>{t("claude.integration.restart")}</Desc>}
 			{error && <Desc tone="error">{error}</Desc>}
 		</Block>
+	);
+}
+
+/** Fork: opens the folder with the daily command logs. */
+function CommandLogRow() {
+	const t = useT();
+	return (
+		<Row label={t("agents.commandLog.folder")} desc={t("agents.commandLog.folderDesc")}>
+			<Button onClick={() => providerAction("claude", "openCommandLog")}>{t("agents.commandLog.open")}</Button>
+		</Row>
 	);
 }
 

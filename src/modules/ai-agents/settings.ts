@@ -8,6 +8,13 @@ export const agentSettings = {
 		description: "agents.approveInIsland.desc",
 		default: true,
 	},
+	/** Fork: daily JSONL log of requests, answers and commands (`providers/claude/command_log.rs`). */
+	commandLog: {
+		key: "agents.commandLog",
+		label: "agents.commandLog.label",
+		description: "agents.commandLog.desc",
+		default: true,
+	},
 	peekOnWaiting: {
 		key: "agents.peekOnWaiting.label",
 		label: "agents.peekOnWaiting.label",

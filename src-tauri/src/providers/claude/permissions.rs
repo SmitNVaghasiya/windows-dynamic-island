@@ -23,7 +23,7 @@ use tauri::{Emitter, Manager};
 use tiny_http::{Header, Request, Response};
 
 use super::activity::Activity;
-use super::{Ctx, Status, now_ms};
+use super::{Ctx, Status, command_log, now_ms};
 use crate::settings::Settings;
 
 /// Turned off: the island only shows that a session is waiting.
@@ -174,6 +174,16 @@ pub fn decide(
     };
     let session_id = pending.session_id.clone();
     let body = decision_body(decision, &pending.suggestions, message);
+    command_log::write(
+        ctx.hub.app(),
+        json!({
+            "kind": "decision",
+            "session": session_id,
+            "tool": pending.view.tool,
+            "input": pending.input,
+            "decision": body["hookSpecificOutput"]["decision"],
+        }),
+    );
     respond(pending.request, &body);
     {
         let mut store = ctx.store.lock().unwrap();

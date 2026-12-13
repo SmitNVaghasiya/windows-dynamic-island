@@ -280,6 +280,13 @@
       more: "+{n} waiting",
       hint: "or answer in Claude Code",
     },
+    commandLog: {
+      label: "Keep a command log",
+      desc: "Saves each permission request, your answer and every command Claude Code ran, one file per day, on this PC only.",
+      folder: "Command log",
+      folderDesc: "Daily .jsonl files you can search or ask Claude Code to summarise.",
+      open: "Open folder",
+    },
     peekOnWaiting: {
       label: "Expand when an agent needs your attention",
       desc: "A permission request or a question waiting for your answer.",

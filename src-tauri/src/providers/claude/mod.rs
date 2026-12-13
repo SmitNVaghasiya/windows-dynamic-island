@@ -13,6 +13,7 @@
 //! `integration.rs` wires the first two into `~/.claude/settings.json` on demand.
 
 pub mod activity;
+mod command_log;
 mod hooks;
 pub mod integration;
 pub(crate) mod permissions;
@@ -385,6 +386,13 @@ impl Provider for ClaudeProvider {
                     .and_then(permissions::Decision::parse)
                     .ok_or("bad decision")?;
                 permissions::decide(&ctx, id, decision, payload["message"].as_str())?;
+                return Ok(Value::Null);
+            }
+            // Fork: opens the folder of the daily command logs.
+            "openCommandLog" => {
+                let dir = command_log::dir(ctx.hub.app()).ok_or("no data folder")?;
+                std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+                crate::settings::open_url(&dir.to_string_lossy());
                 return Ok(Value::Null);
             }
             "testSound" => {

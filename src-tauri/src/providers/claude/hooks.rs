@@ -12,7 +12,8 @@ use tiny_http::{Header, Method, Response, Server};
 
 use super::activity::{self, Activity};
 use super::{
-    Ctx, HOOK_PORT, Source, Status, now_ms, permissions, sounds, statusline, transcripts, usage,
+    Ctx, HOOK_PORT, Source, Status, command_log, now_ms, permissions, sounds, statusline,
+    transcripts, usage,
 };
 
 pub const HOOK_PATH: &str = "/claude/hook";
@@ -45,6 +46,9 @@ pub fn serve(ctx: Ctx) {
         if *req.method() == Method::Post {
             match req.url() {
                 HOOK_PATH => {
+                    if let Some(entry) = command_log::hook_entry(&payload) {
+                        command_log::write(ctx.hub.app(), entry);
+                    }
                     handle_hook(&ctx, &payload);
                     if payload["hook_event_name"] == "PermissionRequest" {
                         // Held: answered later, from the island or on release.
