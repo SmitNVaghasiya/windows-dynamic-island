@@ -95,6 +95,12 @@ export function CornerApp() {
 		return () => observer.disconnect();
 	}, []);
 
+	// A hidden window may get no ResizeObserver calls, so report when a card comes or goes too.
+	// biome-ignore lint/correctness/useExhaustiveDependencies: runs when the number of cards changes
+	useLayoutEffect(() => {
+		command("corner_resize", { height: stack.current?.offsetHeight ?? 0 });
+	}, [asking.length, cards.length]);
+
 	return (
 		<div ref={stack} className="flex w-full flex-col gap-2">
 			{asking.map((session, i) => (
