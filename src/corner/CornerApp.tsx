@@ -127,10 +127,10 @@ export function CornerApp() {
 					<button
 						type="button"
 						title={t("agents.corner.close")}
-						className="grid size-6 flex-none place-items-center rounded-full text-text-faint hover:bg-white/10 hover:text-text"
+						className="-my-1 -mr-2 grid size-9 flex-none place-items-center rounded-full bg-white/12 text-text hover:bg-white/25"
 						onClick={() => setInfo((list) => list.filter((c) => c.key !== card.key))}
 					>
-						<XIcon size={12} />
+						<XIcon size={18} />
 					</button>
 				</div>
 			))}
