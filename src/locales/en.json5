@@ -98,6 +98,24 @@
         check: "Check",
         install: "Restart and update",
       },
+      mode: {
+        label: "When an update is out",
+        desc: "What the app does when it finds a new version by itself.",
+        auto: "Install it automatically",
+        autoDesc: "Installs new versions as soon as they're out. The app restarts on its own for a few seconds.",
+        download: "Download it and ask",
+        downloadDesc: "Downloads new versions in the background, then offers them in the tray menu and here.",
+        notify: "Only let me know",
+        notifyDesc: "Offers new versions in the tray menu and here; nothing is downloaded until you pick it.",
+        off: "Don't check",
+        offDesc: "Never looks for new versions by itself. You can still check here.",
+      },
+      channel: {
+        label: "Update channel",
+        desc: "Beta gets new versions early, before they're stable. Back on stable, a beta stays until a newer stable version is out.",
+        stable: "Stable",
+        beta: "Beta",
+      },
     },
   },
 
@@ -106,6 +124,7 @@
     // {version}: the new version, e.g. 1.2.3
     update: "Restart to update to v{version}",
     settings: "Settings…",
+    whatsNew: "What's new",
     autostart: "Start with Windows",
     recenter: "Recenter",
     quit: "Quit",
@@ -115,6 +134,28 @@
   },
   window: {
     settings: "Island for Windows — Settings",
+    whatsNew: "Island for Windows — What's new",
+  },
+
+  // "What's new" window: release notes shown after an update
+  whatsNew: {
+    title: "What's new",
+    // {version}: a version, e.g. 1.2.3
+    version: "Version {version}",
+    // Badge on releases the user hasn't seen yet
+    unseen: "New",
+    close: "Got it",
+    watch: "Watch on YouTube",
+    empty: "No release notes yet.",
+    about: {
+      label: "What's new",
+      desc: "Release notes for this version and earlier ones.",
+      open: "Open",
+    },
+    showAfterUpdate: {
+      label: "Show what's new after updates",
+      desc: "Opens the release notes once each time the app updates.",
+    },
   },
 
   // Island chrome
@@ -992,6 +1033,25 @@
     installed: {
       empty: "No plugins yet. Find some in the marketplace.",
     },
+    updates: {
+      // {count}: how many updates wait, e.g. 2
+      badge: "Plugin updates: {count}",
+      // {version}: the new version
+      chip: "{version} available",
+      label: "Updates",
+      none: "Your plugins are up to date.",
+      // {count}: how many updates wait, e.g. 2
+      waiting: "Waiting for you: {count}",
+      check: "Check now",
+      checking: "Checking…",
+      approval: "Asks for more",
+      review: "Review",
+      install: "Update",
+      auto: {
+        label: "Update plugins automatically",
+        desc: "Installs new versions by themselves. One that asks for new permissions or to run in the background waits for you here.",
+      },
+    },
     marketplace: {
       empty: "Add a source to see its plugins.",
       loading: "Loading…",
@@ -1034,6 +1094,8 @@
       permissions: "It will be able to:",
       none: "It doesn't ask for anything beyond its own sandbox.",
       warning: "Plugins are made by third parties, not by Island for Windows. We don't review them and aren't responsible for what they do. Only install plugins from people you trust: they can do whatever these permissions allow.",
+      // Marks a permission an update adds
+      new: "New",
       cancel: "Cancel",
       accept: "Install",
     },
@@ -1075,7 +1137,11 @@
       tampered: "Its files changed after it was installed, so it won't run. Install it again.",
       // {error}: why
       invalid: "It can't run: {error}",
+      // {error}: why
+      backend: "Its backend stopped: {error}. Press Reload, or turn it off and on, to try again.",
     },
+    deprecated: "Old format",
+    deprecatedHint: "Built on the old background script, which goes away in a future version. Its author needs to update it.",
     devMode: {
       title: "Developer mode",
       desc: "Load a plugin straight from a folder that has its plugin.json. Changes show up when you press Reload.",

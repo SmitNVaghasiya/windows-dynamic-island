@@ -3,7 +3,7 @@
 For each feature: what it does, its settings, and every upstream file it touches (the reviewer checks against this list).
 
 ## Setup
-- Upstream files touched: `CLAUDE.md` (one import line), `.gitignore` (appended block), `src-tauri/tauri.conf.json` (updater endpoint).
+- Upstream files touched: `CLAUDE.md` (one import line), `.gitignore` (appended block), `src-tauri/tauri.conf.json` (updater endpoint), `src-tauri/src/updater.rs` (`RELEASES_API` points at the fork), `src/settings/pages/AboutPage.tsx` (no Stable/Beta choice, so updates stay on stable).
 - New: `docs/fork/*`, `.claude/agents/fork-reviewer.md`, `.claude/skills/ponytail/*`, `.github/workflows/fork-build.yml`.
 
 ## A. Typed reply + keyboard shortcuts

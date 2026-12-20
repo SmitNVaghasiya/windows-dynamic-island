@@ -2,7 +2,7 @@
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
   "description": "Island window capabilities",
-  "windows": ["island", "settings", "pip", "corner"],
+  "windows": ["island", "settings", "whats-new", "pip", "corner"],
   "permissions": [
     "core:default",
     "core:window:allow-start-dragging",

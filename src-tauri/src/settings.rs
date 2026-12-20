@@ -74,10 +74,18 @@ pub fn set(app: &AppHandle, key: &str, value: Value) {
         data.clone()
     };
     let _ = app.emit(CHANGED_EVENT, snapshot);
+    crate::plugins::backend::setting_changed(app, key);
     if key == crate::tray::HIDDEN_KEY {
         crate::tray::sync_hidden(app);
         crate::memory::sync_island(app);
     }
+    if key == crate::plugins::updates::AUTO_KEY && value_is_on(app, key) {
+        crate::plugins::updates::check_soon(app);
+    }
+}
+
+fn value_is_on(app: &AppHandle, key: &str) -> bool {
+    app.state::<Settings>().get(key) != Some(Value::Bool(false))
 }
 
 #[tauri::command]
@@ -124,7 +132,7 @@ fn create(app: &AppHandle) -> tauri::Result<()> {
 /// Restore, show and activate the window, even when the app isn't the
 /// foreground app (the island never takes the focus, so Windows' foreground
 /// lock would otherwise leave settings behind other windows or minimized).
-fn bring_to_front(win: &WebviewWindow) {
+pub fn bring_to_front(win: &WebviewWindow) {
     let _ = win.unminimize();
     let _ = win.show();
     #[cfg(windows)]

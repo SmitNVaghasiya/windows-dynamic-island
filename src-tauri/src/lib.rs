@@ -35,6 +35,7 @@ mod sound;
 mod store;
 mod tray;
 mod updater;
+mod whats_new;
 mod window;
 
 use std::sync::Arc;
@@ -78,6 +79,7 @@ pub fn run() {
                                     "plugin://shortcut",
                                     serde_json::json!({ "plugin": plugin, "shortcut": shortcut }),
                                 );
+                                plugins::backend::shortcut(app, &plugin, &shortcut);
                             }
                         }
                     }
@@ -96,6 +98,7 @@ pub fn run() {
             let handle = app.handle().clone();
             app.manage(settings::Settings::load(&handle));
             app.manage(plugins::Plugins::load(&handle));
+            app.manage(plugins::backend::Backends::new(&handle));
 
             let hub = Arc::new(Hub::new(handle.clone()));
             let providers = providers::registry();
@@ -104,6 +107,8 @@ pub fn run() {
             }
             app.manage(hub);
             app.manage(Providers(providers));
+            // After the hub: backends read providers from their first run.
+            plugins::backend::sync(&handle);
 
             if let Some(win) = app.get_webview_window(window::ISLAND_LABEL) {
                 window::make_overlay(&win);
@@ -124,6 +129,7 @@ pub fn run() {
             tray::setup(&handle)?;
             tray::enable_autostart_on_first_run(&handle);
             updater::spawn(handle.clone());
+            plugins::updates::spawn(handle.clone());
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -149,6 +155,8 @@ pub fn run() {
             settings::open_external,
             updater::check_update,
             updater::install_update,
+            updater::pending_update,
+            whats_new::open_whats_new,
             i18n::set_locale,
             pip::open_pip,
             pip::close_pip,
@@ -167,6 +175,8 @@ pub fn run() {
             plugins::plugin_load_dev,
             plugins::plugin_pick_dev_folder,
             plugins::plugins_reload,
+            plugins::updates::plugin_updates,
+            plugins::updates::plugin_check_updates,
             plugins::api::plugin_fetch,
             plugins::api::plugin_storage,
             plugins::api::plugin_read_file,
@@ -176,6 +186,13 @@ pub fn run() {
             plugins::api::plugin_launch_app,
             plugins::api::plugin_app_running,
             plugins::api::plugin_media_control,
+            plugins::backend::plugin_backend_views,
+            plugins::backend::plugin_backend_problems,
+            plugins::backend::plugin_backend_state,
+            plugins::backend::plugin_backend_set_state,
+            plugins::backend::plugin_backend_send,
+            plugins::backend::plugin_backend_panel,
+            plugins::backend::plugin_backend_alarms,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

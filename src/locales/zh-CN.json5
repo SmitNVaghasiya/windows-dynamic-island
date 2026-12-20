@@ -94,6 +94,24 @@
         check: "检查更新",
         install: "重启并更新",
       },
+      mode: {
+        label: "有新版本时",
+        desc: "应用自行发现新版本时的处理方式。",
+        auto: "自动安装",
+        autoDesc: "新版本一发布就安装。应用会自动重启几秒钟。",
+        download: "下载后询问",
+        downloadDesc: "在后台下载新版本，然后在托盘菜单和这里提供安装。",
+        notify: "仅通知我",
+        notifyDesc: "在托盘菜单和这里提示新版本；在你选择之前不会下载。",
+        off: "不检查",
+        offDesc: "从不自行检查新版本。你仍可以在这里手动检查。",
+      },
+      channel: {
+        label: "更新通道",
+        desc: "测试版会提前收到尚未稳定的新版本。切回稳定版后，会保留当前测试版，直到有更新的稳定版发布。",
+        stable: "稳定版",
+        beta: "测试版",
+      },
     },
   },
 
@@ -102,6 +120,7 @@
     // {version}: 新版本号，例如 1.2.3
     update: "重启以更新至 v{version}",
     settings: "设置…",
+    whatsNew: "新功能",
     autostart: "开机自启动",
     recenter: "恢复居中",
     quit: "退出",
@@ -111,6 +130,26 @@
   },
   window: {
     settings: "Windows 灵动岛 — 设置",
+    whatsNew: "Windows 灵动岛 — 新功能",
+  },
+
+  whatsNew: {
+    title: "新功能",
+    // {version}: 版本号，例如 1.2.3
+    version: "版本 {version}",
+    unseen: "新",
+    close: "知道了",
+    watch: "在 YouTube 上观看",
+    empty: "暂无更新说明。",
+    about: {
+      label: "新功能",
+      desc: "此版本及以往版本的更新说明。",
+      open: "打开",
+    },
+    showAfterUpdate: {
+      label: "更新后显示新功能",
+      desc: "每次应用更新后打开一次更新说明。",
+    },
   },
 
   // 灵动岛主界面
@@ -957,6 +996,22 @@
     installed: {
       empty: "还没有插件。去插件市场看看吧。",
     },
+    updates: {
+      badge: "插件更新：{count}",
+      chip: "{version} 可用",
+      label: "更新",
+      none: "你的插件都是最新的。",
+      waiting: "等待处理：{count}",
+      check: "立即检查",
+      checking: "正在检查…",
+      approval: "需要更多权限",
+      review: "查看",
+      install: "更新",
+      auto: {
+        label: "自动更新插件",
+        desc: "自动安装新版本。需要新权限或要在后台运行的更新会在这里等待你确认。",
+      },
+    },
     marketplace: {
       empty: "添加来源后即可查看其中的插件。",
       loading: "加载中…",
@@ -995,6 +1050,7 @@
       permissions: "它将能够：",
       none: "除了自己的沙盒外，它不需要任何权限。",
       warning: "插件由第三方制作，而非 Island for Windows。我们不会审核插件，也不对其行为负责。请只安装来自你信任的人的插件：它们可以做这些权限允许的任何事。",
+      new: "新",
       cancel: "取消",
       accept: "安装",
     },
@@ -1030,7 +1086,10 @@
     problem: {
       tampered: "安装后它的文件被修改过，因此不会运行。请重新安装。",
       invalid: "无法运行：{error}",
+      backend: "它的后端已停止：{error}。点击重新加载，或关闭后再打开，以重试。",
     },
+    deprecated: "旧格式",
+    deprecatedHint: "使用旧的后台脚本，该功能将在未来版本中移除。需要作者更新它。",
     devMode: {
       title: "开发者模式",
       desc: "直接从包含 plugin.json 的文件夹加载插件。点击“重新加载”即可看到改动。",

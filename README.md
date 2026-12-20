@@ -170,8 +170,7 @@ The permission hook waits up to 10 minutes for your answer in the island (the ot
 
 ## Local API
 
-The island listens on `http://127.0.0.1:5199` (localhost only; set `DYNAMIC_ISLAND_PORT` to change it). It's the same API as [Windows Island](https://github.com/PedroRuedas/Windows-Island), so its scripts work unchanged.
-
+The island listens on `http://127.0.0.1:5199` (localhost only; set `DYNAMIC_ISLAND_PORT` to change it).
 | Route | What it does |
 | --- | --- |
 | `POST /notify` | Alert: pops open and goes away after 5 s (default) |
@@ -187,7 +186,7 @@ curl -X POST http://127.0.0.1:5199/notify -H "Content-Type: application/json" \
   -d '{"title":"Deploy done","subtitle":"api v2.3 in production","icon":"check","color":"#30D158"}'
 ```
 
-Clients for [PowerShell](examples/powershell/DynamicIsland.psm1) (with a [demo](examples/powershell/demo.ps1)), [Python](examples/python/island.py) and [Node](examples/node/island.mjs) are in `examples/`.
+Full reference and ready-to-use clients for [PowerShell](docs/local-api/powershell.md), [Python](docs/local-api/python.md) and [Node](docs/local-api/node.md) are in [`docs/local-api/`](docs/local-api/README.md).
 
 ## Development
 
@@ -229,9 +228,13 @@ Copy `src/locales/en.json5` to `src/locales/<code>.json5` (e.g. `es.json5`), tra
 ```sh
 bun run v patch            # bumps package.json, commits and tags vX.Y.Z
 git push --follow-tags
+
+bun run beta               # next beta: vX.Y.Z-beta.0 after a stable vX.Y.(Z-1), then -beta.1, ...
+bun run beta:minor         # or a beta of the next minor: vX.Y.0-beta.0
+bun run v patch            # the final release of a vX.Y.Z-beta.N: vX.Y.Z
 ```
 
-The tag triggers [the release workflow](.github/workflows/release.yml), which builds the installers and publishes them as a GitHub release.
+The tag triggers [the release workflow](.github/workflows/release.yml), which builds the installers and publishes them as a GitHub release. A pre-release version (`-beta.N`) becomes a GitHub pre-release, which only apps on the beta update channel install.
 
 ## Acknowledgements
 
