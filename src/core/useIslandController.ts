@@ -1,6 +1,6 @@
 import { type MouseEvent, useCallback, useEffect, useMemo, useRef, useState, type WheelEvent } from "react";
 import { agentSettings } from "../modules/ai-agents/settings";
-import { command, isTauri, useTauriEvent } from "./bridge";
+import { command, isTauri, providerAction, useTauriEvent } from "./bridge";
 import { usePluginEntries, usePluginModules } from "./plugins/modules";
 import { quietSettings, useQuietHours } from "./quietHours";
 import {
@@ -46,6 +46,10 @@ export function useIslandController(modules: IslandModule[]) {
 
 	// Quiet hours: nothing opens the island by itself, except (when allowed) a request that blocks work.
 	const quiet = useQuietHours(settings);
+	// Fork: Claude's sounds are played by the backend, which doesn't know the schedule.
+	useEffect(() => {
+		providerAction("claude", "quiet", quiet);
+	}, [quiet]);
 	const allowBlocking = readSetting(settings, quietSettings.allowBlocking);
 	const mayInterrupt = (e: ModuleEntry) => !quiet || (allowBlocking && !!e.view.blocking);
 

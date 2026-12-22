@@ -54,7 +54,8 @@ export const claudeSounds = {
 		volume: soundVolume("agents.soundDoneVolume", "claude.sound.done"),
 	},
 	permission: {
-		enabled: { key: "agents.soundPermission", label: "claude.sound.permission", default: false } as SettingDef,
+		// Fork: on by default (also in `sounds.rs`), so a waiting request is heard.
+		enabled: { key: "agents.soundPermission", label: "claude.sound.permission", default: true } as SettingDef,
 		file: { key: "agents.soundPermissionFile", label: "claude.sound.permission", default: null } as SettingDef<
 			string | null
 		>,

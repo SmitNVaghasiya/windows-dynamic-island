@@ -11,6 +11,9 @@ For each feature: what it does, its settings, and every upstream file it touches
 - Global shortcuts, registered only while a request waits: Ctrl+Alt+Y allow, Ctrl+Alt+N deny, Ctrl+Alt+R reply (opens the box). Change them in Settings → Keyboard shortcuts.
 - Upstream files touched: `src-tauri/src/providers/claude/permissions.rs` (`decide` gets `message`; `decide_oldest`, `update_keys`, `KEYS_EVENT`), `claude/mod.rs` (`permissions` made `pub(crate)`, `answer_oldest`, `permission` action passes `message`), `providers/shortcuts.rs` (`PERMISSION_ACTIONS`, `ShortcutTarget::Permission`, listener), `lib.rs` (dispatch arm), `src/core/shortcuts.ts`, `src/core/useIslandController.ts`, `src/components/Island.tsx`, `src/settings/pages/ShortcutsPage.tsx`, `ai-agents/common/types.ts`, `ai-agents/claude/index.tsx`, `ai-agents/common/components/PermissionPrompt.tsx`, `src/locales/en.json5` (+ generated `keys.gen.ts`).
 
+- Deny (button or Ctrl+Alt+N) also sends what's typed in an open reply box; with an empty or closed box it's a plain deny. While you type, Ctrl+Alt+N denies the request you're replying to, not the oldest. Files: `permissions.rs` (`DRAFT`, `set_draft`, `target`), `claude/mod.rs` (`draftReply` action), `common/types.ts` and `claude/index.tsx` (`draftReply`), `PermissionPrompt.tsx`.
+- The permission sound is on by default (Settings → AI Agents to change the sound, volume or turn it off). Quiet hours mute Claude's sounds. Files: `ai-agents/settings.ts`, `claude/sounds.rs` (`QUIET`, default), `claude/mod.rs` (`quiet` action), `useIslandController.ts` (tells the backend).
+
 ## B. Command log
 - One JSONL file per day in `%APPDATA%\<app>\claude-log\` (never in git). Lines: `request` (permission asked, full input), `decision` (island answer incl. typed reply), `ran` / `failed` (every tool call Claude Code made, full input).
 - Inputs longer than 2,000 characters (e.g. a whole file in Write) are cut. Day files older than 60 days are deleted.
@@ -31,6 +34,8 @@ For each feature: what it does, its settings, and every upstream file it touches
 - Setting: AI Agents → "Notifications in the top-right corner" (default on). While on, the island doesn't pop open for waiting/finished agents and the reply shortcut goes to the corner. While off, the corner window doesn't exist (no extra memory).
 - Cards are ordered oldest first, matching the backend: Ctrl+Alt+Y/N/R act on the top card. Ctrl+Alt+Y skips questions (they need a picked answer) and allows the next card.
 - With upstream's one-line alerts (v0.8): corner on, the card replaces the island's alert for permission requests, finished agents and app notifications, and a request doesn't take over an open Ask Claude chat. Corner off, the alerts work as upstream made them; a question or a plan gets an "Open" button instead of Allow / Deny.
+- The island keeps the alerts the corner has no card for: Codex finishing, and Claude waiting while "Answer permission requests in the island" is off.
+- More cards than fit the screen: the stack scrolls.
 - Quiet hours (Settings, Behavior) hold finished and notification cards back until they end. Permission cards still show unless "Let permission requests through" is off.
 - With several requests waiting, the island shows the oldest first too, so Ctrl+Alt+Y/N answer the one on screen. Corner off, Ctrl+Alt+Y does nothing on a question instead of allowing the next, unseen request.
 - Upstream files touched: `src-tauri/src/lib.rs` (`mod corner`, create at startup, 2 commands), `src-tauri/capabilities/default.json` (window label), `src/main.tsx` (route), `src/core/useIslandController.ts`, `ai-agents/index.tsx` (no peek, alert or chat takeover with corner on; taller prompt for questions/plans; `compareSessions`; keyed `PermissionAlert`), `common/components/AgentAlert.tsx` (questions/plans), `activities/index.tsx` (no pop-up for notifications with corner on), `ai-agents/settings.ts`, `PermissionPrompt.tsx` (keyboard in corner), `en.json5`. New: `src-tauri/src/corner.rs`, `src/corner/CornerApp.tsx`, `ai-agents/common/order.ts` (+ test).
@@ -41,3 +46,12 @@ For each feature: what it does, its settings, and every upstream file it touches
 - Install (once): copy `scripts/fork/cc.ps1` and `cc.cmd` into a folder on your PATH (e.g. `%USERPROFILE%\bin`). Rename both if `cc` clashes with another tool.
 - Upstream files touched: `claude/mod.rs` (`mod tabs`, `openSession` action), `src-tauri/Cargo.toml` (`Win32_UI_Accessibility` feature), `ai-agents/claude/index.tsx` (`openSession`). New: `claude/tabs.rs`, `scripts/fork/cc.ps1`, `scripts/fork/cc.cmd`.
 - v2 idea: find the tab without `cc`.
+
+## F. Smoother and lighter
+- `src/core/useHitRects.ts`: at rest the click area is measured every 100 ms instead of every few frames.
+- `src/components/island/Surface.tsx`: content fades in 0.18 s with no blur and no delay.
+- `ai-agents/common/components/StatusGlyph.tsx`: the "working" icons are spun by CSS instead of JavaScript.
+- Measured in headless Chromium, main thread busy per second: at rest 13 ms before, 1.6 ms after; one agent working 28 ms before, 11 ms after.
+
+## G. Frontend tests
+- `bun test` runs in the Fork build. New: `bunfig.toml`, `scripts/fork/test-setup.ts` (stands in for Vite's `import.meta.glob`, which kept upstream's `islandMode.test.ts` from running).

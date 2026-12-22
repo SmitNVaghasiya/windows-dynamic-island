@@ -64,15 +64,10 @@ export const aiAgentsModule: IslandModule = {
 		const peekOnWaiting = useSetting(agentSettings.peekOnWaiting);
 		const peekOnDone = useSetting(agentSettings.peekOnDone);
 		const peekOnLimitsReset = useSetting(agentSettings.peekOnLimitsReset);
-		// Fork: with the corner stack on, it shows these instead of the island peeking.
+		// Fork: with the corner stack on, it shows Claude's requests and finished turns instead of the island peeking.
 		const corner = useSetting(agentSettings.corner);
+		const approve = useSetting(agentSettings.approveInIsland);
 		const ask = useAskPage();
-		const peekOn: Partial<Record<AgentStatus, boolean>> = {
-			waiting: peekOnWaiting && !corner,
-			done: peekOnDone && !corner,
-			limitsReset: peekOnLimitsReset,
-		};
-
 		// Static list → stable hook order.
 		// biome-ignore lint/correctness/useHookAtTopLevel: the agent list is static, so the hook order is stable
 		const all = agents.map((a) => a.useAgent());
@@ -96,6 +91,11 @@ export const aiAgentsModule: IslandModule = {
 			(s.status === "done" && now - (s.finishedAt ?? 0) < DONE_VISIBLE_MS);
 
 		const hot = sessions.find(isHot);
+		const peekOn: Partial<Record<AgentStatus, boolean>> = {
+			waiting: peekOnWaiting && !(corner && approve),
+			done: peekOnDone && !(corner && hot?.agent === claudeAgent),
+			limitsReset: peekOnLimitsReset,
+		};
 		const busyCount = sessions.filter((s) => s.session.status === "working" || s.session.status === "waiting").length;
 		const recent = sessions
 			.filter((s) => s.session.status !== "idle" || now - s.session.lastEventAt < RECENT_MS)

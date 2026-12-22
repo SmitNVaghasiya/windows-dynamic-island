@@ -1,9 +1,10 @@
 //! Sounds for when a session finishes its turn or asks for permission
-//! (settings `agents.sound*`, off by default). Each plays the file the user
+//! (settings `agents.sound*`; fork: the permission one is on by default). Each plays the file the user
 //! picked, or the one shipped with the app, at the volume set for it.
 
 use std::path::PathBuf;
 use std::sync::Mutex;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use tauri::{AppHandle, Manager};
 
@@ -60,6 +61,13 @@ impl Alert {
     }
 }
 
+/// Fork: quiet hours are on. The island's page tells: the schedule lives there.
+static QUIET: AtomicBool = AtomicBool::new(false);
+
+pub fn set_quiet(quiet: bool) {
+    QUIET.store(quiet, Ordering::Relaxed);
+}
+
 static LAST: Mutex<[u64; 2]> = Mutex::new([0, 0]);
 
 /// Plays `alert` if its setting is on. `test` plays it regardless, at the given
@@ -68,7 +76,11 @@ pub fn play(app: &AppHandle, alert: Alert, test: Option<Option<u32>>) {
     let settings = app.state::<Settings>();
     let (enabled_key, file_key, volume_key) = alert.keys();
     if test.is_none() {
-        if settings.get(enabled_key).and_then(|v| v.as_bool()) != Some(true) {
+        let enabled = settings
+            .get(enabled_key)
+            .and_then(|v| v.as_bool())
+            .unwrap_or(alert == Alert::Permission);
+        if !enabled || QUIET.load(Ordering::Relaxed) {
             return;
         }
         let mut last = LAST.lock().unwrap();

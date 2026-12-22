@@ -25,6 +25,8 @@ export interface AgentDefinition {
 		message?: string,
 		answers?: QuestionAnswers,
 	) => Promise<unknown>;
+	/** Fork: what's typed in the reply box so far ("" when it closes), for the deny shortcut. */
+	draftReply?: (session: AgentSession, text: string) => void;
 	/** Agent-specific block in the settings window (integration setup…). */
 	SettingsSection?: ComponentType;
 }

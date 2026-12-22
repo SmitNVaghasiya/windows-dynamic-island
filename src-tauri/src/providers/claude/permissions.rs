@@ -14,6 +14,7 @@
 
 use std::io::{Read, Seek, SeekFrom};
 use std::path::{Path, PathBuf};
+use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
@@ -159,21 +160,51 @@ pub fn hold(ctx: &Ctx, v: &Value, request: Request) -> Option<Request> {
     None
 }
 
+/// Fork: the reply being typed in the island: request id and text.
+static DRAFT: Mutex<Option<(String, String)>> = Mutex::new(None);
+
+pub fn set_draft(id: &str, text: &str) {
+    *DRAFT.lock().unwrap() = Some((id.into(), text.into())).filter(|_| !text.trim().is_empty());
+}
+
+/// Fork: which request (id, tool) a shortcut answers, and the message to send.
+fn target<'a>(
+    mut pending: impl Iterator<Item = (&'a str, &'a str)> + Clone,
+    decision: Decision,
+    skip_questions: bool,
+    draft: Option<(String, String)>,
+) -> Option<(String, Option<String>)> {
+    // Deny while a reply is being typed: that request, with the text.
+    if decision == Decision::Deny
+        && let Some((id, text)) = draft
+        && pending.clone().any(|(p, _)| p == id)
+    {
+        return Some((id, Some(text)));
+    }
+    pending
+        .find(|(_, tool)| !skip_questions || *tool != ASK_TOOL)
+        .map(|(id, _)| (id.into(), None))
+}
+
 /// Fork: a shortcut answers the oldest waiting request.
 pub fn decide_oldest(ctx: &Ctx, decision: Decision) -> Result<(), String> {
     // A question needs picked answers, so Allow skips it (Deny can still answer it).
     // Only with the corner stack, where the next request is on screen too: the
     // island shows just the oldest, and Allow must not reach one the user can't see.
     let skip_questions = decision != Decision::Deny && crate::corner::enabled(ctx.hub.app());
-    let id = ctx
-        .pending
-        .lock()
-        .unwrap()
-        .iter()
-        .find(|p| !skip_questions || p.view.tool != ASK_TOOL)
-        .map(|p| p.view.id.clone())
-        .ok_or("nothing to answer")?;
-    decide(ctx, &id, decision, None, None)
+    let draft = DRAFT.lock().unwrap().clone();
+    let (id, message) = target(
+        ctx.pending
+            .lock()
+            .unwrap()
+            .iter()
+            .map(|p| (p.view.id.as_str(), p.view.tool.as_str())),
+        decision,
+        skip_questions,
+        draft,
+    )
+    .ok_or("nothing to answer")?;
+    decide(ctx, &id, decision, message.as_deref(), None)
 }
 
 /// The island's answer. Fork: `message` is the typed reply on Deny; `answers`
@@ -513,6 +544,31 @@ fn always_label(suggestions: &Value) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn shortcuts_answer_the_oldest_or_the_one_being_replied_to() {
+        let list = [("q", ASK_TOOL), ("a", "Bash"), ("b", "Edit")];
+        let draft = |id: &str| Some((id.to_string(), "use dir".to_string()));
+        let go = |decision, skip, draft| target(list.into_iter(), decision, skip, draft);
+
+        // Deny takes the oldest, unless a reply is being typed: then that one, with its text.
+        assert_eq!(go(Decision::Deny, false, None), Some(("q".into(), None)));
+        assert_eq!(
+            go(Decision::Deny, false, draft("b")),
+            Some(("b".into(), Some("use dir".into())))
+        );
+        // A draft of a request that's gone is ignored.
+        assert_eq!(
+            go(Decision::Deny, false, draft("gone")),
+            Some(("q".into(), None))
+        );
+        // Allow never sends it, and skips a question only when the next one is on screen too.
+        assert_eq!(
+            go(Decision::Allow, true, draft("b")),
+            Some(("a".into(), None))
+        );
+        assert_eq!(go(Decision::Allow, false, None), Some(("q".into(), None)));
+    }
 
     #[test]
     fn details() {
