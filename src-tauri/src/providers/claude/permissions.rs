@@ -164,7 +164,18 @@ pub fn hold(ctx: &Ctx, v: &Value, request: Request) -> Option<Request> {
 static DRAFT: Mutex<Option<(String, String)>> = Mutex::new(None);
 
 pub fn set_draft(id: &str, text: &str) {
-    *DRAFT.lock().unwrap() = Some((id.into(), text.into())).filter(|_| !text.trim().is_empty());
+    let mut draft = DRAFT.lock().unwrap();
+    if !text.trim().is_empty() {
+        *draft = Some((id.into(), text.into()));
+    } else if draft.as_ref().is_some_and(|(d, _)| d == id) {
+        // Only its own: another card's reply may still be open.
+        *draft = None;
+    }
+}
+
+/// Fork: the window with the reply box is gone.
+pub fn clear_draft() {
+    *DRAFT.lock().unwrap() = None;
 }
 
 /// Fork: which request (id, tool) a shortcut answers, and the message to send.
@@ -568,6 +579,15 @@ mod tests {
             Some(("a".into(), None))
         );
         assert_eq!(go(Decision::Allow, false, None), Some(("q".into(), None)));
+    }
+
+    #[test]
+    fn an_empty_reply_box_keeps_another_cards_text() {
+        set_draft("a", "use dir");
+        set_draft("b", "");
+        assert_eq!(*DRAFT.lock().unwrap(), Some(("a".into(), "use dir".into())));
+        set_draft("a", " ");
+        assert_eq!(*DRAFT.lock().unwrap(), None);
     }
 
     #[test]

@@ -22,11 +22,11 @@ export function useHitRects() {
 		let last = "";
 
 		const tick = () => {
+			if (still > IDLE_AFTER || frame++ % 3 === 0) measure();
 			if (still > IDLE_AFTER) timer = window.setTimeout(tick, IDLE_EVERY);
-			else {
-				raf = requestAnimationFrame(tick);
-				if (frame++ % 3 !== 0) return;
-			}
+			else raf = requestAnimationFrame(tick);
+		};
+		const measure = () => {
 			const rects = Array.from(document.querySelectorAll<HTMLElement>("[data-hit]")).map((el) => {
 				const r = el.getBoundingClientRect();
 				return {

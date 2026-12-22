@@ -44,6 +44,8 @@ fn sync(app: &AppHandle) {
         }
         (false, Some(win)) => {
             let _ = win.close();
+            // Closing may skip the page's own cleanup.
+            crate::providers::claude::permissions::clear_draft();
         }
         _ => {}
     }

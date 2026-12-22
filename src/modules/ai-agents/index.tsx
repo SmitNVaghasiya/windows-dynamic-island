@@ -68,6 +68,11 @@ export const aiAgentsModule: IslandModule = {
 		const corner = useSetting(agentSettings.corner);
 		const approve = useSetting(agentSettings.approveInIsland);
 		const ask = useAskPage();
+		const peekOn: Partial<Record<AgentStatus, boolean>> = {
+			waiting: peekOnWaiting,
+			done: peekOnDone,
+			limitsReset: peekOnLimitsReset,
+		};
 		// Static list → stable hook order.
 		// biome-ignore lint/correctness/useHookAtTopLevel: the agent list is static, so the hook order is stable
 		const all = agents.map((a) => a.useAgent());
@@ -91,11 +96,10 @@ export const aiAgentsModule: IslandModule = {
 			(s.status === "done" && now - (s.finishedAt ?? 0) < DONE_VISIBLE_MS);
 
 		const hot = sessions.find(isHot);
-		const peekOn: Partial<Record<AgentStatus, boolean>> = {
-			waiting: peekOnWaiting && !(corner && approve),
-			done: peekOnDone && !(corner && hot?.agent === claudeAgent),
-			limitsReset: peekOnLimitsReset,
-		};
+		const inCorner =
+			corner &&
+			hot?.agent === claudeAgent &&
+			(hot.session.status === "done" || (hot.session.status === "waiting" && approve));
 		const busyCount = sessions.filter((s) => s.session.status === "working" || s.session.status === "waiting").length;
 		const recent = sessions
 			.filter((s) => s.session.status !== "idle" || now - s.session.lastEventAt < RECENT_MS)
@@ -107,9 +111,9 @@ export const aiAgentsModule: IslandModule = {
 		const big = askingAll.some((s) => s.session.permission?.questions || s.session.permission?.plan);
 		// What the one-line alert says: a permission to answer comes first.
 		const alertOf = (): ModuleView["alert"] => {
+			// Fork: the corner stack shows it.
+			if (inCorner || (corner && asking)) return undefined;
 			if (asking) {
-				// Fork: the corner stack shows it.
-				if (corner) return undefined;
 				const [item] = askingAll;
 				// Keyed: the next request in line must not inherit this one's "answering…" state.
 				const key = item.session.permission?.id;
@@ -170,7 +174,7 @@ export const aiAgentsModule: IslandModule = {
 						},
 			// Peek when an agent needs you, just finished or its limits reset (each is a setting).
 			activityKey:
-				hot && peekOn[hot.session.status]
+				hot && !inCorner && peekOn[hot.session.status]
 					? `${hot.agent.id}:${hot.session.id}:${hot.session.status}:${hot.session.finishedAt ?? hot.session.lastEventAt}`
 					: undefined,
 		};
