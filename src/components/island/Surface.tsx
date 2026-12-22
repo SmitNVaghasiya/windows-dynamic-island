@@ -6,7 +6,7 @@ import { GlassProbes } from "./GlassProbes";
 import { cornerRadius, type Geo } from "./geometry";
 import { glowStyle } from "./Rim";
 
-/** The island's black body; its content blurs out and in whenever `contentKey` changes. */
+/** The island's black body; its content fades out and in whenever `contentKey` changes. */
 export function Surface({
 	g,
 	big,
@@ -50,20 +50,16 @@ export function Surface({
 					// Centered with `left` instead of `translate(-50%)`: an odd width would put the
 					// text on a half pixel and blur it. At rest the shell is as wide as this, so it's 0.
 					style={{ width: g.width, height: g.height, left: `calc(50% - ${g.width / 2}px)` }}
-					initial={{ opacity: 0, scale: 0.9, filter: "blur(10px)" }}
+					// Fork: no blur and no delay, they made opening and switching tabs feel slow.
+					initial={{ opacity: 0, scale: 0.9 }}
 					animate={{
 						opacity: 1,
 						scale: 1,
-						filter: "blur(0px)",
-						transition: { duration: 0.32, delay: 0.06, ease: [0.2, 0.9, 0.3, 1] },
-						// Motion stops at `blur(0px)` even when told `none`; a filter left on keeps the
-						// text in its own layer, softer than the rest.
-						transitionEnd: { filter: "none" },
+						transition: { duration: 0.18, ease: [0.2, 0.9, 0.3, 1] },
 					}}
 					exit={{
 						opacity: 0,
 						scale: 0.94,
-						filter: "blur(8px)",
 						transition: { duration: 0.16, ease: "easeIn" },
 					}}
 				>
