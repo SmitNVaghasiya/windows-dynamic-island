@@ -3,7 +3,7 @@
 For each feature: what it does, its settings, and every upstream file it touches (the reviewer checks against this list).
 
 ## Setup
-- Upstream files touched: `CLAUDE.md` (one import line), `.gitignore` (appended block), `src-tauri/tauri.conf.json` (updater endpoint), `src-tauri/src/updater.rs` (`RELEASES_API` points at the fork), `src/settings/pages/AboutPage.tsx` (no Stable/Beta choice, so updates stay on stable).
+- Upstream files touched: `CLAUDE.md` (one import line), `.gitignore` (appended block), `src-tauri/tauri.conf.json` (updater endpoint), `src-tauri/src/updater.rs` (`RELEASES_API` points at the fork), `src/settings/pages/AboutPage.tsx` (no Stable/Beta choice; a beta version such as 0.8.0-beta.1 also looks at the fork's own pre-releases).
 - New: `docs/fork/*`, `.claude/agents/fork-reviewer.md`, `.claude/skills/ponytail/*`, `.github/workflows/fork-build.yml`.
 
 ## A. Typed reply + keyboard shortcuts
@@ -29,10 +29,10 @@ For each feature: what it does, its settings, and every upstream file it touches
 - Cards: permission requests / questions / plans (stay until answered), "finished" alerts and app notifications (stay until x; click opens the app). "Clear all" when 2+.
 - It never steals focus; the Reply box makes it focusable for typing, then gives focus back.
 - Setting: AI Agents → "Notifications in the top-right corner" (default on). While on, the island doesn't pop open for waiting/finished agents and the reply shortcut goes to the corner. While off, the corner window doesn't exist (no extra memory).
-- Cards are ordered oldest first, matching the backend: Ctrl+Alt+Y/N/R act on the top card. Ctrl+Alt+Y skips questions (they need a picked answer).
+- Cards are ordered oldest first, matching the backend: Ctrl+Alt+Y/N/R act on the top card. Ctrl+Alt+Y skips questions (they need a picked answer) and allows the next card.
 - With upstream's one-line alerts (v0.8): corner on, the card replaces the island's alert for permission requests, finished agents and app notifications, and a request doesn't take over an open Ask Claude chat. Corner off, the alerts work as upstream made them; a question or a plan gets an "Open" button instead of Allow / Deny.
 - Quiet hours (Settings, Behavior) hold finished and notification cards back until they end. Permission cards still show unless "Let permission requests through" is off.
-- With several requests waiting, the island shows the oldest first too, so Ctrl+Alt+Y/N answer the one on screen.
+- With several requests waiting, the island shows the oldest first too, so Ctrl+Alt+Y/N answer the one on screen. Corner off, Ctrl+Alt+Y does nothing on a question instead of allowing the next, unseen request.
 - Upstream files touched: `src-tauri/src/lib.rs` (`mod corner`, create at startup, 2 commands), `src-tauri/capabilities/default.json` (window label), `src/main.tsx` (route), `src/core/useIslandController.ts`, `ai-agents/index.tsx` (no peek, alert or chat takeover with corner on; taller prompt for questions/plans; `compareSessions`; keyed `PermissionAlert`), `common/components/AgentAlert.tsx` (questions/plans), `activities/index.tsx` (no pop-up for notifications with corner on), `ai-agents/settings.ts`, `PermissionPrompt.tsx` (keyboard in corner), `en.json5`. New: `src-tauri/src/corner.rs`, `src/corner/CornerApp.tsx`, `ai-agents/common/order.ts` (+ test).
 
 ## D. `cc` launcher + jump to the terminal tab

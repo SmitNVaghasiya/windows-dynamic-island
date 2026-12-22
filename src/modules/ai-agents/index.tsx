@@ -108,6 +108,8 @@ export const aiAgentsModule: IslandModule = {
 		// What the one-line alert says: a permission to answer comes first.
 		const alertOf = (): ModuleView["alert"] => {
 			if (asking) {
+				// Fork: the corner stack shows it.
+				if (corner) return undefined;
 				const [item] = askingAll;
 				// Keyed: the next request in line must not inherit this one's "answering…" state.
 				const key = item.session.permission?.id;

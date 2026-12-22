@@ -161,13 +161,16 @@ pub fn hold(ctx: &Ctx, v: &Value, request: Request) -> Option<Request> {
 
 /// Fork: a shortcut answers the oldest waiting request.
 pub fn decide_oldest(ctx: &Ctx, decision: Decision) -> Result<(), String> {
+    // A question needs picked answers, so Allow skips it (Deny can still answer it).
+    // Only with the corner stack, where the next request is on screen too: the
+    // island shows just the oldest, and Allow must not reach one the user can't see.
+    let skip_questions = decision != Decision::Deny && crate::corner::enabled(ctx.hub.app());
     let id = ctx
         .pending
         .lock()
         .unwrap()
         .iter()
-        // A question needs picked answers: Allow skips it, Deny can still skip it.
-        .find(|p| decision == Decision::Deny || p.view.tool != ASK_TOOL)
+        .find(|p| !skip_questions || p.view.tool != ASK_TOOL)
         .map(|p| p.view.id.clone())
         .ok_or("nothing to answer")?;
     decide(ctx, &id, decision, None, None)

@@ -11,6 +11,12 @@ test("permission requests come oldest first, like the shortcuts answer them", ()
 	expect(list.sort(compareSessions).map((s) => s.id)).toEqual(["old", "new", "quiet"]);
 });
 
+test("a request still counts while its session works on something else", () => {
+	// Another tool of the session ran meanwhile, so its status went back to "working".
+	const old = { ...session("old", 100, 100), status: "working" } as AgentSession;
+	expect([session("new", 200, 200), old].sort(compareSessions).map((s) => s.id)).toEqual(["old", "new"]);
+});
+
 test("sessions with nothing to answer go by status, then the last active one first", () => {
 	const list = [
 		{ ...session("idle", 900), status: "idle" },

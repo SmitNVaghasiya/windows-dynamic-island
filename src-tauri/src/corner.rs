@@ -24,13 +24,15 @@ pub fn setup(app: &AppHandle) {
     app.listen(crate::settings::CHANGED_EVENT, move |_| sync(&handle));
 }
 
-fn sync(app: &AppHandle) {
-    let on = app
-        .state::<crate::settings::Settings>()
+pub fn enabled(app: &AppHandle) -> bool {
+    app.state::<crate::settings::Settings>()
         .get(ENABLED_KEY)
         .and_then(|v| v.as_bool())
-        .unwrap_or(true);
-    match (on, app.get_webview_window(CORNER_LABEL)) {
+        .unwrap_or(true)
+}
+
+fn sync(app: &AppHandle) {
+    match (enabled(app), app.get_webview_window(CORNER_LABEL)) {
         (true, None) => {
             // Building a webview from an event handler can deadlock on Windows.
             let app = app.clone();
