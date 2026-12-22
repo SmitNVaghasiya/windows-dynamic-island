@@ -9,12 +9,16 @@ Base: upstream HeyyCzer/windows-dynamic-island v0.6.3 (commit 918a6ca).
 | 10 | Own Google OAuth keys for Calendar sign-in (user, optional) | todo |
 | 2 | Fork build workflow (installer on every push to main) | done |
 | 3 | Auto-update points at this fork's releases | done (key: see user to-dos) |
-| 4 | A. Typed reply + keyboard shortcuts for permission requests | built, awaiting test |
+| 4 | A. Typed reply + keyboard shortcuts for permission requests | done (tested 22 Dec, SP-799) |
 | 5 | B. Permission and command log (JSONL per day) | built, awaiting test |
 | 6 | E. Answer questions and plan approvals | built, awaiting test |
-| 7 | C. Top-right notification stack (all notifications as cards) | built, awaiting test |
+| 7 | C. Top-right notification stack (all notifications as cards) | done (tested 22 Dec, SP-799) |
 | 8 | D. `cc` launcher + jump to the exact Windows Terminal tab | built, awaiting test |
 | 9 | Checks, reviewer pass, testing checklist | done (CI green; manual tests pending) |
+| 11 | Merge upstream v0.7.0 + corner-card fixes (branch `merge-upstream-v0.7.0`) | done 22 Dec: all SP-799 tests passed, merged into main (Milo SP-799) |
+| 12 | Upstream v0.8.0 (32 commits after v0.7.0, 4 conflicts) | todo, after 11 (Milo SP-845); see research.md |
+| 13 | Deny sends the typed reply text too, when the reply box has text | todo (Milo SP-847) |
+| 14 | Shorter permission shortcuts (Alt+Y/N/R, or plain Y/N/R only when the card is focused) | idea (Milo SP-846) |
 
 Order: A, B, E, C, D (safest first, most Windows-specific last).
 

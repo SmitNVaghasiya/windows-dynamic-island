@@ -6,3 +6,15 @@
 - Built A, B, E, C, D; frontend lint/build pass locally, Rust clippy/tests pass on GitHub's Windows runner.
 - Reviewer (mode 1) findings fixed: stale reply flag, card/shortcut order, focus leak, question skip, log size + pruning, corner only when enabled, window raise, cc.ps1 switch names.
 - Next: user tests on the laptop after 21 Dec using testing.md; Rust warnings, if any, from the next CI run.
+
+## 2026-12-20/21 (laptop, Claude)
+- Merged upstream v0.7.0 on branch `merge-upstream-v0.7.0` (2d7ca80); fixed corner cards staying hidden (b39a59f) and enlarged their close button (548d35e).
+- Why the main card still showed permission requests: Fork build only runs on `main`, still at a81e9fe (0.6.3, no fixes). Fix: run Fork build by hand on `merge-upstream-v0.7.0` (run #9 queued 21 Dec).
+- 21 Dec: upstream is 32 commits past v0.7.0 (v0.8.0-beta.1, d5763da); GitHub shows main 8 ahead / 60 behind. Details in research.md.
+- Next: install build #9 (About must show 0.7.0), run the SP-799 checklist, merge into main, then review v0.8 (plan task 12, SP-845).
+
+## 2026-12-22 (laptop, Claude)
+- Installed Fork build #9 (0.7.0) and ran the SP-799 checklist with the island docked in the taskbar. All pass: top-right card, Allow/Deny/Reply, Ctrl+Alt+Y/N/R, Esc returns the keyboard, corner setting off (main card) and on, two sessions = two cards (older on top), Finished card and its X, What's new opens once.
+- Found: Deny drops text typed in the reply box (plan task 13, SP-847). Idea: shorter shortcuts (task 14, SP-846).
+- Fast-forwarded `main` to `merge-upstream-v0.7.0` locally (not pushed). Branch `fix-corner-cards` is now superseded.
+- Next: push main when ready (Fork build then builds main with the new Cargo cache); review upstream v0.8.0 when it is final (task 12).
