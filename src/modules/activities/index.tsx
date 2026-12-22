@@ -14,6 +14,8 @@ import { useProvider } from "../../core/bridge";
 import { useT } from "../../core/i18n";
 import { moduleEnabled, readSetting, useSettings } from "../../core/settings";
 import type { IslandModule, ModuleView } from "../../core/types";
+import { askEnabledIn } from "../ask/store";
+import { ActivityAlert } from "./components/ActivityAlert";
 import { ActivityCard } from "./components/ActivityCard";
 import { ActivityCompactLeft, ActivityCompactRight } from "./components/ActivityCompact";
 import { ApiSettings } from "./components/ApiSettings";
@@ -26,7 +28,6 @@ const MAX_ROWS = 4;
 /** Sources owned by other modules: shown only while that module is on. */
 const MODULE_SOURCES: Record<string, string> = {
 	notification: "notifications",
-	ask: "ask",
 	monitor: "monitor",
 };
 
@@ -45,6 +46,7 @@ export const activitiesModule: IslandModule = {
 		const settings = useSettings();
 
 		const shown = (a: Activity) => {
+			if (a.source === "ask") return askEnabledIn(settings);
 			const owner = MODULE_SOURCES[a.source];
 			if (owner) return readSetting(settings, moduleEnabled({ id: owner, title: "activities.title" }));
 			return readSetting(settings, SOURCE_SETTING[a.source] ?? activitySettings.api);
@@ -84,6 +86,10 @@ export const activitiesModule: IslandModule = {
 			expandedSize: alert
 				? { width: 560, height: alert.progress != null || alert.subtitle ? 128 : 104 }
 				: { width: 560, height: 40 + Math.min(Math.max(ongoing.length, 1), MAX_ROWS) * ROW },
+			// The peek is one line; hovering it opens the card.
+			alert: alert?.expand
+				? { content: <ActivityAlert activity={alert} />, width: 420, opensOnHover: true }
+				: undefined,
 			// Alerts that ask for it (notifications, low battery, "Claude answered") open the island.
 			activityKey: alert?.expand ? `${alert.id}:${alert.updatedAt}` : undefined,
 		};

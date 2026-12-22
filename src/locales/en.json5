@@ -26,6 +26,8 @@
     general: "General",
     minimize: "Minimize",
     close: "Close",
+    // A sound's volume slider
+    soundVolume: "Volume",
     module: {
       label: "Show in the island",
       desc: "Turn off to hide this module completely.",
@@ -168,6 +170,20 @@
   // Settings' Behavior page: how the island opens and closes
   behavior: {
     title: "Behavior",
+    quiet: {
+      label: "Quiet hours",
+      desc: "Nothing opens the island by itself. What would have shown up waits, and the latest shows when quiet hours end.",
+      add: "Add a time",
+      remove: "Remove this time",
+      when: "From",
+      to: "to",
+      start: "Quiet hours start",
+      end: "Quiet hours end",
+      allowBlocking: {
+        label: "Let permission requests through",
+        desc: "An agent waiting for your permission still shows up.",
+      },
+    },
     openOn: {
       label: "Open the island",
       desc: "What expands the island.",
@@ -212,6 +228,10 @@
     visualizer: {
       label: "Audio visualizer",
       desc: "Animated bars that follow the music.",
+    },
+    lyrics: {
+      label: "Synced lyrics",
+      desc: "Shows the line being sung in the island. The track's title, artist and album are looked up on LRCLIB (lrclib.net).",
     },
     video: {
       label: "YouTube video in the island",
@@ -262,6 +282,60 @@
   },
 
   // Hydration reminder module
+  weather: {
+    title: "Weather",
+    today: "Today",
+    view: {
+      hours: "Hours",
+      days: "7 days",
+    },
+    device: {
+      label: "Use this PC's location",
+      desc: "Windows tells where the PC is (rounded to about a kilometer). OpenStreetMap names the place once.",
+      here: "Location",
+      locating: "Finding where this PC is…",
+      off: "Location is off in Windows",
+      openSettings: "Open location settings",
+      unnamed: "Your location",
+    },
+    noCity: "No city yet",
+    pickCity: "Pick one in Settings",
+    loading: "Getting the weather…",
+    error: "Couldn't get the weather",
+    stale: "not updated",
+    range: "{max} / {min}",
+    feelsLike: "feels like {t}",
+    rainAt: "Rain at {hour}",
+    sky: {
+      clear: "Clear",
+      partly: "Partly cloudy",
+      cloudy: "Cloudy",
+      fog: "Fog",
+      drizzle: "Drizzle",
+      rain: "Rain",
+      snow: "Snow",
+      storm: "Thunderstorm",
+    },
+    showBubble: {
+      label: "Show the temperature bubble",
+      desc: "The sky and temperature beside the island.",
+    },
+    rainAlert: {
+      label: "Warn before rain",
+      desc: "The island shows a short alert when rain is likely in the next two hours.",
+    },
+    location: {
+      label: "City",
+      desc: "Search for your city by name. Only its coordinates are sent to Open-Meteo (open-meteo.com), every 15 minutes.",
+      placeholder: "Search for a city",
+      none: "No city found with that name.",
+    },
+    units: {
+      label: "Temperature unit",
+      desc: "Celsius or Fahrenheit.",
+    },
+  },
+
   hydration: {
     title: "Hydration reminder",
     reminder: "Time to hydrate",
@@ -278,6 +352,20 @@
     reset: "Restart",
     minutes: "{n} min",
     custom: "Custom",
+    drink: "Drank",
+    cups: "{n} of {goal} glasses",
+    left: "{amount} to go",
+    goalDone: "goal reached",
+    glass: "Glass {n}",
+    glasses: "{n} glasses",
+    goal: {
+      label: "Daily goal",
+      desc: "How many glasses to drink in a day. The count starts over at midnight.",
+    },
+    cupSize: {
+      label: "Glass size",
+      desc: "How much one glass holds, to show how much is left.",
+    },
     autoStart: {
       label: "Start automatically",
       desc: "Starts a new timer whenever the island opens.",
@@ -300,6 +388,11 @@
   // AI Agents module (agent-agnostic UI)
   agents: {
     title: "AI Agents",
+    alert: {
+      // {agent}: agent name (Claude, Codex)
+      done: "{agent} finished",
+      waiting: "{agent} is waiting for you",
+    },
     approveInIsland: {
       label: "Answer permission requests in the island",
       desc: "Allow or deny what Claude Code asks for right in the island. Answering in the terminal or VS Code keeps working.",
@@ -395,6 +488,13 @@
   // GitHub module
   github: {
     title: "GitHub",
+    // One-line alert; {repo}: owner/name
+    alert: {
+      issues: "New issue in {repo}",
+      pulls: "New pull request in {repo}",
+      commits: "New commit in {repo}",
+      releases: "New release of {repo}",
+    },
     refresh: "Refresh",
     loading: "Updating…",
     // {time}: relative time, e.g. "5 min ago"
@@ -599,6 +699,12 @@
   // Appearance page (settings): island style and rim
   appearance: {
     title: "Appearance",
+    tabStyle: {
+      label: "Switching modules",
+      desc: "The open island's tab bar, or just page dots (switch with the mouse wheel).",
+      tabs: "Tabs",
+      dots: "Page dots",
+    },
     style: {
       label: "Style",
       desc: "How the island looks on your screen.",
@@ -659,7 +765,7 @@
     },
     idleClock: {
       label: "Clock at rest",
-      desc: "Shows the time in the island when nothing else is going on.",
+      desc: "Shows the time in the island when nothing else is going on. Off, the resting island is just a thin line at the top of the screen.",
     },
     hide: {
       label: "Hide the island",
@@ -741,6 +847,18 @@
   // Ask Claude module
   ask: {
     title: "Ask Claude",
+    // Switch on the AI Agents settings page
+    enable: {
+      label: "Ask Claude",
+      desc: "Chat with Claude inside the island, next to the agents' summary.",
+    },
+    // Button in the AI Agents tab that swaps the summary and the chat
+    toggle: {
+      chat: "Ask Claude",
+      chatShort: "Ask",
+      summary: "Back to the agents' summary",
+      summaryShort: "Summary",
+    },
     hint: "Questions and quick help. Claude answers right here, with your Claude Code login.",
     // {keys}: e.g. Ctrl+Alt+Space
     hotkey: "{keys} opens it from anywhere.",
@@ -796,6 +914,7 @@
   // Clipboard module
   clipboard: {
     title: "Clipboard",
+    screenshotCopied: "Screenshot copied",
     copied: "Copied",
     screenshot: "Screenshot",
     // {w}, {h}: size in pixels

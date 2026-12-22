@@ -48,12 +48,17 @@ export function startSettings(): Promise<void> {
 
 async function load() {
 	if (!isTauri) {
-		try {
-			values = JSON.parse(localStorage.getItem(LOCAL_KEY) ?? "{}");
-		} catch {
-			values = {};
-		}
-		notify();
+		const read = () => {
+			try {
+				values = JSON.parse(localStorage.getItem(LOCAL_KEY) ?? "{}");
+			} catch {
+				values = {};
+			}
+			notify();
+		};
+		read();
+		// The settings page open in another tab (the preview's settings window) changed something.
+		window.addEventListener("storage", (e) => e.key === LOCAL_KEY && read());
 		return;
 	}
 	await listen<Values>("settings://changed", (e) => {
@@ -160,7 +165,7 @@ export const layoutSettings = {
 	pinned: {
 		key: "island.pinned",
 		label: "layout.pinned",
-		default: ["music", "ai-agents", "ask", "notifications", "clipboard", "monitor", "clock"],
+		default: ["music", "ai-agents", "notifications", "clipboard", "monitor", "clock"],
 	} satisfies SettingDef<string[]>,
 	/** Module ids kept in the tab bar even when they have nothing to show (e.g. an empty shelf). */
 	pinnedAlways: {
@@ -317,6 +322,13 @@ export const appearanceSettings = {
 		description: "appearance.glass.desc",
 		default: "off" as GlassLevel,
 	} satisfies SettingDef<GlassLevel>,
+	/** The open island's module switcher: the tab bar, or just page dots (switch with the wheel). */
+	tabStyle: {
+		key: "appearance.tabStyle",
+		label: "appearance.tabStyle.label",
+		description: "appearance.tabStyle.desc",
+		default: "tabs" as "tabs" | "dots",
+	} as SettingDef<"tabs" | "dots">,
 	idleClock: {
 		key: "appearance.idleClock",
 		label: "appearance.idleClock.label",

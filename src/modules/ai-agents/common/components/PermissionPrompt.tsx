@@ -4,7 +4,7 @@ import { command, isTauri } from "../../../../core/bridge";
 import { useT } from "../../../../core/i18n";
 import { createStore, useIsland } from "../../../../core/island";
 import { formatAgo } from "../format";
-import type { AgentSessionRef, PermissionDecision } from "../types";
+import type { AgentSessionRef, PermissionDecision, QuestionAnswers } from "../types";
 import { allAnswered, joinAnswers, type Picked, QuestionPicker } from "./QuestionPicker";
 import { StatusGlyph } from "./StatusGlyph";
 
@@ -13,6 +13,26 @@ const inCorner = isTauri && getCurrentWindow().label === "corner";
 
 /** Fork: the reply shortcut was pressed; the prompt (once shown) opens its reply box. */
 export const replyRequest = createStore(false);
+
+/** Answers a session's permission request; `busy` is the decision on its way. Resolves to whether it went through. */
+export function useDecide({ agent, session }: AgentSessionRef) {
+	const [busy, setBusy] = useState<PermissionDecision | null>(null);
+	const [error, setError] = useState<string | null>(null);
+	const decide = async (decision: PermissionDecision, message?: string, answers?: QuestionAnswers) => {
+		if (!agent.decide) return false;
+		setBusy(decision);
+		setError(null);
+		try {
+			await agent.decide(session, decision, message, answers);
+			return true;
+		} catch (e) {
+			setError(String(e));
+			setBusy(null);
+			return false;
+		}
+	};
+	return { busy, error, decide };
+}
 
 /**
  * A permission request answered from the island: what the agent wants to do
@@ -35,8 +55,7 @@ export function PermissionPrompt({
 	const { agent, session } = item;
 	// biome-ignore lint/style/noNonNullAssertion: only rendered for sessions with a pending permission
 	const request = session.permission!;
-	const [busy, setBusy] = useState<PermissionDecision | null>(null);
-	const [error, setError] = useState<string | null>(null);
+	const { busy, error, decide } = useDecide(item);
 	// Fork: typed reply, sent as a Deny with the text as Claude's instructions.
 	const island = useIsland();
 	const input = useRef<HTMLTextAreaElement>(null);
@@ -46,6 +65,7 @@ export function PermissionPrompt({
 	const [answers, setAnswers] = useState<Picked>({});
 	const questions = request.questions ?? null;
 	const canAllow = !questions || allAnswered(questions, answers);
+	const picked = questions ? joinAnswers(answers) : undefined;
 
 	function openReply() {
 		setReplying(true);
@@ -91,20 +111,6 @@ export function PermissionPrompt({
 			closeReply();
 		}
 	}
-
-	const decide = async (decision: PermissionDecision, message?: string): Promise<boolean> => {
-		if (!agent.decide) return false;
-		setBusy(decision);
-		setError(null);
-		try {
-			await agent.decide(session, decision, message, questions ? joinAnswers(answers) : undefined);
-			return true;
-		} catch (e) {
-			setError(String(e));
-			setBusy(null);
-			return false;
-		}
-	};
 
 	return (
 		<div
@@ -163,7 +169,7 @@ export function PermissionPrompt({
 					type="button"
 					className="h-7 rounded-[14px] px-3.5 whitespace-nowrap text-[12px] font-bold transition-[filter,background] duration-150 disabled:opacity-55 bg-(--agent) text-white enabled:hover:brightness-112"
 					disabled={!!busy || !canAllow}
-					onClick={() => decide("allow")}
+					onClick={() => decide("allow", undefined, picked)}
 				>
 					{busy === "allow"
 						? "…"

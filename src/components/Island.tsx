@@ -25,6 +25,7 @@ import { useSyncLocale } from "../core/i18n";
 import { type IslandApi, IslandContext } from "../core/island";
 import { setIslandControls } from "../core/plugins/host";
 import { useSetting } from "../core/settings";
+import { ALERT_SIZE } from "../core/types";
 import { useDock } from "../core/useDock";
 import { useGlass } from "../core/useGlass";
 import { useHitRects } from "../core/useHitRects";
@@ -33,7 +34,7 @@ import { useIslandDrag } from "../core/useIslandDrag";
 import { modules } from "../modules";
 import { replyRequest } from "../modules/ai-agents/common/components/PermissionPrompt";
 import { agentSettings } from "../modules/ai-agents/settings";
-import { requestAskFocus } from "../modules/ask/store";
+import { openAsk, useAskEnabled } from "../modules/ask/store";
 import { requestFindFocus } from "../modules/find/store";
 import { AmbientBubbles, SecondaryBubble } from "./island/Bubbles";
 import { islandContent } from "./island/content";
@@ -44,6 +45,9 @@ import { Rim } from "./island/Rim";
 import { Surface } from "./island/Surface";
 import { useIslandFileDrop } from "./island/useIslandFileDrop";
 import { PluginBackgrounds } from "./plugins/PluginBackgrounds";
+
+/** Elements inside an alert that handle a click themselves. */
+const INTERACTIVE = "button, a, input, textarea, select, [role=button]";
 
 export function Island() {
 	const ctl = useIslandController(modules);
@@ -57,38 +61,52 @@ export function Island() {
 	useSyncLocale();
 	useIslandFileDrop(ctl);
 
-	const bigSize = ctl.launcher ? launcherSize(ctl.entries.length) : focused?.view.expandedSize;
+	const bigSize = ctl.launcher
+		? launcherSize(ctl.entries.length)
+		: mode === "alert"
+			? focused?.view.alert && { ...ALERT_SIZE, ...focused.view.alert }
+			: focused?.view.expandedSize;
 	const ambientCount = ctl.entries.filter((e) => e.view.ambient).length;
 	// In the taskbar with nothing going on, the ambient bubbles stand on their own: no empty button beside them.
 	const bare = v.docked && mode === "idle" && ambientCount > 0;
 	const shape = geometry(v, look, mode, bigSize, primary);
 	const g = bare ? { ...shape, width: 0 } : shape;
 	const big = mode === "expanded" || mode === "peek";
+	// Above the resting island: big panels and alerts get the raised shadow and the livelier spring.
+	const raised = big || mode === "alert";
 	const hidden = mode === "hidden";
 	const swallowed = mode === "swallowed";
 	const resting = mode === "compact" || mode === "idle";
 	const showSecondary = mode === "compact" && secondary !== undefined;
-	const transition = big ? v.expandSpring : v.shellSpring;
+	const transition = raised ? v.expandSpring : v.shellSpring;
 
 	const drag = useIslandDrag({
 		width: g.width,
 		leftExtra: g.ear + (resting ? ambientWidth(ambientCount) : 0),
 		rightExtra: g.ear + (showSecondary ? BUBBLE_GAP + BUBBLE : 0),
-		canReturn: !big,
+		canReturn: !raised,
 		docked: v.docked,
 		onDragChange: ctl.lockHover,
 	});
 
-	// Global shortcut: the page opens (controller) and its input takes the keyboard.
-	useTauriEvent("island://ask", requestAskFocus);
+	// Global shortcuts: the page opens and its input takes the keyboard ("Find": the controller opens it).
+	const askEnabled = useAskEnabled();
+	useTauriEvent("island://ask", () => askEnabled && openAsk(ctl));
 	// Fork: with the corner stack on, the corner window takes the reply.
 	const corner = useSetting(agentSettings.corner);
 	useTauriEvent("island://permission-reply", () => !corner && replyRequest.set(true));
 	useTauriEvent("island://find", requestFindFocus);
 
 	const api: IslandApi = useMemo(
-		() => ({ mode, tab: ctl.tab, expand: ctl.expand, collapse: ctl.collapse, keepOpen: ctl.keepOpen }),
-		[mode, ctl.tab, ctl.expand, ctl.collapse, ctl.keepOpen],
+		() => ({
+			mode,
+			tab: ctl.tab,
+			expand: ctl.expand,
+			setTab: ctl.setTab,
+			collapse: ctl.collapse,
+			keepOpen: ctl.keepOpen,
+		}),
+		[mode, ctl.tab, ctl.expand, ctl.setTab, ctl.collapse, ctl.keepOpen],
 	);
 
 	// What plugins may ask of the island (`island.expand` / `collapse`).
@@ -100,7 +118,7 @@ export function Island() {
 	const content = islandContent(ctl, look, v);
 	const rim = windows ? <Rim look={look} /> : null;
 	// In the taskbar the resting island blends in like one of its buttons.
-	const flat = v.docked && !big;
+	const flat = v.docked && !raised;
 	const bubble = { transition: v.shellSpring, rim, flat, onOpen: ctl.expand };
 
 	return (
@@ -147,7 +165,12 @@ export function Island() {
 							y: shiftY(v, g, mode),
 						}}
 						transition={transition}
-						onClick={() => (resting || mode === "tucked") && ctl.expand()}
+						onClick={(e) => {
+							if (resting || mode === "tucked") ctl.expand();
+							// An alert's background opens its full panel; its own buttons do their job.
+							else if (mode === "alert" && !(e.target as Element).closest(INTERACTIVE))
+								ctl.expand(ctl.tab ?? undefined);
+						}}
 					>
 						{/* Concave "ears" that blend the notch into the top edge of the screen. */}
 						{!windows && (
@@ -173,7 +196,15 @@ export function Island() {
 							</>
 						)}
 
-						<Surface g={g} big={big} flat={flat} look={look} transition={transition} contentKey={content.key} rim={rim}>
+						<Surface
+							g={g}
+							big={raised}
+							flat={flat}
+							look={look}
+							transition={transition}
+							contentKey={content.key}
+							rim={rim}
+						>
 							{content.node}
 						</Surface>
 

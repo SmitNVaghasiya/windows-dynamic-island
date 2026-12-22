@@ -8,14 +8,21 @@ import { SparklesIcon } from "lucide-react";
  *   codex/    OpenAI Codex integration
  *   antigravity/  Google Antigravity (plan quota only)
  *
+ * The "Ask Claude" chat (`modules/ask/`) is a page of this tab: a toggle
+ * swaps it with the agents' summary.
+ *
  * To support another agent, add a folder exporting an `AgentDefinition` and
  * append it to `agents` below.
  */
 import { useSetting } from "../../core/settings";
 import type { IslandModule, ModuleView } from "../../core/types";
+import { useAskPage } from "../ask";
+import { AskToggle } from "../ask/components/AskToggle";
+import { askChatSetting } from "../ask/store";
 import { antigravityAgent } from "./antigravity";
 import { claudeAgent } from "./claude";
 import { codexAgent } from "./codex";
+import { AgentStatusAlert, PermissionAlert } from "./common/components/AgentAlert";
 import { AgentCompactLeft, AgentCompactRight } from "./common/components/AgentCompact";
 import { AgentsPanel } from "./common/components/AgentsPanel";
 import { AgentsSettings } from "./common/components/AgentsSettings";
@@ -36,8 +43,11 @@ const USAGE_CHART = 74;
 const PERMISSION_PROMPT = 196;
 /** Fork: room for questions or a plan in the prompt. */
 const PROMPT_EXTRA = 200;
-/** The agent tabs, when more than one agent is installed. */
+/** The agent tabs, when more than one agent is installed (or for the "Ask Claude" toggle). */
 const AGENT_TABS = 34;
+
+/** Claude answering in the chat, with no agent session going on. */
+const ASK_PRIORITY = 60;
 
 const RANK: Record<AgentStatus, number> = { waiting: 0, limitsReset: 1, working: 2, done: 3, idle: 4 };
 const PRIORITY: Record<AgentStatus, number> = { waiting: 90, limitsReset: 80, done: 70, working: 60, idle: 0 };
@@ -46,7 +56,8 @@ export const aiAgentsModule: IslandModule = {
 	id: "ai-agents",
 	title: "agents.title",
 	settingsIcon: <SparklesIcon size={15} />,
-	settings: Object.values(agentSettings),
+	settings: [...Object.values(agentSettings), askChatSetting],
+	shortcuts: ["ask"],
 	SettingsSection: () => <AgentsSettings agents={agents} />,
 	settingsSectionCards: true,
 	useView(): ModuleView {
@@ -55,6 +66,7 @@ export const aiAgentsModule: IslandModule = {
 		const peekOnLimitsReset = useSetting(agentSettings.peekOnLimitsReset);
 		// Fork: with the corner stack on, it shows these instead of the island peeking.
 		const corner = useSetting(agentSettings.corner);
+		const ask = useAskPage();
 		const peekOn: Partial<Record<AgentStatus, boolean>> = {
 			waiting: peekOnWaiting && !corner,
 			done: peekOnDone && !corner,
@@ -90,31 +102,65 @@ export const aiAgentsModule: IslandModule = {
 			.slice(0, 4);
 
 		const primary = pickPrimary(visible, snapshots);
-		const asking = sessions.some((s) => s.session.permission && s.agent.decide);
-		const big = sessions.some((s) => s.session.permission?.questions || s.session.permission?.plan);
+		const askingAll = sessions.filter((s) => s.session.permission && s.agent.decide);
+		const asking = askingAll.length > 0;
+		const big = askingAll.some((s) => s.session.permission?.questions || s.session.permission?.plan);
+		// What the one-line alert says: a permission to answer comes first.
+		const alertOf = (): ModuleView["alert"] => {
+			if (asking) return { content: <PermissionAlert item={askingAll[0]} more={askingAll.length - 1} />, width: 500 };
+			if (!hot || hot.session.status === "working" || hot.session.status === "idle") return undefined;
+			return { content: <AgentStatusAlert item={hot} />, width: 400, opensOnHover: true };
+		};
+
+		// A permission to answer takes the tab over the chat.
+		const chat = ask.open && !asking;
 
 		return {
-			active: !!hot,
-			priority: hot ? PRIORITY[hot.session.status] : 0,
+			// An agent's session first; else Claude answering in the chat.
+			active: !!hot || ask.running,
+			priority: hot ? PRIORITY[hot.session.status] : ask.running ? ASK_PRIORITY : 0,
 			// A permission to answer: opening the island goes straight to it.
 			attention: asking,
-			icon: <StatusGlyph agent={hot?.agent ?? primary} status={hot?.session.status ?? "idle"} size={18} />,
-			compact: hot && {
-				left: <AgentCompactLeft hot={hot} busyCount={busyCount} />,
-				right: <AgentCompactRight hot={hot} />,
-				width: 340,
-			},
-			expanded: <AgentsPanel agents={visible} snapshots={snapshots} sessions={recent} />,
-			expandedSize: asking
-				? { width: 620, height: PERMISSION_PROMPT + (big ? PROMPT_EXTRA : 0) + Math.max(1, recent.length) * 30 }
-				: {
-						width: 620,
-						height:
-							236 +
-							Math.max(1, recent.length) * 30 +
-							(snapshots.some((s) => s.usage?.daily.length) ? USAGE_CHART : 0) +
-							(visible.length > 1 ? AGENT_TABS : 0),
-					},
+			// It stays as a one-line alert until answered (here or in the terminal).
+			forceExpanded: asking && peekOnWaiting && !corner,
+			// Lets it through quiet hours when the user allows that.
+			blocking: asking,
+			alert: alertOf(),
+			icon:
+				!hot && ask.running ? (
+					ask.glyph(18)
+				) : (
+					<StatusGlyph agent={hot?.agent ?? primary} status={hot?.session.status ?? "idle"} size={18} />
+				),
+			compact: hot
+				? {
+						left: <AgentCompactLeft hot={hot} busyCount={busyCount} />,
+						right: <AgentCompactRight hot={hot} />,
+						width: 340,
+					}
+				: ask.compact,
+			expanded: chat ? (
+				ask.panel
+			) : (
+				<AgentsPanel
+					agents={visible}
+					snapshots={snapshots}
+					sessions={recent}
+					extra={ask.enabled ? <AskToggle chat={false} /> : undefined}
+				/>
+			),
+			expandedSize: chat
+				? { width: 620, height: ask.height }
+				: asking
+					? { width: 620, height: PERMISSION_PROMPT + (big ? PROMPT_EXTRA : 0) + Math.max(1, recent.length) * 30 }
+					: {
+							width: 620,
+							height:
+								236 +
+								Math.max(1, recent.length) * 30 +
+								(snapshots.some((s) => s.usage?.daily.length) ? USAGE_CHART : 0) +
+								(visible.length > 1 || ask.enabled ? AGENT_TABS : 0),
+						},
 			// Peek when an agent needs you, just finished or its limits reset (each is a setting).
 			activityKey:
 				hot && peekOn[hot.session.status]

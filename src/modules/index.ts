@@ -1,7 +1,6 @@
 import type { IslandModule } from "../core/types";
 import { activitiesModule } from "./activities";
 import { aiAgentsModule } from "./ai-agents";
-import { askModule } from "./ask";
 import { clipboardModule } from "./clipboard";
 import { clockModule } from "./clock";
 import { findModule } from "./find";
@@ -11,6 +10,7 @@ import { monitorModule } from "./monitor";
 import { musicModule } from "./music";
 import { notificationsModule } from "./notifications";
 import { shelfModule } from "./shelf";
+import { weatherModule } from "./weather";
 
 /**
  * Every module the island knows about, in tab order.
@@ -23,7 +23,6 @@ import { shelfModule } from "./shelf";
 export const modules: IslandModule[] = [
 	musicModule,
 	aiAgentsModule,
-	askModule,
 	findModule,
 	notificationsModule,
 	activitiesModule,
@@ -32,5 +31,6 @@ export const modules: IslandModule[] = [
 	githubModule,
 	hydrationModule,
 	monitorModule,
+	weatherModule,
 	clockModule,
 ];

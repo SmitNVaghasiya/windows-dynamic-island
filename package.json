@@ -1,7 +1,7 @@
 {
 	"name": "windows-island",
 	"private": true,
-	"version": "0.7.0",
+	"version": "0.8.0-beta.1",
 	"license": "GPL-3.0-or-later",
 	"type": "module",
 	"scripts": {
@@ -17,14 +17,14 @@
 		"v": "bun pm version",
 		"beta": "bun pm version prerelease --preid beta",
 		"beta:minor": "bun pm version preminor --preid beta",
-		"version": "bun scripts/sync-cargo-version.ts"
+		"version": "bun scripts/sync-cargo-version.ts && bun scripts/check-whats-new.ts"
 	},
 	"dependencies": {
 		"@base-ui/react": "^1.9.0",
-		"@tauri-apps/api": "~2.12.5",
+		"@tauri-apps/api": "~2.13.0",
 		"clsx": "^2.1.1",
 		"lucide-react": "^1.91.0",
-		"motion": "^15.0.1",
+		"motion": "^15.0.3",
 		"react": "^19.3.1",
 		"react-dom": "^19.3.1",
 		"react-router": "^8.5.4",
@@ -34,7 +34,7 @@
 	"devDependencies": {
 		"@biomejs/biome": "2.6.10",
 		"@tailwindcss/vite": "^4.3.5",
-		"@tauri-apps/cli": "^2.12.6",
+		"@tauri-apps/cli": "^2.13.1",
 		"@types/bun": "^1.4.5",
 		"@types/react": "^19.3.3",
 		"@types/react-dom": "^19.3.0",
