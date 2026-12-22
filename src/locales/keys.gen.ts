@@ -255,6 +255,7 @@ export type MessageKey =
 	| "agents.permission.reply"
 	| "agents.permission.sendAnswers"
 	| "agents.permission.approvePlan"
+	| "agents.permission.open"
 	| "agents.permission.replyPlaceholder"
 	| "agents.permission.replyHint"
 	| "agents.permission.more"

@@ -14,6 +14,7 @@ import { useProvider } from "../../core/bridge";
 import { useT } from "../../core/i18n";
 import { moduleEnabled, readSetting, useSettings } from "../../core/settings";
 import type { IslandModule, ModuleView } from "../../core/types";
+import { agentSettings } from "../ai-agents/settings";
 import { askEnabledIn } from "../ask/store";
 import { ActivityAlert } from "./components/ActivityAlert";
 import { ActivityCard } from "./components/ActivityCard";
@@ -55,6 +56,8 @@ export const activitiesModule: IslandModule = {
 		const alert = items.find((a) => a.expiresAt != null);
 		const ongoing = items.filter((a) => a.expiresAt == null);
 		const top = alert ?? ongoing[0];
+		// Fork: with the corner stack on, a notification is a card there instead of opening the island.
+		const opens = alert?.expand && !(alert.source === "notification" && readSetting(settings, agentSettings.corner));
 
 		return {
 			active: !!top,
@@ -87,11 +90,9 @@ export const activitiesModule: IslandModule = {
 				? { width: 560, height: alert.progress != null || alert.subtitle ? 128 : 104 }
 				: { width: 560, height: 40 + Math.min(Math.max(ongoing.length, 1), MAX_ROWS) * ROW },
 			// The peek is one line; hovering it opens the card.
-			alert: alert?.expand
-				? { content: <ActivityAlert activity={alert} />, width: 420, opensOnHover: true }
-				: undefined,
+			alert: opens ? { content: <ActivityAlert activity={alert} />, width: 420, opensOnHover: true } : undefined,
 			// Alerts that ask for it (notifications, low battery, "Claude answered") open the island.
-			activityKey: alert?.expand ? `${alert.id}:${alert.updatedAt}` : undefined,
+			activityKey: opens ? `${alert.id}:${alert.updatedAt}` : undefined,
 		};
 	},
 };

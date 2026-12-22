@@ -28,6 +28,7 @@ import { AgentsPanel } from "./common/components/AgentsPanel";
 import { AgentsSettings } from "./common/components/AgentsSettings";
 import { StatusGlyph } from "./common/components/StatusGlyph";
 import { useNow } from "./common/format";
+import { compareSessions } from "./common/order";
 import { pickPrimary } from "./common/primary";
 import type { AgentDefinition, AgentSessionRef, AgentStatus } from "./common/types";
 import { agentSettings } from "./settings";
@@ -49,7 +50,6 @@ const AGENT_TABS = 34;
 /** Claude answering in the chat, with no agent session going on. */
 const ASK_PRIORITY = 60;
 
-const RANK: Record<AgentStatus, number> = { waiting: 0, limitsReset: 1, working: 2, done: 3, idle: 4 };
 const PRIORITY: Record<AgentStatus, number> = { waiting: 90, limitsReset: 80, done: 70, working: 60, idle: 0 };
 
 export const aiAgentsModule: IslandModule = {
@@ -83,7 +83,7 @@ export const aiAgentsModule: IslandModule = {
 
 		const sessions: AgentSessionRef[] = visible
 			.flatMap((agent, i) => snapshots[i].sessions.map((session) => ({ agent, session })))
-			.sort((a, b) => RANK[a.session.status] - RANK[b.session.status] || b.session.lastEventAt - a.session.lastEventAt);
+			.sort((a, b) => compareSessions(a.session, b.session));
 
 		const hasDone = sessions.some((s) => s.session.status === "done");
 		const now = useNow(1000, hasDone);
@@ -107,13 +107,18 @@ export const aiAgentsModule: IslandModule = {
 		const big = askingAll.some((s) => s.session.permission?.questions || s.session.permission?.plan);
 		// What the one-line alert says: a permission to answer comes first.
 		const alertOf = (): ModuleView["alert"] => {
-			if (asking) return { content: <PermissionAlert item={askingAll[0]} more={askingAll.length - 1} />, width: 500 };
+			if (asking) {
+				const [item] = askingAll;
+				// Keyed: the next request in line must not inherit this one's "answering…" state.
+				const key = item.session.permission?.id;
+				return { content: <PermissionAlert key={key} item={item} more={askingAll.length - 1} />, width: 500 };
+			}
 			if (!hot || hot.session.status === "working" || hot.session.status === "idle") return undefined;
 			return { content: <AgentStatusAlert item={hot} />, width: 400, opensOnHover: true };
 		};
 
-		// A permission to answer takes the tab over the chat.
-		const chat = ask.open && !asking;
+		// A permission to answer takes the tab over the chat (fork: unless the corner stack shows it).
+		const chat = ask.open && (!asking || corner);
 
 		return {
 			// An agent's session first; else Claude answering in the chat.

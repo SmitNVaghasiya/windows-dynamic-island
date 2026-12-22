@@ -1,5 +1,6 @@
 import { AlertButton, AlertText } from "../../../../components/island/alert";
 import { useT } from "../../../../core/i18n";
+import { useIsland } from "../../../../core/island";
 import { formatElapsed } from "../format";
 import type { AgentSessionRef } from "../types";
 import { useDecide } from "./PermissionPrompt";
@@ -9,6 +10,7 @@ import { StatusGlyph } from "./StatusGlyph";
  * A permission request as a one-line alert: the command and Deny / Allow.
  * "Always allow", the full command and the other requests are in the panel
  * (a click on the alert's background opens it).
+ * Fork: a question or a plan is answered in the panel, where it can be read.
  */
 export function PermissionAlert({ item, more }: { item: AgentSessionRef; more: number }) {
 	const t = useT();
@@ -16,7 +18,23 @@ export function PermissionAlert({ item, more }: { item: AgentSessionRef; more: n
 	// biome-ignore lint/style/noNonNullAssertion: only rendered for sessions with a pending permission
 	const request = session.permission!;
 	const { busy, error, decide } = useDecide(item);
-	const where = [session.title || agent.name, request.tool].join(" · ");
+	const island = useIsland();
+	const project = session.title || agent.name;
+	const where = [project, request.tool].join(" · ");
+
+	if (request.questions || request.plan)
+		return (
+			<>
+				<StatusGlyph agent={agent} status="waiting" size={22} />
+				<AlertText
+					title={t(request.questions ? "agents.permission.asks" : "agents.permission.plan", { project })}
+					subtitle={more > 0 ? t("agents.permission.more", { n: more }) : undefined}
+				/>
+				<AlertButton color={agent.color} onClick={() => island.expand("ai-agents")}>
+					{t("agents.permission.open")}
+				</AlertButton>
+			</>
+		);
 
 	return (
 		<>

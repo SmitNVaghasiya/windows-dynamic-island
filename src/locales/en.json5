@@ -414,6 +414,8 @@
       reply: "Reply",
       sendAnswers: "Send answers",
       approvePlan: "Approve plan",
+      // Button on the one-line alert of a question or a plan
+      open: "Open",
       replyPlaceholder: "Tell Claude what to do instead…",
       replyHint: "Enter sends · Esc cancels",
       // {n}: other requests waiting
