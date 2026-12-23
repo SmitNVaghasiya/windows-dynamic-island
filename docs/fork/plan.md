@@ -16,9 +16,9 @@ Base: upstream HeyyCzer/windows-dynamic-island v0.6.3 (commit 918a6ca).
 | 8 | D. `cc` launcher + jump to the exact Windows Terminal tab | built, awaiting test |
 | 9 | Checks, reviewer pass, testing checklist | done (CI green; manual tests pending) |
 | 11 | Merge upstream v0.7.0 + corner-card fixes (branch `merge-upstream-v0.7.0`) | done 22 Dec: all SP-799 tests passed, merged into main (Milo SP-799) |
-| 12 | Upstream v0.8.0 (32 commits after v0.7.0, 4 conflicts) | todo, after 11 (Milo SP-845); see research.md |
-| 13 | Deny sends the typed reply text too, when the reply box has text | todo (Milo SP-847) |
-| 14 | Shorter permission shortcuts (Alt+Y/N/R, or plain Y/N/R only when the card is focused) | idea (Milo SP-846) |
+| 12 | Upstream v0.8.0 (32 commits after v0.7.0, 4 conflicts) | merged 22 Dec (56d00b3), testing in the new build (Milo SP-845); see research.md |
+| 13 | Deny sends the typed reply text too, when the reply box has text | built, testing in the new build (Milo SP-847) |
+| 14 | Shorter permission shortcuts (Alt+Y/N/R, or plain Y/N/R only when the card is focused) | user set Ctrl+Y/N/R in Settings 22 Dec (defaults stay Ctrl+Alt); focused-card keys still an idea (Milo SP-846) |
 
 Order: A, B, E, C, D (safest first, most Windows-specific last).
 
@@ -30,7 +30,7 @@ Order: A, B, E, C, D (safest first, most Windows-specific last).
 - Upstream updates: only via `fork-reviewer` mode 2 + user OK.
 
 ## User to-dos (on the laptop)
-- Updater signing key: run `bun tauri signer generate -w %USERPROFILE%\.tauri\island.key`, put the public key in `src-tauri/tauri.conf.json` (`plugins.updater.pubkey`), and add `TAURI_SIGNING_PRIVATE_KEY` (+ password) as GitHub repo secrets. Until then the app finds no updates (safe).
+- Updater (Milo SP-756): key, GitHub secrets and public key are done. Left: push, run the Release workflow, install that build by hand (older builds trust the old key), then release a higher version to see an update arrive. Back up the key file and its password.
 - Optional: own Google OAuth "Desktop app" client for Calendar sign-in; add `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` as repo secrets. Without it, use the calendar's iCal link option.
 
 ## Later (v2)

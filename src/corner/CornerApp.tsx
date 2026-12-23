@@ -56,6 +56,7 @@ export function CornerApp() {
 					key: `done:${s.id}:${s.finishedAt}`,
 					title: `${s.title} · ${t("agents.corner.done")}`,
 					text: s.summary ?? null,
+					open: s.cwd ? () => claudeAgent.openSession?.(s) : undefined,
 				});
 		}
 	}, [snapshot.sessions]);

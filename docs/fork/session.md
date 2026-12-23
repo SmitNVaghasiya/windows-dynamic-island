@@ -18,3 +18,8 @@
 - Found: Deny drops text typed in the reply box (plan task 13, SP-847). Idea: shorter shortcuts (task 14, SP-846).
 - Fast-forwarded `main` to `merge-upstream-v0.7.0` locally (not pushed). Branch `fix-corner-cards` is now superseded.
 - Next: push main when ready (Fork build then builds main with the new Cargo cache); review upstream v0.8.0 when it is final (task 12).
+
+## 2026-12-24 (laptop, Claude)
+- Merged origin/main (v0.8.0-beta.1) into local main; put our own updater public key in the app (SP-756).
+- Clicking a Finished card now opens the session, same as clicking it in the island (SP-961).
+- Next: push, run Release, install by hand, then test SP-751, 761, 845, 847, 859, 860, 961.

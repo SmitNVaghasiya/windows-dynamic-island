@@ -3,7 +3,7 @@
 For each feature: what it does, its settings, and every upstream file it touches (the reviewer checks against this list).
 
 ## Setup
-- Upstream files touched: `CLAUDE.md` (one import line), `.gitignore` (appended block), `src-tauri/tauri.conf.json` (updater endpoint), `src-tauri/src/updater.rs` (`RELEASES_API` points at the fork), `src/settings/pages/AboutPage.tsx` (no Stable/Beta choice; a beta version such as 0.8.0-beta.1 also looks at the fork's own pre-releases).
+- Upstream files touched: `CLAUDE.md` (one import line), `.gitignore` (appended block), `src-tauri/tauri.conf.json` (updater endpoint and our own public key), `src-tauri/src/updater.rs` (`RELEASES_API` points at the fork), `src/settings/pages/AboutPage.tsx` (no Stable/Beta choice; a beta version such as 0.8.0-beta.1 also looks at the fork's own pre-releases).
 - New: `docs/fork/*`, `.claude/agents/fork-reviewer.md`, `.claude/skills/ponytail/*`, `.github/workflows/fork-build.yml`.
 
 ## A. Typed reply + keyboard shortcuts
@@ -29,7 +29,7 @@ For each feature: what it does, its settings, and every upstream file it touches
 
 ## C. Top-right notification stack
 - A separate window pinned to the top-right of the work area (screen minus taskbar) of the island's monitor, 380 px wide, as tall as its cards; hidden when empty. Position is recomputed on every change, in physical pixels from the monitor's scale factor.
-- Cards: permission requests / questions / plans (stay until answered), "finished" alerts and app notifications (stay until x; click opens the app). "Clear all" when 2+.
+- Cards: permission requests / questions / plans (stay until answered), "finished" alerts and app notifications (stay until x; clicking a notification opens its app, clicking a finished card opens the session: its cc tab, else VS Code). "Clear all" when 2+.
 - It never steals focus; the Reply box makes it focusable for typing, then gives focus back.
 - Setting: AI Agents → "Notifications in the top-right corner" (default on). While on, the island doesn't pop open for waiting/finished agents and the reply shortcut goes to the corner. While off, the corner window doesn't exist (no extra memory).
 - Cards are ordered oldest first, matching the backend: Ctrl+Alt+Y/N/R act on the top card. Ctrl+Alt+Y skips questions (they need a picked answer) and allows the next card.

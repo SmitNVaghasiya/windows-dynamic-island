@@ -43,7 +43,7 @@ Error cases: answering in the terminal first → island card disappears; very lo
 ## C. Top-right notification stack
 - [ ] A permission request appears as a card at the top-right, not over the taskbar; the island doesn't pop open.
 - [ ] Two sessions ask at once: two cards stacked; answering one removes it.
-- [ ] Claude finishes: a "Finished" card with the start of its reply; x closes it.
+- [ ] Claude finishes: a "Finished" card with the start of its reply; clicking it opens the session (cc tab, else VS Code); x only closes it.
 - [ ] A WhatsApp/Teams notification (Notifications module enabled) shows as a card; clicking opens the app.
 - [ ] Cards appearing never steal the keyboard from the app you're typing in.
 - [ ] Reply in a card: typing works; Esc gives the keyboard back.
