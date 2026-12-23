@@ -1,0 +1,2 @@
+[test]
+preload = ["./scripts/fork/test-setup.ts"]

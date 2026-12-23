@@ -4,7 +4,7 @@ import { command, isTauri } from "../../../../core/bridge";
 import { useT } from "../../../../core/i18n";
 import { createStore, useIsland } from "../../../../core/island";
 import { formatAgo } from "../format";
-import type { AgentSessionRef, PermissionDecision } from "../types";
+import type { AgentSessionRef, PermissionDecision, QuestionAnswers } from "../types";
 import { allAnswered, joinAnswers, type Picked, QuestionPicker } from "./QuestionPicker";
 import { StatusGlyph } from "./StatusGlyph";
 
@@ -13,6 +13,26 @@ const inCorner = isTauri && getCurrentWindow().label === "corner";
 
 /** Fork: the reply shortcut was pressed; the prompt (once shown) opens its reply box. */
 export const replyRequest = createStore(false);
+
+/** Answers a session's permission request; `busy` is the decision on its way. Resolves to whether it went through. */
+export function useDecide({ agent, session }: AgentSessionRef) {
+	const [busy, setBusy] = useState<PermissionDecision | null>(null);
+	const [error, setError] = useState<string | null>(null);
+	const decide = async (decision: PermissionDecision, message?: string, answers?: QuestionAnswers) => {
+		if (!agent.decide) return false;
+		setBusy(decision);
+		setError(null);
+		try {
+			await agent.decide(session, decision, message, answers);
+			return true;
+		} catch (e) {
+			setError(String(e));
+			setBusy(null);
+			return false;
+		}
+	};
+	return { busy, error, decide };
+}
 
 /**
  * A permission request answered from the island: what the agent wants to do
@@ -35,20 +55,24 @@ export function PermissionPrompt({
 	const { agent, session } = item;
 	// biome-ignore lint/style/noNonNullAssertion: only rendered for sessions with a pending permission
 	const request = session.permission!;
-	const [busy, setBusy] = useState<PermissionDecision | null>(null);
-	const [error, setError] = useState<string | null>(null);
+	const { busy, error, decide } = useDecide(item);
 	// Fork: typed reply, sent as a Deny with the text as Claude's instructions.
 	const island = useIsland();
 	const input = useRef<HTMLTextAreaElement>(null);
 	const [replying, setReplying] = useState(false);
 	const [reply, setReply] = useState("");
+	/** Keeps the backend's copy: the deny shortcut sends it too, and it never reaches this window. */
+	const draft = (text: string) => agent.draftReply?.(session, text);
+	const denyMessage = (replying && reply.trim()) || undefined;
 	// Fork: questions to answer / a plan to approve instead of a yes/no.
 	const [answers, setAnswers] = useState<Picked>({});
 	const questions = request.questions ?? null;
 	const canAllow = !questions || allAnswered(questions, answers);
+	const picked = questions ? joinAnswers(answers) : undefined;
 
 	function openReply() {
 		setReplying(true);
+		draft(reply);
 		island.keepOpen(true);
 		command(inCorner ? "corner_keyboard" : "focus_island", inCorner ? { take: true } : undefined);
 		window.setTimeout(() => input.current?.focus(), 30);
@@ -74,6 +98,7 @@ export function PermissionPrompt({
 
 	function closeReply() {
 		setReplying(false);
+		draft("");
 		island.keepOpen(false);
 		if (inCorner) command("corner_keyboard", { take: false });
 		command("restore_focus");
@@ -82,8 +107,8 @@ export function PermissionPrompt({
 	function onReplyKey(e: KeyboardEvent<HTMLTextAreaElement>) {
 		if (e.key === "Enter" && !e.shiftKey) {
 			e.preventDefault();
-			if (reply.trim())
-				decide("deny", reply).then((ok) => {
+			if (denyMessage)
+				decide("deny", denyMessage).then((ok) => {
 					if (ok) closeReply();
 				});
 		} else if (e.key === "Escape") {
@@ -91,20 +116,6 @@ export function PermissionPrompt({
 			closeReply();
 		}
 	}
-
-	const decide = async (decision: PermissionDecision, message?: string): Promise<boolean> => {
-		if (!agent.decide) return false;
-		setBusy(decision);
-		setError(null);
-		try {
-			await agent.decide(session, decision, message, questions ? joinAnswers(answers) : undefined);
-			return true;
-		} catch (e) {
-			setError(String(e));
-			setBusy(null);
-			return false;
-		}
-	};
 
 	return (
 		<div
@@ -152,7 +163,10 @@ export function PermissionPrompt({
 						disabled={!!busy}
 						placeholder={t("agents.permission.replyPlaceholder")}
 						className="w-full resize-none rounded-[10px] bg-black/35 px-2.5 py-2 text-[12.5px] text-text outline-none placeholder:text-text-faint"
-						onChange={(e) => setReply(e.target.value)}
+						onChange={(e) => {
+							setReply(e.target.value);
+							draft(e.target.value);
+						}}
 						onKeyDown={onReplyKey}
 					/>
 					<span className="text-[11px] text-text-faint">{t("agents.permission.replyHint")}</span>
@@ -163,7 +177,7 @@ export function PermissionPrompt({
 					type="button"
 					className="h-7 rounded-[14px] px-3.5 whitespace-nowrap text-[12px] font-bold transition-[filter,background] duration-150 disabled:opacity-55 bg-(--agent) text-white enabled:hover:brightness-112"
 					disabled={!!busy || !canAllow}
-					onClick={() => decide("allow")}
+					onClick={() => decide("allow", undefined, picked)}
 				>
 					{busy === "allow"
 						? "…"
@@ -190,7 +204,7 @@ export function PermissionPrompt({
 					type="button"
 					className="h-7 rounded-[14px] px-3.5 whitespace-nowrap text-[12px] font-bold transition-[filter,background] duration-150 disabled:opacity-55 text-[#ff453a] enabled:hover:bg-[rgba(255,69,58,0.14)]"
 					disabled={!!busy}
-					onClick={() => decide("deny")}
+					onClick={() => decide("deny", denyMessage)}
 				>
 					{busy === "deny" ? "…" : t("agents.permission.deny")}
 				</button>

@@ -1,7 +1,8 @@
 name: Fork build
 
-# Fork only: builds the installers on every push to main (and by hand) and keeps
-# them as a downloadable workflow artifact. No signing key needed.
+# Fork only: builds the installer on every push to main (and by hand) and keeps
+# it as a downloadable workflow artifact. No signing key needed. No .msi: it
+# can't carry a beta version (`-beta.N`).
 on:
   push:
     branches: ["main"]
@@ -38,17 +39,25 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
+      - name: Frontend tests
+        run: bun test
+
       - name: Build
         shell: bash
         env:
           GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
           GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
-        run: bun tauri build --bundles nsis,msi --config '{"bundle":{"createUpdaterArtifacts":false}}'
+        run: bun tauri build --bundles nsis --config '{"bundle":{"createUpdaterArtifacts":false}}'
+
+      # Pushes to main get these from the Check workflow; a branch built by hand doesn't.
+      - name: Clippy and tests
+        if: github.event_name == 'workflow_dispatch'
+        shell: bash
+        working-directory: src-tauri
+        run: cargo clippy -- -D warnings && cargo test --lib
 
       - uses: actions/upload-artifact@v4
         with:
           name: Dynamic.Island_fork_${{ github.sha }}
-          path: |
-            src-tauri/target/release/bundle/nsis/*-setup.exe
-            src-tauri/target/release/bundle/msi/*.msi
+          path: src-tauri/target/release/bundle/nsis/*-setup.exe
           if-no-files-found: error

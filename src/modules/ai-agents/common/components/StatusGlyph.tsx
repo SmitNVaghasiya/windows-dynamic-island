@@ -10,17 +10,17 @@ import type { AgentDefinition, AgentStatus } from "../types";
 export function StatusDot({ status, color, size = 14 }: { status: AgentStatus; color: string; size?: number }) {
 	if (status === "working") {
 		return (
-			<motion.svg
-				className="relative grid flex-none place-items-center"
+			<svg
+				// Fork: spun by CSS, not frame by frame from JS: an agent can work for hours.
+				className="relative grid flex-none animate-[spin_1.1s_linear_infinite] place-items-center"
 				width={size}
 				height={size}
 				viewBox="0 0 14 14"
-				animate={{ rotate: 360 }}
-				transition={{ duration: 1.1, repeat: Infinity, ease: "linear" }}
+				aria-hidden
 			>
 				<circle cx="7" cy="7" r="5.5" fill="none" stroke="rgba(255,255,255,0.14)" strokeWidth="2" />
 				<path d="M7 1.5a5.5 5.5 0 0 1 5.5 5.5" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" />
-			</motion.svg>
+			</svg>
 		);
 	}
 	if (status === "done") {
@@ -85,20 +85,14 @@ export function StatusGlyph({
 				/>
 			)}
 			<motion.div
-				style={{ display: "grid", color: agent.color }}
-				animate={
-					status === "working"
-						? { rotate: 360, scale: 1 }
-						: status === "waiting"
-							? { rotate: 0, scale: [1, 1.12, 1] }
-							: { rotate: 0, scale: 1 }
-				}
+				// Fork: spun by CSS, see `StatusDot`.
+				className={cn("grid", status === "working" && "animate-[spin_3.2s_linear_infinite]")}
+				style={{ color: agent.color }}
+				animate={status === "waiting" ? { scale: [1, 1.12, 1] } : { scale: 1 }}
 				transition={
-					status === "working"
-						? { rotate: { duration: 3.2, repeat: Infinity, ease: "linear" } }
-						: status === "waiting"
-							? { scale: { duration: 1.3, repeat: Infinity } }
-							: { type: "spring", stiffness: 300, damping: 20 }
+					status === "waiting"
+						? { scale: { duration: 1.3, repeat: Infinity } }
+						: { type: "spring", stiffness: 300, damping: 20 }
 				}
 			>
 				<agent.Icon size={size} state={status} />

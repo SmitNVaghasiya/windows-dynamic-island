@@ -20,6 +20,8 @@
     general: "Geral",
     minimize: "Minimizar",
     close: "Fechar",
+    // A sound's volume slider
+    soundVolume: "Volume",
     module: {
       label: "Mostrar na ilha",
       desc: "Desative para esconder este módulo completamente.",
@@ -152,6 +154,20 @@
   // Settings' Behavior page: how the island opens and closes
   behavior: {
     title: "Comportamento",
+    quiet: {
+      label: "Horário de silêncio",
+      desc: "Nada abre a ilha sozinho. O que ia aparecer espera, e o mais recente aparece quando o silêncio acaba.",
+      add: "Adicionar horário",
+      remove: "Remover este horário",
+      when: "Das",
+      to: "às",
+      start: "Início do silêncio",
+      end: "Fim do silêncio",
+      allowBlocking: {
+        label: "Deixar passar pedidos de permissão",
+        desc: "Um agente esperando sua permissão ainda aparece.",
+      },
+    },
     openOn: {
       label: "Abrir a ilha",
       desc: "O que expande a ilha.",
@@ -194,6 +210,10 @@
     visualizer: {
       label: "Visualizador de áudio",
       desc: "Barras animadas no ritmo da música.",
+    },
+    lyrics: {
+      label: "Letra sincronizada",
+      desc: "Mostra na ilha a linha que está sendo cantada. O título, o artista e o álbum da faixa são buscados no LRCLIB (lrclib.net).",
     },
     video: {
       label: "Vídeo do YouTube na ilha",
@@ -241,6 +261,60 @@
   },
 
   // Módulo de lembrete de hidratação
+  weather: {
+    title: "Tempo",
+    today: "Hoje",
+    view: {
+      hours: "Horas",
+      days: "7 dias",
+    },
+    device: {
+      label: "Usar a localização deste PC",
+      desc: "O Windows diz onde o PC está (arredondado em cerca de um quilômetro). O OpenStreetMap dá o nome do lugar, uma vez.",
+      here: "Localização",
+      locating: "Descobrindo onde o PC está…",
+      off: "A localização está desligada no Windows",
+      openSettings: "Abrir configurações de localização",
+      unnamed: "Sua localização",
+    },
+    noCity: "Nenhuma cidade ainda",
+    pickCity: "Escolha uma nas Configurações",
+    loading: "Buscando o tempo…",
+    error: "Não deu para buscar o tempo",
+    stale: "desatualizado",
+    range: "{max} / {min}",
+    feelsLike: "sensação de {t}",
+    rainAt: "Chuva às {hour}",
+    sky: {
+      clear: "Céu limpo",
+      partly: "Parcialmente nublado",
+      cloudy: "Nublado",
+      fog: "Neblina",
+      drizzle: "Garoa",
+      rain: "Chuva",
+      snow: "Neve",
+      storm: "Tempestade",
+    },
+    showBubble: {
+      label: "Exibir bolha com a temperatura",
+      desc: "O céu e a temperatura ao lado da ilha.",
+    },
+    rainAlert: {
+      label: "Avisar antes da chuva",
+      desc: "A ilha mostra um aviso curto quando a chuva é provável nas próximas duas horas.",
+    },
+    location: {
+      label: "Cidade",
+      desc: "Busque sua cidade pelo nome. Só as coordenadas dela vão para o Open-Meteo (open-meteo.com), a cada 15 minutos.",
+      placeholder: "Buscar cidade",
+      none: "Nenhuma cidade com esse nome.",
+    },
+    units: {
+      label: "Unidade de temperatura",
+      desc: "Celsius ou Fahrenheit.",
+    },
+  },
+
   hydration: {
     title: "Lembrete de hidratação",
     reminder: "Hora de se hidratar",
@@ -257,6 +331,20 @@
     reset: "Reiniciar",
     minutes: "{n} min",
     custom: "Personalizado",
+    drink: "Bebi",
+    cups: "{n} de {goal} copos",
+    left: "faltam {amount}",
+    goalDone: "meta batida",
+    glass: "Copo {n}",
+    glasses: "{n} copos",
+    goal: {
+      label: "Meta do dia",
+      desc: "Quantos copos beber por dia. A contagem recomeça à meia-noite.",
+    },
+    cupSize: {
+      label: "Tamanho do copo",
+      desc: "Quanto cabe em um copo, para mostrar quanto falta.",
+    },
     autoStart: {
       label: "Iniciar automaticamente",
       desc: "Inicia um novo timer quando a ilha é aberta.",
@@ -279,6 +367,11 @@
   // Módulo AI Agents
   agents: {
     title: "AI Agents",
+    alert: {
+      // {agent}: agent name (Claude, Codex)
+      done: "{agent} terminou",
+      waiting: "{agent} está esperando você",
+    },
     approveInIsland: {
       label: "Responder pedidos de permissão na ilha",
       desc: "Permita ou negue o que o Claude Code pede direto na ilha. Responder no terminal ou no VS Code continua funcionando.",
@@ -344,6 +437,13 @@
   // Módulo GitHub
   github: {
     title: "GitHub",
+    // One-line alert; {repo}: owner/name
+    alert: {
+      issues: "Issue nova em {repo}",
+      pulls: "Pull request novo em {repo}",
+      commits: "Commit novo em {repo}",
+      releases: "Release nova de {repo}",
+    },
     refresh: "Atualizar",
     loading: "Atualizando…",
     updated: "Atualizado {time}",
@@ -536,6 +636,12 @@
   },
   appearance: {
     title: "Aparência",
+    tabStyle: {
+      label: "Troca de módulos",
+      desc: "A barra de abas da ilha aberta, ou só pontinhos de página (troque com a roda do mouse).",
+      tabs: "Abas",
+      dots: "Pontinhos",
+    },
     style: {
       label: "Estilo",
       desc: "Como a ilha aparece na sua tela.",
@@ -596,7 +702,7 @@
     },
     idleClock: {
       label: "Relógio em repouso",
-      desc: "Mostra a hora na ilha quando não há mais nada acontecendo.",
+      desc: "Mostra a hora na ilha quando não há mais nada acontecendo. Desligado, a ilha em repouso vira só uma linha fina no topo da tela.",
     },
     hide: {
       label: "Ocultar a ilha",
@@ -667,6 +773,18 @@
 
   ask: {
     title: "Pergunte ao Claude",
+    // Switch on the AI Agents settings page
+    enable: {
+      label: "Pergunte ao Claude",
+      desc: "Converse com o Claude dentro da ilha, ao lado do resumo dos agentes.",
+    },
+    // Button in the AI Agents tab that swaps the summary and the chat
+    toggle: {
+      chat: "Perguntar ao Claude",
+      chatShort: "Perguntar",
+      summary: "Voltar ao resumo dos agentes",
+      summaryShort: "Resumo",
+    },
     hint: "Tire dúvidas ou peça uma ajuda rápida. O Claude responde aqui mesmo, com o seu login do Claude Code.",
     hotkey: "{keys} abre esta caixa de qualquer lugar.",
     placeholder: "Pergunte ao Claude…",
@@ -715,6 +833,7 @@
 
   clipboard: {
     title: "Área de transferência",
+    screenshotCopied: "Print copiado",
     copied: "Copiado",
     screenshot: "Captura de tela",
     picture: "Imagem {w}×{h}",

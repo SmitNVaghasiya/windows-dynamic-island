@@ -2,7 +2,8 @@ import { XIcon } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { command, providerAction, useProvider, useTauriEvent } from "../core/bridge";
 import { useSyncLocale, useT } from "../core/i18n";
-import { useSetting } from "../core/settings";
+import { quietSettings, useQuietHours } from "../core/quietHours";
+import { readSetting, useSettings } from "../core/settings";
 import { claudeAgent } from "../modules/ai-agents/claude";
 import { PermissionPrompt, replyRequest } from "../modules/ai-agents/common/components/PermissionPrompt";
 import { useNow } from "../modules/ai-agents/common/format";
@@ -24,11 +25,16 @@ interface InfoCard {
  * Fork: the top-right notification stack. Permission requests (and questions,
  * plans) stay until answered; "finished" alerts and app notifications stay
  * until closed with x. Reports its height so the window fits the cards.
+ * Quiet hours hold cards back until they end; permission requests get through
+ * unless that's turned off (Settings, Behavior).
  */
 export function CornerApp() {
 	useSyncLocale();
 	const t = useT();
-	const enabled = useSetting(agentSettings.corner);
+	const settings = useSettings();
+	const enabled = readSetting(settings, agentSettings.corner);
+	const quiet = useQuietHours(settings);
+	const showAsking = enabled && (!quiet || readSetting(settings, quietSettings.allowBlocking));
 	const snapshot = claudeAgent.useAgent();
 	const notifications = useProvider<NotificationsState>(NOTIFICATIONS_PROVIDER)?.items;
 	const now = useNow(1000);
@@ -36,7 +42,7 @@ export function CornerApp() {
 	const add = (card: InfoCard) =>
 		setInfo((list) => [card, ...list.filter((c) => c.key !== card.key)].slice(0, MAX_INFO));
 
-	useTauriEvent("island://permission-reply", () => enabled && replyRequest.set(true));
+	useTauriEvent("island://permission-reply", () => showAsking && replyRequest.set(true));
 
 	// A session that just finished.
 	const statuses = useRef(new Map<string, string>());
@@ -76,12 +82,12 @@ export function CornerApp() {
 	}, [notifications]);
 
 	// Oldest first, like the backend: the shortcuts answer the top card.
-	const asking = enabled
+	const asking = showAsking
 		? snapshot.sessions
 				.filter((s) => s.permission)
 				.sort((a, b) => (a.permission?.since ?? 0) - (b.permission?.since ?? 0))
 		: [];
-	const cards = enabled ? info : [];
+	const cards = enabled && !quiet ? info : [];
 
 	// Keep the window exactly as tall as the stack (0 hides it).
 	const stack = useRef<HTMLDivElement>(null);
@@ -102,47 +108,50 @@ export function CornerApp() {
 	}, [asking.length, cards.length]);
 
 	return (
-		<div ref={stack} className="flex w-full flex-col gap-2">
-			{asking.map((session, i) => (
-				<div key={session.permission?.id} className="rounded-[20px] bg-black/92">
-					<PermissionPrompt item={{ agent: claudeAgent, session }} now={now} more={0} primary={i === 0} />
-				</div>
-			))}
-			{cards.map((card) => (
-				<div
-					key={card.key}
-					className="flex items-start gap-2 rounded-[18px] bg-black/92 px-4 py-3 text-text shadow-[inset_0_0_0_1px_var(--hairline)]"
-				>
+		// Taller than the screen: it scrolls. The stack inside still reports its full height.
+		<div className="max-h-screen overflow-y-auto [scrollbar-width:none]">
+			<div ref={stack} className="flex w-full flex-col gap-2">
+				{asking.map((session, i) => (
+					<div key={session.permission?.id} className="rounded-[20px] bg-black/92">
+						<PermissionPrompt item={{ agent: claudeAgent, session }} now={now} more={0} primary={i === 0} />
+					</div>
+				))}
+				{cards.map((card) => (
+					<div
+						key={card.key}
+						className="flex items-start gap-2 rounded-[18px] bg-black/92 px-4 py-3 text-text shadow-[inset_0_0_0_1px_var(--hairline)]"
+					>
+						<button
+							type="button"
+							className="min-w-0 flex-1 text-left"
+							onClick={() => {
+								card.open?.();
+								setInfo((list) => list.filter((c) => c.key !== card.key));
+							}}
+						>
+							<div className="truncate text-[13px] font-[650]">{card.title}</div>
+							{card.text && <div className="line-clamp-2 text-[12px] text-text-dim">{card.text}</div>}
+						</button>
+						<button
+							type="button"
+							title={t("agents.corner.close")}
+							className="-my-1 -mr-2 grid size-9 flex-none place-items-center rounded-full bg-white/12 text-text hover:bg-white/25"
+							onClick={() => setInfo((list) => list.filter((c) => c.key !== card.key))}
+						>
+							<XIcon size={18} />
+						</button>
+					</div>
+				))}
+				{cards.length > 1 && (
 					<button
 						type="button"
-						className="min-w-0 flex-1 text-left"
-						onClick={() => {
-							card.open?.();
-							setInfo((list) => list.filter((c) => c.key !== card.key));
-						}}
+						className="self-end rounded-full bg-black/80 px-3 py-1 text-[11px] text-text-dim hover:text-text"
+						onClick={() => setInfo([])}
 					>
-						<div className="truncate text-[13px] font-[650]">{card.title}</div>
-						{card.text && <div className="line-clamp-2 text-[12px] text-text-dim">{card.text}</div>}
+						{t("agents.corner.clear")}
 					</button>
-					<button
-						type="button"
-						title={t("agents.corner.close")}
-						className="-my-1 -mr-2 grid size-9 flex-none place-items-center rounded-full bg-white/12 text-text hover:bg-white/25"
-						onClick={() => setInfo((list) => list.filter((c) => c.key !== card.key))}
-					>
-						<XIcon size={18} />
-					</button>
-				</div>
-			))}
-			{cards.length > 1 && (
-				<button
-					type="button"
-					className="self-end rounded-full bg-black/80 px-3 py-1 text-[11px] text-text-dim hover:text-text"
-					onClick={() => setInfo([])}
-				>
-					{t("agents.corner.clear")}
-				</button>
-			)}
+				)}
+			</div>
 		</div>
 	);
 }

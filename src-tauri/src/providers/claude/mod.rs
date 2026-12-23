@@ -407,6 +407,17 @@ impl Provider for ClaudeProvider {
                 permissions::decide(&ctx, id, decision, payload["message"].as_str(), answers)?;
                 return Ok(Value::Null);
             }
+            // Fork: the reply typed so far, for the deny shortcut.
+            "draftReply" => {
+                let id = payload["id"].as_str().unwrap_or_default();
+                permissions::set_draft(id, payload["text"].as_str().unwrap_or_default());
+                return Ok(Value::Null);
+            }
+            // Fork: quiet hours started or ended (`core/quietHours.ts`): no sounds meanwhile.
+            "quiet" => {
+                sounds::set_quiet(payload.as_bool() == Some(true));
+                return Ok(Value::Null);
+            }
             // Fork: opens the folder of the daily command logs.
             "openCommandLog" => {
                 let dir = command_log::dir(ctx.hub.app()).ok_or("no data folder")?;
@@ -414,12 +425,14 @@ impl Provider for ClaudeProvider {
                 crate::settings::open_url(&dir.to_string_lossy());
                 return Ok(Value::Null);
             }
+            // `{ kind, volume? }`: the volume slider's level while it's being saved.
             "testSound" => {
-                let alert = payload
+                let alert = payload["kind"]
                     .as_str()
                     .and_then(sounds::Alert::parse)
                     .ok_or("bad sound")?;
-                sounds::play(ctx.hub.app(), alert, true);
+                let volume = payload["volume"].as_f64().map(crate::sound::percent);
+                sounds::play(ctx.hub.app(), alert, Some(volume));
                 return Ok(Value::Null);
             }
             // Windows' "Open" dialog; the frontend saves the path.

@@ -1,6 +1,6 @@
 import type { Transition } from "motion/react";
 import type { Appearance } from "../../core/appearance";
-import type { IslandMode, ModuleEntry } from "../../core/types";
+import { ALERT_SIZE, type IslandMode, type ModuleEntry } from "../../core/types";
 import type { Dock } from "../../core/useDock";
 
 export interface Geo {
@@ -8,6 +8,8 @@ export interface Geo {
 	height: number;
 	radius: number;
 	ear: number;
+	/** Sits right against the top edge (a sliver), like the tucked island. */
+	flush?: boolean;
 }
 
 /** Everything that differs between the two looks (see `IslandStyle`). */
@@ -54,8 +56,8 @@ const WINDOWS: Variant = {
 	shellSpring: { type: "spring", stiffness: 380, damping: 29, mass: 0.9 },
 	expandSpring: { type: "spring", stiffness: 300, damping: 20, mass: 0.9 },
 };
-/** Windows Island at rest without the clock: a small, empty pill. */
-const WINDOWS_BARE_IDLE: Geo = { width: 110, height: 30, radius: 15, ear: 0 };
+/** Windows Island at rest without the clock: just a thin line at the top edge, to show it's there. */
+const WINDOWS_BARE_IDLE: Geo = { width: 110, height: 5, radius: 2.5, ear: 0, flush: true };
 
 /**
  * In the taskbar the resting island is drawn like the taskbar's own buttons
@@ -80,7 +82,16 @@ export const BUBBLE_GAP = 10;
 /** Gap between ambient bubbles (px). */
 const AMBIENT_GAP = 8;
 
+/** Height of the page dots row that can replace the tab bar (px). */
+const DOTS_BAR = 18;
+
 export function variantOf(look: Appearance, dock?: Dock): Variant {
+	const v = baseVariant(look, dock);
+	// Page dots always sit under the content, in a much shorter row.
+	return look.pageDots ? { ...v, tabBar: DOTS_BAR, tabsAtBottom: true } : v;
+}
+
+function baseVariant(look: Appearance, dock?: Dock): Variant {
 	if (look.style !== "windows") return DYNAMIC;
 	const windows = { ...WINDOWS, tabsAtBottom: look.tabsPosition === "bottom" };
 	if (!dock?.taskbar) return windows;
@@ -107,7 +118,7 @@ export function shiftY(v: Variant, g: Geo, mode: IslandMode): number {
 		return lift ? -lift : 0;
 	}
 	if (mode === "hidden") return -g.height - 12 - v.edge;
-	if (mode === "tucked") return Math.min(0, TUCKED_EDGE - v.edge);
+	if (mode === "tucked" || g.flush) return Math.min(0, TUCKED_EDGE - v.edge);
 	return 0;
 }
 
@@ -129,6 +140,12 @@ export function geometry(
 			return look.style === "windows" && !look.idleClock ? WINDOWS_BARE_IDLE : v.idle;
 		case "compact":
 			return { ...v.compact, width: primary?.view.compact?.width ?? v.compact.width };
+		case "alert": {
+			// `bigSize` is the alert's own size here. A pill, except in the taskbar, which keeps its flyout corners.
+			const { width, height } = { ...ALERT_SIZE, ...bigSize };
+			const h = Math.min(height, MAX_HEIGHT);
+			return { ...v.compact, width, height: h, radius: v.docked ? v.expanded.radius : h / 2 };
+		}
 		case "peek":
 		case "expanded": {
 			const size = bigSize ?? v.expanded;

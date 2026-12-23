@@ -16,6 +16,8 @@ Setup: Settings → Modules → AI Agents → Claude Code integration → Enable
 - [ ] Ctrl+Alt+R while the island is closed: island opens on AI Agents with the reply box focused.
 - [ ] With nothing waiting, Ctrl+Alt+Y/N/R reach other apps normally (not swallowed).
 - [ ] Settings → Keyboard shortcuts: change Allow to another combo; the new one works, the old one doesn't.
+- [ ] Reply → type "use dir instead" → Deny button: Claude gets the text. Same with Ctrl+Alt+N. With an empty box, both are a plain deny.
+- [ ] A request arrives: a sound plays (AI Agents settings: change, volume, off). During quiet hours: no sound.
 - [ ] Two requests waiting: Ctrl+Alt+Y answers the oldest; the second then shows.
 Error cases: answering in the terminal while the reply box is open → box's request disappears, no crash; Claude Code closed mid-request → request released after the turn ends.
 
@@ -48,6 +50,8 @@ Error cases: answering in the terminal first → island card disappears; very lo
 - [ ] Taskbar moved to the top / display scaling 125% or 150%: stack stays inside the screen at the top-right.
 - [ ] Second monitor: stack follows the monitor the island is on.
 - [ ] Setting off: no cards; the island behaves as before (pops open, reply shortcut opens the island).
+- [ ] More cards than fit the screen: the mouse wheel scrolls to the last one.
+- [ ] Open and close the island a few times: clicks land right away, on the card and beside it.
 - [ ] Two requests: Ctrl+Alt+Y answers the top card; Ctrl+Alt+R opens the reply box on the top card only.
 - [ ] Reply box open, then answer the request in the terminal: card disappears and the keyboard returns to your app.
 Error cases: many cards → window caps at screen height (scroll inside cards); no notifications access → only Claude cards.
