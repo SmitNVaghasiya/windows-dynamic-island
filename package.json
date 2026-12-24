@@ -1,7 +1,7 @@
 {
 	"name": "windows-island",
 	"private": true,
-	"version": "0.8.0-beta.1",
+	"version": "0.8.0",
 	"license": "GPL-3.0-or-later",
 	"type": "module",
 	"scripts": {
@@ -20,22 +20,22 @@
 		"version": "bun scripts/sync-cargo-version.ts && bun scripts/check-whats-new.ts"
 	},
 	"dependencies": {
-		"@base-ui/react": "^1.9.0",
+		"@base-ui/react": "^1.10.0",
 		"@tauri-apps/api": "~2.13.0",
 		"clsx": "^2.1.1",
 		"lucide-react": "^1.91.0",
 		"motion": "^15.0.3",
 		"react": "^19.3.1",
 		"react-dom": "^19.3.1",
-		"react-router": "^8.5.4",
+		"react-router": "^8.5.5",
 		"tailwind-merge": "^3.7.3",
 		"tailwind-variants": "^4.1.0"
 	},
 	"devDependencies": {
-		"@biomejs/biome": "2.6.10",
+		"@biomejs/biome": "2.6.11",
 		"@tailwindcss/vite": "^4.3.5",
 		"@tauri-apps/cli": "^2.13.1",
-		"@types/bun": "^1.4.5",
+		"@types/bun": "^1.5.0",
 		"@types/react": "^19.3.3",
 		"@types/react-dom": "^19.3.0",
 		"@vitejs/plugin-react": "^6.3.1",
