@@ -55,3 +55,7 @@ For each feature: what it does, its settings, and every upstream file it touches
 
 ## G. Frontend tests
 - `bun test` runs in the Fork build. New: `bunfig.toml`, `scripts/fork/test-setup.ts` (stands in for Vite's `import.meta.glob`, which kept upstream's `islandMode.test.ts` from running).
+
+## H. Website
+- The original site's look with our links, base path and credit, cut to one short page: the first screen is a desktop (island at the top, text at the bottom left), then the corner card (its three points change while you scroll, set straight from the scroll position, or on click), then 2 pictures and a short list. No Microsoft Store button. Publishes to https://smitnvaghasiya.github.io/windows-dynamic-island/ once GitHub Pages is on.
+- Upstream files touched: `website/astro.config.mjs`, `website/src/components/Landing.astro` (rewritten: on a merge conflict, keep ours), `website/src/components/Island.astro` (fills the first screen), `website/src/i18n/*`, `website/src/layouts/Base.astro` (their Google verification tag removed), `docs/privacy/*` (our repo links, the command log). New: `website/src/components/Corner.astro`.

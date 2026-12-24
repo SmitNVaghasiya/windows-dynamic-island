@@ -19,7 +19,8 @@ const whatsNewMedia = {
 };
 
 export default defineConfig({
-	site: "https://island.heyyczer.com",
+	site: "https://smitnvaghasiya.github.io",
+	base: "/windows-dynamic-island",
 	integrations: [whatsNewMedia],
 	trailingSlash: "ignore",
 	i18n: {

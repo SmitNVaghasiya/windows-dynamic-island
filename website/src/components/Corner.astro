@@ -1,0 +1,259 @@
+---
+// Fork: the corner cards in one view. Pick a line on the left, see its card on
+// the right. Plain radio buttons, so it works without JavaScript. With it, on a
+// big enough screen, the card stays put while scrolling walks through the lines.
+import { Image } from "astro:assets";
+import { strings, type Lang } from "../i18n";
+import cards from "../../../docs/screenshots/fork-cards.png";
+import reply from "../../../docs/screenshots/fork-reply.png";
+import question from "../../../docs/screenshots/fork-question.png";
+import plan from "../../../docs/screenshots/fork-plan.png";
+
+interface Props {
+  lang: Lang;
+}
+
+const t = strings[Astro.props.lang].corner;
+const items = [
+  { ...t.cards, shots: [{ src: cards, alt: t.cards.alt }] },
+  { ...t.reply, shots: [{ src: reply, alt: t.reply.alt }] },
+  {
+    ...t.questions,
+    shots: [
+      { src: question, alt: t.questions.alt },
+      { src: plan, alt: t.questions.altPlan },
+    ],
+  },
+];
+---
+
+<div class="wrap corner-track">
+<section class="corner">
+  <div class="copy">
+    <h2>{t.title}</h2>
+    <fieldset>
+      <legend>{t.legend}</legend>
+      {
+        items.map((item, i) => (
+          <label>
+            <input type="radio" name="corner" checked={i === 0} />
+            <strong>{item.title}</strong>
+            <span>{item.body}</span>
+          </label>
+        ))
+      }
+    </fieldset>
+  </div>
+  <div class="stage">
+    {
+      items.map((item) => (
+        <div class="view">
+          {item.shots.map((s) => (
+            <Image src={s.src} quality={90} alt={s.alt} widths={[640, s.src.width]} sizes="(max-width: 860px) 100vw, 560px" />
+          ))}
+        </div>
+      ))
+    }
+  </div>
+</section>
+</div>
+
+<script>
+  const track = document.querySelector<HTMLElement>(".corner-track")!;
+  const card = track.querySelector<HTMLElement>(".corner")!;
+  const picks = [...card.querySelectorAll<HTMLInputElement>("input")];
+  const views = [...card.querySelectorAll<HTMLElement>(".view")];
+  const roomy = matchMedia("(min-width: 861px) and (prefers-reduced-motion: no-preference)");
+  /** Where the track starts and how far it scrolls with the card in place; measured once, not while scrolling. */
+  let start = 0;
+  let travel = 0;
+  let idle: number | undefined;
+
+  /** How far through the lines the page is: 0 to 1 is the first one, 1 to 2 the second… */
+  const position = () => Math.min(picks.length, Math.max(0, ((scrollY - start) / travel) * picks.length));
+  const line = (at: number) => Math.min(picks.length - 1, Math.floor(at));
+
+  // The pictures are set from the scroll position itself, with no timed
+  // animation to wait for, so fast scrolling can't leave them behind.
+  function render(at: number) {
+    const pick = picks[line(at)];
+    if (!pick.checked) pick.checked = true;
+    views.forEach((view, i) => {
+      const from = i === 0 ? 1 : (at - i) / 0.16 + 0.5;
+      const to = i === views.length - 1 ? 1 : (i + 1 - at) / 0.16 + 0.5;
+      const amount = Math.min(1, Math.max(0, Math.min(from, to)));
+      view.style.opacity = String(amount);
+      view.style.visibility = amount ? "visible" : "hidden";
+      view.style.transform = `translateY(${(at < i + 0.5 ? 32 : -32) * (1 - amount)}px)`;
+    });
+  }
+
+  function follow() {
+    if (!travel) return;
+    card.classList.remove("settle");
+    render(position());
+    clearTimeout(idle);
+    // Stopped between two lines: finish the change instead of leaving it half done.
+    idle = window.setTimeout(() => {
+      card.classList.add("settle");
+      render(line(position()) + 0.5);
+    }, 140);
+  }
+
+  function measure() {
+    const height = card.offsetHeight;
+    const top = (innerHeight - height) / 2;
+    travel = roomy.matches && top >= 16 ? innerHeight : 0;
+    track.style.height = travel ? `${height + travel}px` : "";
+    card.style.top = `${top}px`;
+    card.classList.toggle("pinned", travel > 0);
+    start = track.getBoundingClientRect().top + scrollY - top;
+    if (travel) return follow();
+    clearTimeout(idle);
+    for (const view of views) view.removeAttribute("style");
+  }
+
+  // A picked line moves the page to its part of the scroll, so the next scroll goes on from there.
+  picks.forEach((pick, i) =>
+    pick.addEventListener("change", () => {
+      if (travel) scrollTo({ top: start + ((i + 0.5) / picks.length) * travel, behavior: "instant" });
+    }),
+  );
+
+  addEventListener("scroll", follow, { passive: true });
+  // The page's size covers the window, the card and late fonts or pictures above it.
+  new ResizeObserver(measure).observe(document.body);
+  addEventListener("resize", measure);
+</script>
+
+<style>
+  .corner {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: clamp(24px, 4vw, 56px);
+    align-items: center;
+    padding: clamp(20px, 3.5vw, 44px);
+    border-radius: 28px;
+    background: var(--island);
+  }
+
+  .pinned {
+    position: sticky;
+  }
+
+  h2 {
+    margin: 0 0 20px;
+    font-size: clamp(1.625rem, 3vw, 2.25rem);
+    line-height: 1.1;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+
+  fieldset {
+    display: grid;
+    gap: 4px;
+    margin: 0 -16px;
+    padding: 0;
+    border: 0;
+  }
+
+  legend,
+  input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  label {
+    position: relative;
+    display: grid;
+    gap: 4px;
+    padding: 14px 16px;
+    border-radius: 16px;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+
+  label:hover {
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  label:has(:checked) {
+    background: var(--card);
+  }
+
+  label:has(:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  strong {
+    font-size: 1.0625rem;
+    font-weight: 600;
+  }
+
+  label span {
+    color: var(--text-dim);
+    font-size: 0.9375rem;
+    line-height: 1.45;
+  }
+
+  /* Every picture sits in the same cell, so the page never moves when one is picked. */
+  .stage {
+    display: grid;
+    align-items: center;
+  }
+
+  .view {
+    grid-area: 1 / 1;
+    display: grid;
+    gap: 10px;
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(32px) scale(0.97);
+    transition:
+      opacity 0.3s ease,
+      transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
+      visibility 0.3s;
+  }
+
+  .pinned .view {
+    transition: none;
+    will-change: transform, opacity;
+  }
+
+  .pinned.settle .view {
+    transition:
+      opacity 0.18s ease,
+      transform 0.18s ease,
+      visibility 0.18s;
+  }
+
+  .view img {
+    width: 100%;
+    border-radius: 16px;
+  }
+
+  /* Two pictures: a little smaller, to stay as tall as the others. */
+  .view:has(img + img) {
+    width: 88%;
+    justify-self: center;
+  }
+
+  .corner:has(label:nth-of-type(1) :checked) .view:nth-child(1),
+  .corner:has(label:nth-of-type(2) :checked) .view:nth-child(2),
+  .corner:has(label:nth-of-type(3) :checked) .view:nth-child(3) {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+  }
+
+  @media (max-width: 860px) {
+    .corner {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

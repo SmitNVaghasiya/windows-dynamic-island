@@ -4,9 +4,12 @@ import pkg from "../../../package.json";
 
 export type Lang = "en" | "pt-br";
 
-export const REPO = "https://github.com/HeyyCzer/windows-island";
+export const REPO = "https://github.com/SmitNVaghasiya/windows-dynamic-island";
+/** The project this fork is based on; its license asks for this credit and link. */
+export const ORIGINAL = "https://github.com/HeyyCzer/windows-island";
+export const ORIGINAL_SITE = "https://island.heyyczer.com";
+export const AUTHOR = "https://github.com/HeyyCzer";
 export const DOWNLOAD = `${REPO}/releases/latest`;
-export const STORE = "https://get.microsoft.com/installer/download/9nxff6h0lpdl?referrer=appbadge";
 
 /**
  * Version in the footer: the latest stable release, which is what the download
@@ -19,7 +22,7 @@ export const VERSION: string | null = await stableVersion();
 async function stableVersion(): Promise<string | null> {
   if (!pkg.version.includes("-")) return pkg.version;
   try {
-    const res = await fetch("https://api.github.com/repos/HeyyCzer/windows-island/releases/latest", {
+    const res = await fetch("https://api.github.com/repos/SmitNVaghasiya/windows-dynamic-island/releases/latest", {
       headers: { Accept: "application/vnd.github+json", "User-Agent": "windows-island-website" },
     });
     if (!res.ok) return null;

@@ -1,5 +1,5 @@
 ---
-// A working model of the island hanging from the top edge. It plays a loop of
+// A working model of the island hanging from the top edge of the page. It plays a loop of
 // what a day with it looks like (music, a message, the next song, a meeting
 // reminder) and stops at a Claude Code permission request you can answer.
 import type { Lang } from "../i18n";
@@ -228,11 +228,41 @@ const t = strings[Astro.props.lang].island;
     height: 260px;
   }
 
+  /* Fills the first screen: the island at the top, its caption at the bottom right. */
+  @media (min-width: 1080px) {
+    .island-stage {
+      position: absolute;
+      inset: 0;
+      height: auto;
+      padding-bottom: clamp(28px, 6vh, 56px);
+    }
+
+    .island {
+      zoom: 1.25;
+    }
+
+    .island-stage .island-caption {
+      justify-self: end;
+      justify-content: end;
+      max-width: 340px;
+      margin-right: max(var(--gutter), (100% - var(--measure)) / 2);
+      padding: 0;
+    }
+
+    .island-stage .island-caption::after {
+      display: none;
+    }
+
+    .island-stage .caption {
+      text-align: left;
+    }
+  }
+
   .island {
     --w: 340px;
     --h: 40px;
     position: relative;
-    width: min(var(--w), 100vw - 32px);
+    width: min(var(--w), 100% - 24px);
     height: var(--h);
     background: var(--island);
     border-radius: 0 0 22px 22px;
@@ -668,8 +698,8 @@ const t = strings[Astro.props.lang].island;
   .caption {
     display: none;
     margin: 0;
-    font-size: 0.8125rem;
-    color: var(--text-faint);
+    font-size: 0.875rem;
+    color: var(--text-dim);
     text-align: center;
   }
 

@@ -25,4 +25,5 @@
 - Released v0.8.0-beta.1 on the fork, not installed: we stay on .msi. Merged the final v0.8.0 after a mode 2 review (safe) and set the updater to `passive` (SP-963).
 - Added `auto-release.yml`: a push with a new version starts Release by itself after Check passes (SP-965).
 - Released 0.8.0 and installed its .msi. Rewrote the README (SP-966); release notes now start with the download links.
+- About page links to our repo and credits HeyyCzer (SP-968). Adapted the original website for the fork (SP-967): approved, published by the Website workflow on push.
 - Next: push, then test SP-751, 761, 845, 847, 859, 860, 961.

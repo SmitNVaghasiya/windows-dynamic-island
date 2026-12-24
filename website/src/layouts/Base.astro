@@ -11,7 +11,6 @@ interface Props {
 
 const { lang, title, page } = Astro.props;
 const t = strings[lang];
-const other = t.otherLang;
 const canonical = new URL(href(lang, page), Astro.site);
 // This page in every language, for the browser-language redirect below.
 const pages = Object.fromEntries(
@@ -88,20 +87,8 @@ const pages = Object.fromEntries(
 			rel="stylesheet"
 			href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&display=swap"
 		/>
-
-		<meta
-			name="google-site-verification"
-			content="hkufpl1ZmKG8oSpCV_nKrU-mY01i6VkRhuqrRQ_2TpI"
-		/>
 	</head>
 	<body>
-		<nav class="lang" aria-label="Language">
-			<a
-				href={href(other.lang, page)}
-				hreflang={other.lang}
-				lang={other.lang}>{other.label}</a
-			>
-		</nav>
 		<slot />
 	</body>
 </html>
@@ -165,31 +152,6 @@ const pages = Object.fromEntries(
 	.wrap {
 		width: min(var(--measure), 100% - 2 * var(--gutter));
 		margin-inline: auto;
-	}
-
-	.lang {
-		position: absolute;
-		top: 14px;
-		right: var(--gutter);
-		z-index: 2;
-		font-size: 0.875rem;
-	}
-
-	.lang a {
-		color: var(--text-dim);
-		text-decoration: none;
-		padding: 6px 10px;
-	}
-
-	.lang a:hover {
-		color: var(--text);
-	}
-
-	/* On narrow screens the island takes the whole top edge; the footer has the switch too. */
-	@media (max-width: 760px) {
-		.lang {
-			display: none;
-		}
 	}
 
 	@media (prefers-reduced-motion: reduce) {

@@ -18,6 +18,7 @@ const { Content } = await render(entry);
 <Base lang={lang} title={t.meta.privacyTitle} page="privacy">
   <main class="policy">
     <a class="back" href={href(lang)}>{t.policy.back}</a>
+    <a class="back other" href={href(t.otherLang.lang, "privacy")} hreflang={t.otherLang.lang} lang={t.otherLang.lang}>{t.otherLang.label}</a>
     <article>
       <Content />
     </article>
@@ -35,6 +36,10 @@ const { Content } = await render(entry);
     color: var(--text-dim);
     font-size: 0.9375rem;
     text-decoration: none;
+  }
+
+  .other {
+    float: right;
   }
 
   .back:hover {

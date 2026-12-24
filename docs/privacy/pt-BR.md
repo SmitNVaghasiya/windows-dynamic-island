@@ -1,10 +1,10 @@
 # Política de Privacidade — Island for Windows
 
-*Última atualização: 20 de dezembro de 2026*
+*Última atualização: 24 de dezembro de 2026*
 
-Island for Windows ("o app") é um app de desktop gratuito e de código aberto, publicado em [github.com/HeyyCzer/windows-island](https://github.com/HeyyCzer/windows-island). Esta política explica quais dados o app acessa, para onde eles vão e como removê-los.
+Island for Windows ("o app") é um app de desktop gratuito e de código aberto, publicado em [github.com/SmitNVaghasiya/windows-dynamic-island](https://github.com/SmitNVaghasiya/windows-dynamic-island). É uma versão modificada do [Windows Island, de HeyyCzer](https://github.com/HeyyCzer/windows-island). Esta política explica quais dados o app acessa, para onde eles vão e como removê-los.
 
-Esta é uma tradução da [versão em inglês](https://island.heyyczer.com/privacy/). Se houver qualquer diferença entre as duas, vale a versão em inglês.
+Esta é uma tradução da [versão em inglês](https://smitnvaghasiya.github.io/windows-dynamic-island/privacy/). Se houver qualquer diferença entre as duas, vale a versão em inglês.
 
 ## Resumo
 
@@ -21,6 +21,7 @@ Esta é uma tradução da [versão em inglês](https://island.heyyczer.com/priva
 | Tokens e links privados (refresh tokens do Google Agenda e do Spotify, token do GitHub, URLs de feeds de agenda privados) | Gerenciador de Credenciais do Windows | Manter segredos fora de arquivos de texto |
 | Itens da prateleira (caminhos dos arquivos que você soltou, não os arquivos) | `%APPDATA%\com.heyyczer.dynamicisland\shelf.json` | Manter a prateleira entre reinícios |
 | Prints e anexos do Pergunte ao Claude, imagens da área de transferência | `%APPDATA%\com.heyyczer.dynamicisland\` e, quando você escolhe guardar uma imagem, *Imagens\Capturas de Tela* | Anexar a uma pergunta ou deixar você arrastar para fora |
+| Registro de comandos do Claude Code: cada pedido de permissão, sua resposta e cada comando executado, com o texto (até 2.000 caracteres cada) | `%APPDATA%\com.heyyczer.dynamicisland\claude-log\` | Rever o que foi executado. Arquivos com mais de 60 dias são apagados; dá para desligar em **Configurações → Módulos → Agentes de IA** |
 | Eventos da agenda, texto da área de transferência, notificações espelhadas, o que está tocando, estatísticas do sistema, o texto lido da tela pelo Procurar na tela | Só na memória | Mostrar na ilha; somem quando o app fecha |
 
 O app lê, sem enviar para lugar nenhum, informações que o Windows e outros apps já guardam no seu computador: dados de reprodução de mídia, notificações do Windows (só depois que você ativa o módulo Notificações), a área de transferência (o que é copiado por gerenciadores de senha é ignorado), bateria, volume, dispositivos Bluetooth, contadores de desempenho e as transcrições e configurações locais do Claude Code em `~/.claude`.
@@ -37,7 +38,7 @@ Como o app não tem servidor, nenhum dado seu chega até nós, então não exist
 - **Só local.** Os servidores internos do app (a API local, a ponte do Claude Code e o retorno do login) escutam só em `127.0.0.1` e não podem ser acessados pela sua rede nem pela internet.
 - **Área de transferência sensível ignorada.** O que gerenciadores de senha marcam como privado nunca é lido, e as imagens da área de transferência salvas para arrastar são apagadas toda vez que o app inicia.
 - **Revogação.** **Desconectar** revoga o token junto ao Google e o apaga do seu computador.
-- **Código aberto.** Todo o código do app é público em [github.com/HeyyCzer/windows-island](https://github.com/HeyyCzer/windows-island), então qualquer pessoa pode conferir como os dados são tratados. Problemas de segurança podem ser relatados pelas issues do repositório.
+- **Código aberto.** Todo o código do app é público em [github.com/SmitNVaghasiya/windows-dynamic-island](https://github.com/SmitNVaghasiya/windows-dynamic-island), então qualquer pessoa pode conferir como os dados são tratados. Problemas de segurança podem ser relatados pelas issues do repositório.
 
 ## Serviços online
 
@@ -99,7 +100,7 @@ O app verifica no GitHub Releases se há versões novas. No canal de atualizaç�
 
 ### Novidades
 
-Depois de uma atualização, o app abre a janela "Novidades" com as notas daquela versão (dá para desligar isso em **Configurações → Geral** e abrir quando quiser pelo menu da bandeja ou em **Configurações → Sobre**). O texto das notas vem junto com o app; enquanto a janela está aberta, ela carrega as imagens e vídeos curtos das notas do site do projeto (`island.heyyczer.com`, hospedado no GitHub Pages) ou, quando uma nota aponta para outro site, como o GitHub, de lá, e as miniaturas dos vídeos do YouTube de `i.ytimg.com`. Esses servidores veem uma requisição comum (como o seu endereço IP), como em qualquer site; nós não recebemos os logs deles. Um vídeo do YouTube só toca quando você clica nele, no seu navegador.
+Depois de uma atualização, o app abre a janela "Novidades" com as notas daquela versão (dá para desligar isso em **Configurações → Geral** e abrir quando quiser pelo menu da bandeja ou em **Configurações → Sobre**). O texto das notas vem junto com o app; enquanto a janela está aberta, ela carrega as imagens e vídeos curtos das notas do site do projeto original (`island.heyyczer.com`, hospedado no GitHub Pages) ou, quando uma nota aponta para outro site, como o GitHub, de lá, e as miniaturas dos vídeos do YouTube de `i.ytimg.com`. Esses servidores veem uma requisição comum (como o seu endereço IP), como em qualquer site; nós não recebemos os logs deles. Um vídeo do YouTube só toca quando você clica nele, no seu navegador.
 
 ### API local
 
@@ -125,4 +126,4 @@ Alterações nesta política são publicadas neste arquivo, com a data no topo a
 
 ## Contato
 
-Dúvidas ou pedidos: abra uma issue em [github.com/HeyyCzer/windows-island/issues](https://github.com/HeyyCzer/windows-island/issues).
+Dúvidas ou pedidos: abra uma issue em [github.com/SmitNVaghasiya/windows-dynamic-island/issues](https://github.com/SmitNVaghasiya/windows-dynamic-island/issues).

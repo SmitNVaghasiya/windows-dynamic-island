@@ -1,8 +1,8 @@
 # Privacy Policy — Island for Windows
 
-*Last updated: December 20, 2026*
+*Last updated: December 24, 2026*
 
-Island for Windows ("the app") is a free, open-source desktop app published at [github.com/HeyyCzer/windows-island](https://github.com/HeyyCzer/windows-island). This policy explains what data the app touches, where it goes and how to remove it.
+Island for Windows ("the app") is a free, open-source desktop app published at [github.com/SmitNVaghasiya/windows-dynamic-island](https://github.com/SmitNVaghasiya/windows-dynamic-island). It is a modified version of [Windows Island by HeyyCzer](https://github.com/HeyyCzer/windows-island). This policy explains what data the app touches, where it goes and how to remove it.
 
 ## The short version
 
@@ -19,6 +19,7 @@ Island for Windows ("the app") is a free, open-source desktop app published at [
 | Tokens and private links (Google Calendar and Spotify refresh tokens, GitHub token, private calendar feed URLs) | Windows Credential Manager | Keep secrets out of plain-text files |
 | Shelf items (paths to files you dropped, not the files) | `%APPDATA%\com.heyyczer.dynamicisland\shelf.json` | Keep the shelf between restarts |
 | Screenshots and attachments for Ask Claude, clipboard pictures | `%APPDATA%\com.heyyczer.dynamicisland\` and, when you choose to keep a picture, *Pictures\Screenshots* | Attach them to a question or let you drag them out |
+| Claude Code command log: each permission request, your answer and every command it ran, with their text (up to 2,000 characters each) | `%APPDATA%\com.heyyczer.dynamicisland\claude-log\` | Look back at what ran. Files older than 60 days are deleted; turn it off in **Settings → Modules → AI Agents** |
 | Calendar events, clipboard text, mirrored notifications, now-playing info, system stats, the text read off the screen by Find on screen | Memory only | Show them in the island; gone when the app closes |
 
 The app reads, without uploading anywhere, information Windows and other apps already keep on your computer: media playback info, Windows notifications (only after you enable the Notifications module), the clipboard (anything copied by password managers is ignored), battery, volume, Bluetooth devices, performance counters, and Claude Code's local transcripts and settings in `~/.claude`.
@@ -35,7 +36,7 @@ Because the app has no server, none of your data ever reaches us, so there is no
 - **Local only.** The app's built-in servers (the local API, the Claude Code bridge and the sign-in redirect) listen on `127.0.0.1` only and cannot be reached from your network or the internet.
 - **Sensitive clipboard content skipped.** Anything password managers mark as private is never read, and clipboard pictures saved for dragging are deleted every time the app starts.
 - **Revocation.** **Disconnect** revokes the Google token with Google and deletes it from your computer.
-- **Open source.** All of the app's code is public at [github.com/HeyyCzer/windows-island](https://github.com/HeyyCzer/windows-island), so anyone can check how data is handled. Security problems can be reported through the repository's issues.
+- **Open source.** All of the app's code is public at [github.com/SmitNVaghasiya/windows-dynamic-island](https://github.com/SmitNVaghasiya/windows-dynamic-island), so anyone can check how data is handled. Security problems can be reported through the repository's issues.
 
 ## Online services
 
@@ -97,7 +98,7 @@ The app checks GitHub Releases for new versions. On the beta update channel (**S
 
 ### What's new
 
-After an update, the app opens a "What's new" window with that version's release notes (you can turn this off in **Settings → General**, and open it any time from the tray menu or **Settings → About**). The text of the notes ships with the app; while the window is open, it loads their pictures and short videos from the project's website (`island.heyyczer.com`, hosted on GitHub Pages) or, for a note that links one, from another site such as GitHub, and the thumbnails of YouTube videos from `i.ytimg.com`. Those servers see a normal request (such as your IP address), as with any website; we don't get their logs. A YouTube video only plays when you click it, in your browser.
+After an update, the app opens a "What's new" window with that version's release notes (you can turn this off in **Settings → General**, and open it any time from the tray menu or **Settings → About**). The text of the notes ships with the app; while the window is open, it loads their pictures and short videos from the original project's website (`island.heyyczer.com`, hosted on GitHub Pages) or, for a note that links one, from another site such as GitHub, and the thumbnails of YouTube videos from `i.ytimg.com`. Those servers see a normal request (such as your IP address), as with any website; we don't get their logs. A YouTube video only plays when you click it, in your browser.
 
 ### Local API
 
@@ -123,4 +124,4 @@ Changes to this policy are published in this file, with the date at the top upda
 
 ## Contact
 
-Questions or requests: open an issue at [github.com/HeyyCzer/windows-island/issues](https://github.com/HeyyCzer/windows-island/issues).
+Questions or requests: open an issue at [github.com/SmitNVaghasiya/windows-dynamic-island/issues](https://github.com/SmitNVaghasiya/windows-dynamic-island/issues).

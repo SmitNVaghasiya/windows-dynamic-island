@@ -20,6 +20,7 @@ Base: upstream HeyyCzer/windows-dynamic-island v0.6.3 (commit 918a6ca).
 | 13 | Deny sends the typed reply text too, when the reply box has text | built, testing in the new build (Milo SP-847) |
 | 14 | Shorter permission shortcuts (Alt+Y/N/R, or plain Y/N/R only when the card is focused) | user set Ctrl+Y/N/R in Settings 22 Dec (defaults stay Ctrl+Alt); focused-card keys still an idea (Milo SP-846) |
 | 15 | Final upstream v0.8.0 (version bump + 4 package updates) | released and installed 24 Dec as .msi, testing (Milo SP-963) |
+| 16 | Website for the fork (original site, shorter) + About page links and credit | built 24 Dec, goes live on push (Milo SP-967, SP-968) |
 
 Order: A, B, E, C, D (safest first, most Windows-specific last).
 
