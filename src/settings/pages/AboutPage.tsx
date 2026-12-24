@@ -7,7 +7,9 @@ import { command, isTauri } from "../../core/bridge";
 import { useT } from "../../core/i18n";
 import { type SettingDef, setSetting, useSetting } from "../../core/settings";
 
-const REPO_URL = "https://github.com/HeyyCzer/windows-island";
+const REPO_URL = "https://github.com/SmitNVaghasiya/windows-dynamic-island";
+/** Fork: the credit NOTICE asks for; keep its wording and link. */
+const AUTHOR_URL = "https://github.com/HeyyCzer";
 
 type UpdateStatus =
 	| { state: "idle" | "checking" | "latest" | "dev" | "portable" | "store" | "error" }
@@ -93,6 +95,8 @@ function UpdateRow() {
 export function AboutPage() {
 	const t = useT();
 	const openRepo = () => (isTauri ? command("open_repo") : window.open(REPO_URL, "_blank"));
+	const openAuthor = () =>
+		isTauri ? command("open_external", { url: AUTHOR_URL }) : window.open(AUTHOR_URL, "_blank");
 	const openWhatsNew = () => (isTauri ? command("open_whats_new") : window.open("#whats-new", "_blank"));
 
 	return (
@@ -107,6 +111,12 @@ export function AboutPage() {
 			<Card>
 				<Row label={t("settings.about.source")} desc={REPO_URL.replace("https://", "")}>
 					<Button onClick={openRepo}>
+						<GitHubIcon size={14} />
+						GitHub
+					</Button>
+				</Row>
+				<Row label="Original by HeyyCzer" desc={AUTHOR_URL.replace("https://", "")}>
+					<Button onClick={openAuthor}>
 						<GitHubIcon size={14} />
 						GitHub
 					</Button>
