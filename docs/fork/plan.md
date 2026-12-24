@@ -31,7 +31,7 @@ Order: A, B, E, C, D (safest first, most Windows-specific last).
 - Upstream updates: only via `fork-reviewer` mode 2 + user OK.
 
 ## User to-dos (on the laptop)
-- Updater (Milo SP-756): key, GitHub secrets and public key are done. Left: push, run the Release workflow, install the 0.8.0 .msi over 0.7.0 (we stay on .msi, so final versions only: betas have none), then release a higher version to see an update arrive. Back up the key file and its password.
+- Updater (Milo SP-756): key, GitHub secrets and public key are done. Left: push (Release starts by itself once Check passes, Milo SP-965), install the 0.8.0 .msi over 0.7.0 (we stay on .msi, so final versions only: betas have none), then release a higher version to see an update arrive. Back up the key file and its password.
 - Optional: own Google OAuth "Desktop app" client for Calendar sign-in; add `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` as repo secrets. Without it, use the calendar's iCal link option.
 
 ## Later (v2)

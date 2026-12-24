@@ -1,0 +1,57 @@
+name: Auto release
+
+# Fork only: starts the Release workflow by itself when main holds a version
+# (package.json) that has no GitHub release yet. Runs each time Check passes on
+# a push to main, so docs and code pushes that keep the version do nothing.
+on:
+  workflow_run:
+    workflows: ["Check"]
+    types: [completed]
+    branches: ["main"]
+
+permissions:
+  contents: read
+  actions: write
+
+# One at a time, so two quick pushes can't both start a release.
+concurrency:
+  group: auto-release
+
+jobs:
+  start:
+    # "push": a pull request from someone's own "main" branch must not count.
+    if: >-
+      github.repository == 'SmitNVaghasiya/windows-dynamic-island' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Start Release if this version is new
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          CHECKED_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          main_sha=$(gh api "repos/$GH_REPO/commits/main" --jq .sha)
+          if [ "$main_sha" != "$CHECKED_SHA" ]; then
+            echo "main has moved on; the newer push decides."
+            exit 0
+          fi
+
+          version=$(gh api "repos/$GH_REPO/contents/package.json?ref=$CHECKED_SHA" --jq '.content | @base64d | fromjson | .version')
+          released=$(gh api --paginate "repos/$GH_REPO/releases" --jq '.[].tag_name')
+          if grep -qxF "v$version" <<< "$released"; then
+            echo "v$version is already released."
+            exit 0
+          fi
+
+          # A release takes a while to appear, so don't start a second one meanwhile.
+          unfinished=$(gh run list --workflow release.yml --limit 20 --json status --jq 'map(select(.status != "completed")) | length')
+          if [ "$unfinished" != 0 ]; then
+            echo "A Release run is already going."
+            exit 0
+          fi
+
+          echo "Starting Release for v$version."
+          gh workflow run release.yml --ref main
