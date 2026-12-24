@@ -124,11 +124,17 @@ jobs:
               echo '> **Beta.** Expect rough edges. Installed apps get it only on the **Beta** update channel (Settings, About).'
               echo
             fi
-            echo 'Download **`Dynamic.Island_*_x64-setup.exe`** and run it (installs for the current user, no admin needed).'
+            # Fork: direct links, so nobody has to scroll to the files.
+            files="${{ github.server_url }}/${{ github.repository }}/releases/download/$tag/Dynamic.Island_${tag#v}_x64"
+            echo "**[Download setup.exe]($files-setup.exe)** (for your user only, no admin needed)"
+            echo
             if [ "$PRERELEASE" != true ]; then
-              echo 'The `.msi` is there for managed installs.'
+              echo "**[Download .msi](${files}_en-US.msi)** (for the whole PC, needs admin rights)"
+              echo
             fi
-            echo 'No install at all? Grab **`Dynamic.Island_*_x64-portable.zip`**, extract it anywhere and run `dynamic-island.exe` (it does not update itself).'
+            echo "**[Download portable .zip]($files-portable.zip)** (nothing to install, does not update itself)"
+            echo
+            echo "<details><summary>All changes</summary>"
             if [ -n "$commits" ]; then
               echo
               echo '## Commits'
@@ -136,6 +142,8 @@ jobs:
             fi
             echo
             echo "$generated"
+            echo
+            echo "</details>"
             echo 'RELEASE_NOTES_EOF'
           } >> "$GITHUB_OUTPUT"
 
