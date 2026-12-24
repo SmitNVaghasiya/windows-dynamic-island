@@ -22,4 +22,5 @@
 ## 2026-12-24 (laptop, Claude)
 - Merged origin/main (v0.8.0-beta.1) into local main; put our own updater public key in the app (SP-756).
 - Clicking a Finished card now opens the session, same as clicking it in the island (SP-961).
-- Next: push, run Release, install by hand, then test SP-751, 761, 845, 847, 859, 860, 961.
+- Released v0.8.0-beta.1 on the fork, not installed: we stay on .msi. Merged the final v0.8.0 after a mode 2 review (safe) and set the updater to `passive` (SP-963).
+- Next: push, run Release, install the .msi, then test SP-751, 761, 845, 847, 859, 860, 961.

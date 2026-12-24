@@ -61,7 +61,7 @@
         "https://github.com/SmitNVaghasiya/windows-dynamic-island/releases/latest/download/latest.json"
       ],
       "windows": {
-        "installMode": "quiet"
+        "installMode": "passive"
       }
     }
   }

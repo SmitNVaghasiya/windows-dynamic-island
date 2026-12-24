@@ -19,15 +19,7 @@ export interface CalEvent {
 }
 
 export type CalendarErrorCode =
-	| "unauthorized"
-	| "notFound"
-	| "invalid"
-	| "network"
-	| "http"
-	| "noClient"
-	| "denied"
-	| "cancelled"
-	| "timeout";
+	"unauthorized" | "notFound" | "invalid" | "network" | "http" | "noClient" | "denied" | "cancelled" | "timeout";
 
 export interface CalendarInfo {
 	/** `google:<id>` or `ics:<feed id>`; key of the `calendar.visibility` setting. */

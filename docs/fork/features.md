@@ -3,7 +3,7 @@
 For each feature: what it does, its settings, and every upstream file it touches (the reviewer checks against this list).
 
 ## Setup
-- Upstream files touched: `CLAUDE.md` (one import line), `.gitignore` (appended block), `src-tauri/tauri.conf.json` (updater endpoint and our own public key), `src-tauri/src/updater.rs` (`RELEASES_API` points at the fork), `src/settings/pages/AboutPage.tsx` (no Stable/Beta choice; a beta version such as 0.8.0-beta.1 also looks at the fork's own pre-releases).
+- Upstream files touched: `CLAUDE.md` (one import line), `.gitignore` (appended block), `src-tauri/tauri.conf.json` (updater endpoint, our own public key, and `installMode` `passive` so an .msi update can ask for admin rights), `src-tauri/src/updater.rs` (`RELEASES_API` points at the fork), `src/settings/pages/AboutPage.tsx` (no Stable/Beta choice; a beta version such as 0.8.0-beta.1 also looks at the fork's own pre-releases); `src/core/plugins/types.ts` and `src/modules/clock/types.ts` (formatting only, for Biome 2.6.11).
 - New: `docs/fork/*`, `.claude/agents/fork-reviewer.md`, `.claude/skills/ponytail/*`, `.github/workflows/fork-build.yml`.
 
 ## A. Typed reply + keyboard shortcuts

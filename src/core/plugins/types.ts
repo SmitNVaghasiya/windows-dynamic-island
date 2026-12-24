@@ -134,8 +134,7 @@ export interface CatalogSource {
 
 /** See `Segment` in the SDK. */
 export type Segment =
-	| string
-	| { text?: string; icon?: string; color?: string; bold?: boolean; mono?: boolean; dim?: boolean };
+	string | { text?: string; icon?: string; color?: string; bold?: boolean; mono?: boolean; dim?: boolean };
 
 /** See `PluginView` in the SDK. */
 export interface PluginView {

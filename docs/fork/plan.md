@@ -19,6 +19,7 @@ Base: upstream HeyyCzer/windows-dynamic-island v0.6.3 (commit 918a6ca).
 | 12 | Upstream v0.8.0 (32 commits after v0.7.0, 4 conflicts) | merged 22 Dec (56d00b3), testing in the new build (Milo SP-845); see research.md |
 | 13 | Deny sends the typed reply text too, when the reply box has text | built, testing in the new build (Milo SP-847) |
 | 14 | Shorter permission shortcuts (Alt+Y/N/R, or plain Y/N/R only when the card is focused) | user set Ctrl+Y/N/R in Settings 22 Dec (defaults stay Ctrl+Alt); focused-card keys still an idea (Milo SP-846) |
+| 15 | Final upstream v0.8.0 (version bump + 4 package updates) | merged 24 Dec; release and install next (Milo SP-963) |
 
 Order: A, B, E, C, D (safest first, most Windows-specific last).
 
@@ -30,7 +31,7 @@ Order: A, B, E, C, D (safest first, most Windows-specific last).
 - Upstream updates: only via `fork-reviewer` mode 2 + user OK.
 
 ## User to-dos (on the laptop)
-- Updater (Milo SP-756): key, GitHub secrets and public key are done. Left: push, run the Release workflow, install that build by hand (older builds trust the old key), then release a higher version to see an update arrive. Back up the key file and its password.
+- Updater (Milo SP-756): key, GitHub secrets and public key are done. Left: push, run the Release workflow, install the 0.8.0 .msi over 0.7.0 (we stay on .msi, so final versions only: betas have none), then release a higher version to see an update arrive. Back up the key file and its password.
 - Optional: own Google OAuth "Desktop app" client for Calendar sign-in; add `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` as repo secrets. Without it, use the calendar's iCal link option.
 
 ## Later (v2)
