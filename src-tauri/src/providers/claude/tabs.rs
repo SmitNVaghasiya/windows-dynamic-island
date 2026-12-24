@@ -33,6 +33,31 @@ pub fn title_of(session_id: &str) -> Option<String> {
     Some(title.to_string()).filter(|t| !t.is_empty())
 }
 
+/// Every Windows Terminal window. UI Automation's own search from the desktop
+/// leaves out windows on another virtual desktop; this doesn't.
+#[cfg(windows)]
+fn terminal_windows() -> Vec<windows::Win32::Foundation::HWND> {
+    use windows::Win32::Foundation::{HWND, LPARAM};
+    use windows::Win32::UI::WindowsAndMessaging::{EnumWindows, GetClassNameW};
+    use windows::core::BOOL;
+
+    unsafe extern "system" fn visit(hwnd: HWND, lparam: LPARAM) -> BOOL {
+        let found = unsafe { &mut *(lparam.0 as *mut Vec<HWND>) };
+        let mut class = [0u16; 64];
+        let len = unsafe { GetClassNameW(hwnd, &mut class) } as usize;
+        if String::from_utf16_lossy(&class[..len]) == "CASCADIA_HOSTING_WINDOW_CLASS" {
+            found.push(hwnd);
+        }
+        true.into()
+    }
+
+    let mut found: Vec<HWND> = Vec::new();
+    unsafe {
+        let _ = EnumWindows(Some(visit), LPARAM(&raw mut found as isize));
+    }
+    found
+}
+
 /// Selects the tab titled `title` and brings its window forward. `false`
 /// when no Windows Terminal window has such a tab (closed, renamed…).
 #[cfg(windows)]
@@ -42,9 +67,9 @@ pub fn select(title: &str) -> Result<bool, String> {
     };
     use windows::Win32::System::Variant::VARIANT;
     use windows::Win32::UI::Accessibility::{
-        CUIAutomation, IUIAutomation, IUIAutomationSelectionItemPattern, TreeScope_Children,
-        TreeScope_Descendants, UIA_ClassNamePropertyId, UIA_ControlTypePropertyId,
-        UIA_NamePropertyId, UIA_SelectionItemPatternId, UIA_TabItemControlTypeId,
+        CUIAutomation, IUIAutomation, IUIAutomationSelectionItemPattern, TreeScope_Descendants,
+        UIA_ControlTypePropertyId, UIA_NamePropertyId, UIA_SelectionItemPatternId,
+        UIA_TabItemControlTypeId,
     };
     use windows::Win32::UI::Input::KeyboardAndMouse::{
         KEYBD_EVENT_FLAGS, KEYEVENTF_KEYUP, VK_MENU, keybd_event,
@@ -60,12 +85,6 @@ pub fn select(title: &str) -> Result<bool, String> {
         let _ = CoInitializeEx(None, COINIT_MULTITHREADED);
         let uia: IUIAutomation =
             CoCreateInstance(&CUIAutomation, None, CLSCTX_INPROC_SERVER).map_err(e)?;
-        let terminals = uia
-            .CreatePropertyCondition(
-                UIA_ClassNamePropertyId,
-                &VARIANT::from(BSTR::from("CASCADIA_HOSTING_WINDOW_CLASS")),
-            )
-            .map_err(e)?;
         let tab = uia
             .CreateAndCondition(
                 &uia.CreatePropertyCondition(
@@ -77,13 +96,8 @@ pub fn select(title: &str) -> Result<bool, String> {
                     .map_err(e)?,
             )
             .map_err(e)?;
-        let windows = uia
-            .GetRootElement()
-            .map_err(e)?
-            .FindAll(TreeScope_Children, &terminals)
-            .map_err(e)?;
-        for i in 0..windows.Length().map_err(e)? {
-            let Ok(window) = windows.GetElement(i) else {
+        for hwnd in terminal_windows() {
+            let Ok(window) = uia.ElementFromHandle(hwnd) else {
                 continue;
             };
             let Ok(found) = window.FindFirst(TreeScope_Descendants, &tab) else {
@@ -93,7 +107,6 @@ pub fn select(title: &str) -> Result<bool, String> {
                 .GetCurrentPatternAs(UIA_SelectionItemPatternId)
                 .map_err(e)?;
             pattern.Select().map_err(e)?;
-            let hwnd = window.CurrentNativeWindowHandle().map_err(e)?;
             if IsIconic(hwnd).as_bool() {
                 let _ = ShowWindow(hwnd, SW_RESTORE);
             }

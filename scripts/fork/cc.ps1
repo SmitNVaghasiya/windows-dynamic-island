@@ -3,7 +3,7 @@ Fork: start Claude Code in a new, named Windows Terminal tab, so the island can
 jump to that exact tab when you click the session.
 
   cc               -> tab "<project>-1" (next free number)
-  cc research      -> tab "<project> - research"
+  cc research      -> tab "<project> - research" ("research 2" if that one is open)
   cc bugs --model opus   (anything after the label goes to claude)
 
 How it works: the tab runs this script with -IslandRun, which sets ISLAND_TAB
@@ -59,17 +59,41 @@ $json = @{ hooks = @{ SessionStart = @(@{ hooks = @(@{ type = "command"; command
 # "C:\" would end the quoted argument with \" on Windows PowerShell 5.
 $dir = (Get-Location).Path.TrimEnd('\')
 $project = Split-Path -Leaf $dir
-if ($IslandLabel) {
-    $name = "$project - $IslandLabel"
-} else {
-    # Next number not used by a tab from the last 12 hours.
-    $recent = Get-ChildItem -LiteralPath $tabs -Filter *.txt -ErrorAction SilentlyContinue |
+
+# Two tabs with one title can't be told apart, so skip every title that is open
+# now, or was recorded in the last 12 hours (in case the tabs can't be read).
+$taken = @(Get-ChildItem -LiteralPath $tabs -Filter *.txt -ErrorAction SilentlyContinue |
         Where-Object { $_.LastWriteTime -gt (Get-Date).AddHours(-12) } |
-        ForEach-Object { (Get-Content -LiteralPath $_.FullName -Raw).Trim() }
-    $n = 1
-    while ($recent -contains "$project-$n") { $n++ }
-    $name = "$project-$n"
+        ForEach-Object { "$(Get-Content -LiteralPath $_.FullName -Raw)".Trim() })
+try {
+    Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
+    # Lists the windows itself: UI Automation's search from the desktop leaves
+    # out terminals on another virtual desktop.
+    Add-Type -Namespace IslandCc -Name Win -MemberDefinition @'
+[DllImport("user32.dll", CharSet = CharSet.Unicode)]
+static extern System.IntPtr FindWindowExW(System.IntPtr parent, System.IntPtr after, string cls, string title);
+public static System.IntPtr NextTerminal(System.IntPtr after) {
+    return FindWindowExW(System.IntPtr.Zero, after, "CASCADIA_HOSTING_WINDOW_CLASS", null);
 }
+'@
+    $ui = [System.Windows.Automation.AutomationElement]
+    $isTab = New-Object System.Windows.Automation.PropertyCondition($ui::ControlTypeProperty, [System.Windows.Automation.ControlType]::TabItem)
+    $window = [IntPtr]::Zero
+    $open = @(while (($window = [IslandCc.Win]::NextTerminal($window)) -ne [IntPtr]::Zero) {
+            $ui::FromHandle($window).FindAll([System.Windows.Automation.TreeScope]::Descendants, $isTab) |
+                ForEach-Object { $_.Current.Name }
+        })
+    # The tabs could be read: only the open ones count, a closed tab's title is free again.
+    if ($open) { $taken = $open }
+} catch {}
+
+$n = 1
+do {
+    $name = if (-not $IslandLabel) { "$project-$n" }
+    elseif ($n -eq 1) { "$project - $IslandLabel" }
+    else { "$project - $IslandLabel $n" }
+    $n++
+} while ($taken -contains $name)
 
 & wt.exe -w 0 new-tab --title $name --suppressApplicationTitle -d $dir `
     powershell -NoExit -NoProfile -ExecutionPolicy Bypass -File $PSCommandPath -IslandRun -IslandTitle $name @Rest

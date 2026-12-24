@@ -26,4 +26,5 @@
 - Added `auto-release.yml`: a push with a new version starts Release by itself after Check passes (SP-965).
 - Released 0.8.0 and installed its .msi. Rewrote the README (SP-966); release notes now start with the download links.
 - About page links to our repo and credits HeyyCzer (SP-968). Adapted the original website for the fork (SP-967): approved, published by the Website workflow on push.
-- Next: push, then test SP-751, 761, 845, 847, 859, 860, 961.
+- The website is live. Tested `cc` on 0.8.0: jumps work, except with two tabs of one title (fixed in cc.ps1) and, as a test window showed, terminals on another virtual desktop (fixed in tabs.rs, reaches the app with 0.8.1).
+- Next: push, retest SP-751, then SP-761, 847, 859, 860 and the rest of 963; then release 0.8.1.
