@@ -27,7 +27,7 @@ use windows::Win32::System::DataExchange::GetClipboardSequenceNumber;
 
 use self::image::Picture;
 use self::os::{Clip, Copied, Payload};
-use super::{Provider, now_ms};
+use super::{Provider, now_ms, screentime};
 use crate::hub::Hub;
 use crate::i18n;
 use crate::settings::Settings;
@@ -140,6 +140,14 @@ impl Ctx {
             .iter()
             .position(|e| e.view.id == id)
             .ok_or("no such item")?;
+        // A pin is written to disk: not the name of an app that's never recorded.
+        let source = &mut entries[i].view.source;
+        if source
+            .as_deref()
+            .is_some_and(|s| screentime::is_private(self.hub.app(), "", s))
+        {
+            *source = None;
+        }
         entries[i].view.pinned ^= true;
         if let Err(e) = self.save_pins(&entries) {
             entries[i].view.pinned ^= true;
@@ -703,11 +711,12 @@ mod tests {
         assert!(dir.join("clip-4.png").exists() && !dir.join("clip-2.png").exists());
         assert!(loaded.entries[1].view.thumb.is_some());
 
-        // A damaged list deletes no picture, and their ids aren't reused.
+        // A damaged list deletes no picture, not even after the next pin.
         std::fs::write(dir.join("pinned.json"), "[").unwrap();
-        let damaged = pins::load(&dir);
-        assert!(damaged.entries.is_empty() && dir.join("clip-4.png").exists());
-        assert_eq!(damaged.next_id, 5);
+        assert!(pins::load(&dir).entries.is_empty());
+        pins::save(&dir, &[], &[]).unwrap();
+        pins::load(&dir);
+        assert!(dir.join("bad-clip-4.png").exists());
         let _ = std::fs::remove_dir_all(dir);
     }
 

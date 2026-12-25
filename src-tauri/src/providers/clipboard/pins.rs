@@ -70,6 +70,8 @@ pub(super) fn load(dir: &Path) -> Loaded {
     let file = dir.join(FILE);
     let saved: Option<Vec<Saved>> = crate::disk::load(&file);
     let readable = saved.is_some() || !file.exists();
+    // Damaged, not just held by another program: the next save replaces it.
+    let damaged = !readable && std::fs::read(&file).is_ok();
     let saved = saved.unwrap_or_default();
 
     let keep: Vec<String> = saved
@@ -89,6 +91,8 @@ pub(super) fn load(dir: &Path) -> Loaded {
         };
         if readable && !keep.contains(&name) {
             let _ = std::fs::remove_file(found.path());
+        } else if damaged {
+            let _ = std::fs::rename(found.path(), dir.join(format!("bad-{name}")));
         } else {
             next_id = next_id.max(id + 1);
         }

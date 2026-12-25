@@ -91,7 +91,7 @@ For each feature: what it does, its settings, and every upstream file it touches
 
 ## M. Clipboard and notifications (0.12.0)
 - Clipboard: a search box over the whole text (the UI holds only 300 characters of each entry), pins, and a click pastes into the window used before. Ctrl+V is sent only if that window really has the focus; otherwise the panel says it was only copied. In the box, Enter pastes, Ctrl+Enter copies, Esc goes back.
-- Only pins are saved: `pinned.json` and their pictures in the clipboard folder. They survive a restart, Clear, the limits and switching the module off. If the list is damaged, no picture is deleted.
+- Only pins are saved: `pinned.json` and their pictures in the clipboard folder. They survive a restart, Clear, the limits and switching the module off. If the list is damaged it is kept as `.bad` and the pictures as `bad-clip-*.png`.
 - Notifications: the unread count stays on the closed island until they're opened or cleared. Opening or closing one also removes it from Windows' Notification Center (`RemoveNotification`), and a corner card closes when Windows drops its notification (event `island://notifications-gone`).
 - Known limit: a window running as administrator ignores the paste, and Windows doesn't say so.
 - Upstream files touched: `providers/clipboard/{mod,os}.rs`, `src/modules/clipboard/` (`index.tsx`, `types.ts`, `components/ClipboardPanel.tsx`), `providers/notifications/mod.rs` (`action`, `run`), `providers/activities/mod.rs` (`action`), `src/corner/CornerApp.tsx`, `src/modules/notifications/index.tsx`, `src/dev/mock/{clipboard,notifications}.ts`, `src/locales/*.json5` (`clipboard.privacy`). New: `providers/clipboard/{pins,paste}.rs`, `components/ClipboardSearch.tsx`.
@@ -106,6 +106,7 @@ For each feature: what it does, its settings, and every upstream file it touches
 - Upstream files touched: `src-tauri/Cargo.toml` (four `windows` features), `src-tauri/src/lib.rs` (`run`: saves notes on exit), `providers/mod.rs`, `providers/activities/volume.rs` (`watch`), `src/modules/index.ts`, `src/dev/mock/index.ts`, `src/locales/en.json5`. New: `providers/{notes,controls}/`, `src/modules/{notes,controls}/`, `src/dev/mock/{notes,controls}.ts`.
 
 ## O. Privacy page and credits (0.13.0)
+- `NOTICE` lists the code adapted from PixelPerch and RustyFiles with their MIT text (added with 0.9.0).
 - The privacy policy, website and README list what the new features save on the PC. Settings → About credits PixelPerch and RustyFiles; HeyyCzer stays first as the original author.
 - `SECURITY.md` now sends reports to this fork instead of HeyyCzer.
 - Upstream files touched: `docs/privacy/{index,pt-BR}.md`, `README.md`, `SECURITY.md`, `website/src/i18n/{en,pt-br}.ts`, `website/src/components/Landing.astro`, `src/settings/pages/AboutPage.tsx`, `src/locales/{en,pt-BR}.json5`.

@@ -119,7 +119,8 @@ fn bytes(format: u32) -> Option<Vec<u8>> {
 /// password, a format we don't show).
 pub fn read() -> Result<Option<Copied>, String> {
     let f = formats();
-    if available(f.exclude) || available(f.viewer_ignore) {
+    let private = || available(f.exclude) || available(f.viewer_ignore);
+    if private() {
         return Ok(None);
     }
     let owner = unsafe { GetClipboardOwner() }
@@ -133,8 +134,10 @@ pub fn read() -> Result<Option<Copied>, String> {
         .is_some_and(|p| SCREENSHOT_TOOLS.contains(&process::exe_stem(p).as_str()));
 
     let _open = Open::new(None)?;
-    if available(f.can_include_in_history)
-        && bytes(f.can_include_in_history).is_some_and(|b| refuses_history(&b))
+    // Asked again: something else may have been copied while it opened.
+    if private()
+        || (available(f.can_include_in_history)
+            && bytes(f.can_include_in_history).is_some_and(|b| refuses_history(&b)))
     {
         return Ok(None);
     }

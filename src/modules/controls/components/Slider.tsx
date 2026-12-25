@@ -27,7 +27,15 @@ export function Slider({
 	// Shown while dragging and just after, so the thumb doesn't jump back.
 	const [local, setLocal] = useState<number | null>(null);
 	const timer = useRef<number | undefined>(undefined);
-	useEffect(() => () => window.clearTimeout(timer.current), []);
+	// The row can go mid-drag, when its app stops playing.
+	// biome-ignore lint/correctness/useExhaustiveDependencies: unmount only
+	useEffect(
+		() => () => {
+			window.clearTimeout(timer.current);
+			island.keepOpen(false, "controls");
+		},
+		[],
+	);
 	const percent = Math.round((local ?? level) * 100);
 
 	const release = () => island.keepOpen(false, "controls");

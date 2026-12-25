@@ -133,8 +133,11 @@ export function LauncherPanel() {
 	async function open(item: LaunchItem, reveal: boolean) {
 		setError("");
 		try {
-			if (item.kind === "answer") await navigator.clipboard.writeText(item.target);
-			else await providerAction(LAUNCHER_PROVIDER, reveal ? "reveal" : "open", { item });
+			if (item.kind === "answer") {
+				await navigator.clipboard.writeText(item.target);
+				// Nothing opens, so the keyboard goes back to be able to paste it.
+				command("restore_focus");
+			} else await providerAction(LAUNCHER_PROVIDER, reveal ? "reveal" : "open", { item });
 			close();
 		} catch (e) {
 			setError(String(e));

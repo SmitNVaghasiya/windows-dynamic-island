@@ -44,3 +44,11 @@
 - Next: run the checks, commit 0.9.0. Then cherry-pick in this order, each with docs, what's-new note and version: monitor 0.10.0 (use `screentime::is_private` in monitor/tasks.rs), launcher 0.11.0, clipboard and notifications 0.12.0, notes and Quick Controls 0.13.0. Run fork-reviewer after each.
 - Clipboard (pin, search, paste) was stopped early and left no code: start it from scratch.
 - No new panel has been looked at yet, in the app or a browser. The hand tests are in the Milo tasks.
+
+## 2026-12-25, evening (laptop, Claude): 0.9.0 to 0.13.0 finished
+- 0.8.3 is released. On main: screen time (0.9.0), monitor app list and saved readings (0.10.0), launcher (0.11.0), clipboard and notifications (0.12.0), notes and Quick Controls (0.13.0). Pushed together, so only 0.13.0 gets a release; What's new shows the notes of all five.
+- Privacy policy, website and README describe the new saved data; About, README and website credit PixelPerch and RustyFiles.
+- fork-reviewer (mode 1) over all five: no data loss or wrong app closed in normal use; 7 smaller findings, 6 fixed, 1 already covered by its text.
+- Every new panel and settings page was looked at in the browser preview with made-up data: no errors. Not tried in the real app: everything that needs Windows (Alt+Space, pasting, sound, brightness, closing apps, notifications). Steps are in testing.md, J to N.
+- Open: turn on private vulnerability reporting on GitHub, or the link in SECURITY.md doesn't work. The Release workflow shows a failure each time because of its Microsoft Store (`msix`) job; the installers are fine.
+- Next: install 0.13.0 and go through testing.md J to N.

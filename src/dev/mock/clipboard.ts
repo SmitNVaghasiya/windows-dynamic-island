@@ -66,6 +66,13 @@ export const clipboard = defineMock({
 			clear: () => state.set((s) => ({ items: s.items.filter((i) => i.pinned) })),
 			pin: (id) => state.set((s) => ({ items: s.items.map((i) => (i.id === id ? { ...i, pinned: !i.pinned } : i)) })),
 			paste: () => false,
+			search: (payload) => {
+				const query = (payload as { query: string }).query.toLowerCase();
+				const { items } = state.get();
+				return items
+					.filter((i) => [i.preview, i.source, ...i.names].join(" ").toLowerCase().includes(query))
+					.map((i) => i.id);
+			},
 		},
 	},
 });
