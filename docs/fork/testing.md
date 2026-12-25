@@ -81,3 +81,10 @@ Error cases: damaged `settings.json` → the app starts with defaults and keeps 
 - [ ] Leave the PC alone for 3 minutes: that time isn't counted. The same with a video playing: it is.
 - [ ] The panel shows today and the last 7 days. Switch the module off: no new lines.
 - [ ] Known limit: Instagram or WhatsApp in a browser counts as time in the browser.
+
+## K. Monitor (0.10.0)
+- [ ] Open the monitor: the apps are listed, refresh about every 2 s, and each column sorts them.
+- [ ] Explorer, the island and Windows' processes have no X.
+- [ ] Notepad with unsaved text, X, Close: Notepad asks to save, and "Force end" shows after 3 s.
+- [ ] Calculator, X, Close: it closes. An app run as administrator: a message says Windows didn't allow it.
+- [ ] After 2 minutes, Settings → System monitor → Open folder: today's file has lines, none with WhatsApp or Instagram. Switch "Save readings" off: no new lines.

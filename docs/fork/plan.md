@@ -23,7 +23,7 @@ Base: upstream HeyyCzer/windows-dynamic-island v0.6.3 (commit 918a6ca).
 | 16 | Website for the fork (original site, shorter) + About page links and credit | done: site live 24 Dec, About page checked in 0.8.2 (Milo SP-967, SP-968) |
 | 17 | 0.8.3: search finds desktop names, no lost settings or shelf files | done, to test by hand (Milo DI-34) |
 | 18 | 0.9.0: screen time, saved for good | done, to test by hand (Milo DI-35) |
-| 19 | 0.10.0: monitor shows which apps, X to end them, saved readings | todo (Milo DI-36) |
+| 19 | 0.10.0: monitor shows which apps, X to end them, saved readings | done, to test by hand (Milo DI-36) |
 | 20 | 0.11.0: launcher (Alt+Space) | todo (Milo DI-37) |
 | 21 | 0.12.0: clipboard pin, search, paste; notification count and sync | todo (Milo DI-38) |
 | 22 | 0.13.0: notes and Quick Controls | todo (Milo DI-39) |

@@ -72,3 +72,10 @@ For each feature: what it does, its settings, and every upstream file it touches
 - Settings `screentime.never` (WhatsApp, Instagram: nothing is written) and `screentime.titles` (VS Code, Windows Terminal: window titles too). Never wins. Anything else that writes down app names asks `screentime::is_private`.
 - A Store app's window belongs to a frame of Windows; the app inside is looked up, so WhatsApp is recognised.
 - Upstream files touched: `src-tauri/Cargo.toml` (chrono `serde`), `providers/mod.rs`, `src/modules/index.ts`, `src/dev/mock/index.ts`, `src/locales/en.json5`. New: `providers/screentime/`, `src/modules/screentime/`, `src/dev/mock/screentime.ts`.
+
+## K. Monitor: which apps use what (0.10.0)
+- While the panel is open, every 2 s: each app's CPU, memory, GPU and disk activity, sortable. Grouped by the program that started them, not by exe name, so WebView2 and node.exe processes stay with their own app.
+- X asks first, then closes the app's windows normally. "Force end" comes only if it still runs after 3 s, or when it has no window. Windows' own processes, Explorer and the island have no X, and the backend refuses them too. A process is checked by its start time, because Windows reuses process numbers.
+- One line a minute in `%APPDATA%/<app id>/usage-log/YYYY-MM-DD.jsonl`: averages and the top apps by name. Settings `monitor.log` (on) and `monitor.logDays` (90, 0 keeps all). Apps screen time never records are left out.
+- Not used: the `sysinfo` crate. It gives the whole working set, so an app's processes would count shared memory twice.
+- Upstream files touched: `src-tauri/Cargo.toml` (Windows feature), `providers/monitor/mod.rs` (`Sample`, `Sampler`, `Ctx`, `run`, `action`), `src/modules/monitor/{index.tsx,settings.ts,types.ts,components/MonitorPanel.tsx}`, `src/dev/mock/monitor.ts`, `src/locales/en.json5`. New: `providers/monitor/{apps,endtask,tasks,usage_log}.rs`, `components/{AppList,LogSettings}.tsx`.
