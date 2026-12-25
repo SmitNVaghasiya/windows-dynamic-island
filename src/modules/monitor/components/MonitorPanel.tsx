@@ -4,6 +4,7 @@ import { providerAction } from "../../../core/bridge";
 import { cn } from "../../../core/cn";
 import { useLocale, useT } from "../../../core/i18n";
 import { levelColor, MONITOR_PROVIDER, type MonitorState, NETWORK_BLUE } from "../types";
+import { AppList } from "./AppList";
 import { Sparkline } from "./Sparkline";
 
 const GIB = 1024 ** 3;
@@ -43,43 +44,46 @@ export function MonitorPanel({ state }: { state: MonitorState | undefined }) {
 	const percent = (v: number | null) => (v == null ? "—" : `${Math.round(v)}%`);
 
 	return (
-		<div className="grid h-full grid-cols-4 gap-2">
-			<Tile
-				label={t("monitor.cpu")}
-				value={percent(state.cpu)}
-				detail={t("monitor.threads", { n: state.cores })}
-				color={levelColor(state.cpu ?? 0)}
-				chart={<Sparkline values={state.history.cpu} color={levelColor(state.cpu ?? 0)} max={100} />}
-			/>
-			<Tile
-				label={t("monitor.memory")}
-				value={percent(memory)}
-				detail={
-					state.memoryUsed != null && state.memoryTotal != null
-						? t("monitor.memoryDetail", {
-								used: formatGb(state.memoryUsed, locale),
-								total: formatGb(state.memoryTotal, locale),
-							})
-						: ""
-				}
-				color={levelColor(memory ?? 0)}
-				chart={<Sparkline values={state.history.memory} color={levelColor(memory ?? 0)} max={100} />}
-			/>
-			<Tile
-				label={t("monitor.gpu")}
-				value={percent(state.gpu)}
-				detail={state.gpu == null ? t("monitor.unavailable") : ""}
-				color={levelColor(state.gpu ?? 0)}
-				chart={<Sparkline values={state.history.gpu} color={levelColor(state.gpu ?? 0)} max={100} />}
-			/>
-			<Tile
-				label={t("monitor.network")}
-				value={`↓ ${formatRate(state.down ?? 0, locale)}`}
-				detail={`↑ ${formatRate(state.up ?? 0, locale)}`}
-				color={NETWORK_BLUE}
-				small
-				chart={<Sparkline values={state.history.down} color={NETWORK_BLUE} />}
-			/>
+		<div className="flex h-full flex-col gap-2" onClick={(e) => e.stopPropagation()}>
+			<div className="grid h-33 flex-none grid-cols-4 gap-2">
+				<Tile
+					label={t("monitor.cpu")}
+					value={percent(state.cpu)}
+					detail={t("monitor.threads", { n: state.cores })}
+					color={levelColor(state.cpu ?? 0)}
+					chart={<Sparkline values={state.history.cpu} color={levelColor(state.cpu ?? 0)} max={100} />}
+				/>
+				<Tile
+					label={t("monitor.memory")}
+					value={percent(memory)}
+					detail={
+						state.memoryUsed != null && state.memoryTotal != null
+							? t("monitor.memoryDetail", {
+									used: formatGb(state.memoryUsed, locale),
+									total: formatGb(state.memoryTotal, locale),
+								})
+							: ""
+					}
+					color={levelColor(memory ?? 0)}
+					chart={<Sparkline values={state.history.memory} color={levelColor(memory ?? 0)} max={100} />}
+				/>
+				<Tile
+					label={t("monitor.gpu")}
+					value={percent(state.gpu)}
+					detail={state.gpu == null ? t("monitor.unavailable") : ""}
+					color={levelColor(state.gpu ?? 0)}
+					chart={<Sparkline values={state.history.gpu} color={levelColor(state.gpu ?? 0)} max={100} />}
+				/>
+				<Tile
+					label={t("monitor.network")}
+					value={`↓ ${formatRate(state.down ?? 0, locale)}`}
+					detail={`↑ ${formatRate(state.up ?? 0, locale)}`}
+					color={NETWORK_BLUE}
+					small
+					chart={<Sparkline values={state.history.down} color={NETWORK_BLUE} />}
+				/>
+			</div>
+			<AppList />
 		</div>
 	);
 }

@@ -7,7 +7,11 @@
 //! the panel is open or the side bubble is on, so the island doesn't redraw
 //! every second for nothing.
 
+mod apps;
+mod endtask;
 mod pdh;
+mod tasks;
+mod usage_log;
 
 use std::collections::{HashMap, VecDeque};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -69,6 +73,7 @@ struct Sample {
     /// Bytes per second.
     down: Option<f64>,
     up: Option<f64>,
+    disk: Option<f64>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Default)]
@@ -101,6 +106,7 @@ struct Sampler {
     gpu: Option<Counter>,
     down: Option<Counter>,
     up: Option<Counter>,
+    disk: Option<Counter>,
 }
 
 impl Sampler {
@@ -113,6 +119,7 @@ impl Sampler {
         let gpu = query.add(r"\GPU Engine(*)\Utilization Percentage");
         let down = query.add(r"\Network Interface(*)\Bytes Received/sec");
         let up = query.add(r"\Network Interface(*)\Bytes Sent/sec");
+        let disk = query.add(r"\PhysicalDisk(_Total)\Disk Bytes/sec");
         query.collect();
         Some(Sampler {
             query,
@@ -120,26 +127,27 @@ impl Sampler {
             gpu,
             down,
             up,
+            disk,
         })
     }
 
-    fn sample(&self) -> Sample {
+    /// The second's numbers, and each process's GPU share.
+    fn sample(&self) -> (Sample, HashMap<u32, f64>) {
         self.query.collect();
-        Sample {
+        let engines = self.gpu.as_ref().map(Counter::values).unwrap_or_default();
+        let sample = Sample {
             cpu: self
                 .cpu
                 .as_ref()
                 .and_then(Counter::value)
                 .map(|v| round(v.clamp(0.0, 100.0))),
-            gpu: self
-                .gpu
-                .as_ref()
-                .and_then(|c| gpu_usage(&c.values()))
-                .map(round),
+            gpu: gpu_usage(&engines).map(round),
             memory: memory(),
             down: self.down.as_ref().map(|c| network_total(&c.values())),
             up: self.up.as_ref().map(|c| network_total(&c.values())),
-        }
+            disk: self.disk.as_ref().and_then(Counter::value),
+        };
+        (sample, apps::gpu_by_pid(&engines))
     }
 }
 
@@ -337,6 +345,7 @@ struct Ctx {
     hub: Arc<Hub>,
     state: Mutex<MonitorState>,
     watching: AtomicBool,
+    tasks: tasks::Tasks,
 }
 
 impl Ctx {
@@ -386,9 +395,11 @@ fn run(ctx: Arc<Ctx>) {
     let mut sampler: Option<Sampler> = None;
     let mut history: VecDeque<Sample> = VecDeque::with_capacity(HISTORY);
     let (mut cpu_watch, mut memory_watch) = (Watch::default(), Watch::default());
+    let mut recorder = usage_log::Recorder::default();
     loop {
         std::thread::sleep(TICK);
         if !ctx.setting(ENABLED_KEY, true) {
+            recorder = Default::default();
             sampler = None;
             history.clear();
             continue;
@@ -397,7 +408,9 @@ fn run(ctx: Arc<Ctx>) {
             sampler = Sampler::open();
         }
         let Some(s) = sampler.as_ref() else { continue };
-        let sample = s.sample();
+        let (sample, gpu) = s.sample();
+        ctx.tasks.record(&ctx, &mut recorder, sample, &gpu, cores);
+        ctx.tasks.set_gpu(gpu);
         if history.len() == HISTORY {
             history.pop_front();
         }
@@ -445,6 +458,7 @@ impl Provider for MonitorProvider {
             hub,
             state: Mutex::default(),
             watching: AtomicBool::new(false),
+            tasks: Default::default(),
         });
         *self.ctx.lock().unwrap() = Some(ctx.clone());
         ctx.publish();
@@ -465,9 +479,11 @@ impl Provider for MonitorProvider {
                 ctx.watching.store(on, Ordering::Relaxed);
                 if on {
                     ctx.publish();
+                } else {
+                    ctx.tasks.closed();
                 }
             }
-            _ => return Err(format!("{ID}: unknown action '{action}'")),
+            _ => return ctx.tasks.action(&ctx, action, &payload),
         }
         Ok(Value::Null)
     }
@@ -547,6 +563,45 @@ mod tests {
         assert!(!w.update(50.0, 90.0, 70.0, at(1000)));
         assert!(!w.update(95.0, 90.0, 70.0, at(1001)));
         assert!(w.update(95.0, 90.0, 70.0, at(1031)));
+    }
+
+    #[test]
+    #[ignore = "measures what the saved readings cost on this PC; prints times only"]
+    fn what_a_saved_minute_costs() {
+        let sampler = Sampler::open().unwrap();
+        std::thread::sleep(TICK);
+        let (sample, _) = sampler.sample();
+        std::thread::sleep(TICK);
+        sampler.query.collect();
+        let engines = sampler
+            .gpu
+            .as_ref()
+            .map(Counter::values)
+            .unwrap_or_default();
+
+        // Every second: each process's GPU share, added to the minute's.
+        let start = Instant::now();
+        let mut sum: HashMap<u32, f64> = HashMap::new();
+        for _ in 0..60 {
+            for (pid, share) in apps::gpu_by_pid(&engines) {
+                *sum.entry(pid).or_default() += share;
+            }
+        }
+        let seconds = start.elapsed();
+
+        // Once a minute: the app list and the line.
+        let mut reader = apps::Reader::default();
+        reader.read(&sum, 16);
+        let start = Instant::now();
+        let list = reader.read(&sum, 16);
+        let named: Vec<_> = list.iter().map(|a| (a.name(), a)).collect();
+        let line = usage_log::line(&[sample; 60], &named).to_string();
+        println!(
+            "{} GPU counters: {seconds:?} a minute; list and line: {:?}; {} bytes",
+            engines.len(),
+            start.elapsed(),
+            line.len()
+        );
     }
 
     #[test]

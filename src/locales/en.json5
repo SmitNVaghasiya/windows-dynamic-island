@@ -1014,6 +1014,34 @@
     threads: "{n} threads",
     unavailable: "Not available",
     loading: "Measuring…",
+    apps: {
+      name: "App",
+      disk: "Disk",
+      // {app}: the app's name (in all of these)
+      end: "Close {app}",
+      ask: "Close {app}?",
+      askForce: "{app} has no window, so it can't save first. Force end it?",
+      close: "Close",
+      cancel: "Cancel",
+      ok: "OK",
+      closing: "Closing {app}…",
+      stillRunning: "{app} is still running.",
+      force: "Force end",
+      needsAdmin: "{app} runs as administrator, so Windows won't let the island end it.",
+      notAllowed: "{app} can't be closed from here.",
+    },
+    log: {
+      label: "Save readings",
+      desc: "Saves one line a minute on this PC: CPU, memory, GPU, network, disk and the busiest apps' names.",
+    },
+    logDays: {
+      label: "Keep readings for",
+      desc: "Apps on screen time's never-record list are left out.",
+      // {n}: number of days
+      days: "{n} days",
+      all: "Keep all",
+      open: "Open folder",
+    },
     showBubble: {
       label: "Side bubble",
       desc: "Shows CPU and memory use next to the island.",

@@ -74,6 +74,7 @@ windows = { version = "0.101", features = [
   "Devices_Enumeration",
   "Devices_Geolocation",
   "Win32_Devices_Display",
+  "Wdk_System_SystemInformation",
   "Foundation",
   "Foundation_Collections",
   "Graphics",

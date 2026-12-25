@@ -1,12 +1,13 @@
 import { ActivityIcon } from "lucide-react";
 /**
- * System monitor — CPU, memory, GPU and network with their last minute, an
- * optional side bubble, and alerts when the CPU or the memory stays maxed out.
+ * System monitor — CPU, memory, GPU and network with their last minute, what
+ * each app uses, saved readings, an optional side bubble, and alerts when the CPU or the memory stays maxed out.
  * Backend: `src-tauri/src/providers/monitor/`.
  */
 import { useProvider } from "../../core/bridge";
 import { useSetting } from "../../core/settings";
 import type { IslandModule, ModuleView } from "../../core/types";
+import { LogSettings } from "./components/LogSettings";
 import { MonitorBubble } from "./components/MonitorBubble";
 import { MonitorPanel } from "./components/MonitorPanel";
 import { systemMonitorSettings } from "./settings";
@@ -17,6 +18,7 @@ export const monitorModule: IslandModule = {
 	title: "monitor.title",
 	settingsIcon: <ActivityIcon size={14} />,
 	settings: Object.values(systemMonitorSettings),
+	SettingsSection: LogSettings,
 	useView(): ModuleView {
 		const state = useProvider<MonitorState>(MONITOR_PROVIDER);
 		const showBubble = useSetting(systemMonitorSettings.showBubble);
@@ -28,7 +30,7 @@ export const monitorModule: IslandModule = {
 			icon: <ActivityIcon size={14} color={MONITOR_GREEN} />,
 			ambient: showBubble && state?.cpu != null ? <MonitorBubble state={state} /> : undefined,
 			expanded: <MonitorPanel state={state} />,
-			expandedSize: { width: 560, height: 132 },
+			expandedSize: { width: 560, height: 340 },
 		};
 	},
 };

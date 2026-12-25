@@ -213,7 +213,6 @@ fn is_one(words: &[String], exe: &str, name: &str) -> bool {
 /// An app of the "never record" list, by exe file name and display name.
 /// Anything that writes down which apps were used asks this first, and leaves
 /// no trace of a private one.
-#[allow(dead_code)] // for the monitor's saved readings, on another branch
 pub fn is_private(app: &AppHandle, exe: &str, name: &str) -> bool {
     is_one(&list(app, NEVER_KEY, NEVER_DEFAULT), exe, name)
 }

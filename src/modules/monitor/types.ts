@@ -25,3 +25,18 @@ export function levelColor(percent: number): string {
 	if (percent >= 60) return "#FF9F0A";
 	return MONITOR_GREEN;
 }
+
+/** Mirrors `Row` in `src-tauri/src/providers/monitor/tasks.rs`. */
+export interface AppRow {
+	id: string;
+	name: string;
+	/** Percent. */
+	cpu: number;
+	gpu: number;
+	/** Bytes. */
+	memory: number;
+	/** Disk, network and device bytes per second. */
+	io: number;
+	canEnd: boolean;
+	window: boolean;
+}

@@ -14,4 +14,17 @@ export const systemMonitorSettings = {
 		description: "monitor.showBubble.desc",
 		default: false,
 	},
+	log: {
+		key: "monitor.log",
+		label: "monitor.log.label",
+		description: "monitor.log.desc",
+		default: true,
+	},
 } satisfies Record<string, SettingDef>;
+
+/** Not a switch, so not in the list above; the backend has the same default. */
+export const monitorLogDays: SettingDef<number> = {
+	key: "monitor.logDays",
+	label: "monitor.logDays.label",
+	default: 90,
+};
