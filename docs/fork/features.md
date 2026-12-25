@@ -79,3 +79,12 @@ For each feature: what it does, its settings, and every upstream file it touches
 - One line a minute in `%APPDATA%/<app id>/usage-log/YYYY-MM-DD.jsonl`: averages and the top apps by name. Settings `monitor.log` (on) and `monitor.logDays` (90, 0 keeps all). Apps screen time never records are left out.
 - Not used: the `sysinfo` crate. It gives the whole working set, so an app's processes would count shared memory twice.
 - Upstream files touched: `src-tauri/Cargo.toml` (Windows feature), `providers/monitor/mod.rs` (`Sample`, `Sampler`, `Ctx`, `run`, `action`), `src/modules/monitor/{index.tsx,settings.ts,types.ts,components/MonitorPanel.tsx}`, `src/dev/mock/monitor.ts`, `src/locales/en.json5`. New: `providers/monitor/{apps,endtask,tasks,usage_log}.rs`, `components/{AppList,LogSettings}.tsx`.
+
+## L. Launcher (0.11.0)
+- Alt+Space (changeable; released when the module is off) opens a search box: apps, Windows settings and tools, files by name, words inside files, a pasted path, sums and units, and the last 10 opened while the box is empty.
+- Files come from the Windows Search index, so unindexed folders don't appear; the panel says so and links to Windows' indexing settings. Windows matches names from the start of a word ("port" doesn't find "report").
+- Enter opens, Ctrl+Enter shows the folder, Esc goes back to the window before. Only listed apps, known settings pages and existing files are opened; typed text is never run.
+- The last 10 are in `launcher-recent.json`; apps screen time never records are left out.
+- New crate `fend-core` (MIT, no dependencies) for sums, with a 50 ms limit and no exchange rates. Not used: `nucleo-matcher` (no release since February 2024).
+- The module's id is `search` in the UI (the island already calls its module grid "launcher"), the provider's is `launcher`.
+- Upstream files touched: `src-tauri/Cargo.toml`, `providers/mod.rs`, `providers/shortcuts.rs` (`BUILTIN_ACTIONS`, `event_for`, `sync`), `src/components/Island.tsx`, `src/core/useIslandController.ts`, `src/core/shortcuts.ts`, `src/modules/index.ts`, `src/dev/mock/index.ts`, `src/locales/en.json5`. New: `providers/launcher/`, `src/modules/search/`, `src/dev/mock/search.ts`.

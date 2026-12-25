@@ -88,3 +88,11 @@ Error cases: damaged `settings.json` → the app starts with defaults and keeps 
 - [ ] Notepad with unsaved text, X, Close: Notepad asks to save, and "Force end" shows after 3 s.
 - [ ] Calculator, X, Close: it closes. An app run as administrator: a message says Windows didn't allow it.
 - [ ] After 2 minutes, Settings → System monitor → Open folder: today's file has lines, none with WhatsApp or Instagram. Switch "Save readings" off: no new lines.
+
+## L. Launcher (0.11.0)
+- [ ] Alt+Space in Notepad: the box opens with the cursor in it. Esc: typing goes back to Notepad.
+- [ ] Type an app's name, Enter: it opens, and is under "Opened lately" next time. WhatsApp isn't listed there.
+- [ ] "display", "device manager", "15% of 200", "2 km to m": a settings page, a tool and two answers. Enter on an answer copies it.
+- [ ] Part of a file name, then a word that's only inside a document: under "Files" and "Words inside files".
+- [ ] Ctrl+Enter on a file: its folder opens with the file selected. Paste a full path: that file is offered.
+- [ ] Settings → Shortcuts: change Alt+Space. With another app holding it, a message says it's taken. Module off: Alt+Space opens the window menu again.
