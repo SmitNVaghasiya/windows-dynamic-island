@@ -9,6 +9,7 @@ import { hydrationModule } from "./hydration";
 import { monitorModule } from "./monitor";
 import { musicModule } from "./music";
 import { notificationsModule } from "./notifications";
+import { screentimeModule } from "./screentime";
 import { shelfModule } from "./shelf";
 import { weatherModule } from "./weather";
 
@@ -32,5 +33,6 @@ export const modules: IslandModule[] = [
 	hydrationModule,
 	monitorModule,
 	weatherModule,
+	screentimeModule,
 	clockModule,
 ];

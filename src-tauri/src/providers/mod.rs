@@ -23,6 +23,7 @@ pub mod monitor;
 pub mod music;
 pub mod notifications;
 pub mod process;
+pub mod screentime;
 pub mod shelf;
 pub mod shortcuts;
 pub mod weather;
@@ -66,6 +67,7 @@ pub fn registry() -> Vec<Arc<dyn Provider>> {
         Arc::new(calendar::CalendarProvider::default()),
         Arc::new(shortcuts::ShortcutsProvider::default()),
         Arc::new(weather::WeatherProvider::default()),
+        Arc::new(screentime::ScreenTimeProvider::default()),
     ]
 }
 

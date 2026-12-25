@@ -825,6 +825,31 @@
     },
   },
 
+  // Screen time module (src-tauri/src/providers/screentime)
+  screentime: {
+    title: "Screen time",
+    never: {
+      label: "Never record",
+      desc: "Apps to leave out, separated by commas. Nothing at all is saved about them.",
+    },
+    titles: {
+      label: "Save window titles for",
+      desc: "Apps whose window title is saved too, separated by commas.",
+    },
+    data: {
+      label: "Your history",
+      desc: "Kept on this PC only, one file per day, and never deleted.",
+    },
+    openFolder: "Open folder",
+    // {h}: hours, {m}: minutes
+    hoursMinutes: "{h} h {m} min",
+    minutes: "{m} min",
+    underMinute: "Under 1 min",
+    today: "Today",
+    week: "7 days",
+    empty: "Nothing yet. Apps show up as you use them.",
+  },
+
   // Global shortcuts (settings page of the module they open)
   shortcuts: {
     title: "Keyboard shortcuts",
