@@ -43,6 +43,8 @@ export type MessageKey =
 	| "settings.about.version"
 	| "settings.about.source"
 	| "settings.about.license"
+	| "settings.about.credits.pixelperch"
+	| "settings.about.credits.rustyfiles"
 	| "settings.about.updates.label"
 	| "settings.about.updates.idle"
 	| "settings.about.updates.checking"

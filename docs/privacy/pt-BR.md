@@ -1,6 +1,6 @@
 # Política de Privacidade — Island for Windows
 
-*Última atualização: 24 de dezembro de 2026*
+*Última atualização: 25 de dezembro de 2026*
 
 Island for Windows ("o app") é um app de desktop gratuito e de código aberto, publicado em [github.com/SmitNVaghasiya/windows-dynamic-island](https://github.com/SmitNVaghasiya/windows-dynamic-island). É uma versão modificada do [Windows Island, de HeyyCzer](https://github.com/HeyyCzer/windows-island). Esta política explica quais dados o app acessa, para onde eles vão e como removê-los.
 
@@ -20,11 +20,21 @@ Esta é uma tradução da [versão em inglês](https://smitnvaghasiya.github.io/
 | Configurações | `%APPDATA%\com.heyyczer.dynamicisland\settings.json` | Lembrar suas preferências |
 | Tokens e links privados (refresh tokens do Google Agenda e do Spotify, token do GitHub, URLs de feeds de agenda privados) | Gerenciador de Credenciais do Windows | Manter segredos fora de arquivos de texto |
 | Itens da prateleira (caminhos dos arquivos que você soltou, não os arquivos) | `%APPDATA%\com.heyyczer.dynamicisland\shelf.json` | Manter a prateleira entre reinícios |
-| Prints e anexos do Pergunte ao Claude, imagens da área de transferência | `%APPDATA%\com.heyyczer.dynamicisland\` e, quando você escolhe guardar uma imagem, *Imagens\Capturas de Tela* | Anexar a uma pergunta ou deixar você arrastar para fora |
+| Prints e anexos do Pergunte ao Claude, imagens do histórico da área de transferência | `%APPDATA%\com.heyyczer.dynamicisland\` e, quando você escolhe guardar uma imagem, *Imagens\Capturas de Tela* | Anexar a uma pergunta ou deixar você arrastar para fora |
 | Registro de comandos do Claude Code: cada pedido de permissão, sua resposta e cada comando executado, com o texto (até 2.000 caracteres cada) | `%APPDATA%\com.heyyczer.dynamicisland\claude-log\` | Rever o que foi executado. Arquivos com mais de 60 dias são apagados; dá para desligar em **Configurações → Módulos → Agentes de IA** |
-| Eventos da agenda, texto da área de transferência, notificações espelhadas, o que está tocando, estatísticas do sistema, o texto lido da tela pelo Procurar na tela | Só na memória | Mostrar na ilha; somem quando o app fecha |
+| Tempo de tela: cada período em que um app ficou na frente, com início e fim, o nome do app e do arquivo do programa, e o título da janela nos apps que você escolheu | `%APPDATA%\com.heyyczer.dynamicisland\screen-time\`, um arquivo por dia | Mostrar quanto tempo você usou cada app, hoje e nos últimos 7 dias. Fica até você apagar; desligue o módulo **Tempo de tela** em **Configurações → Módulos** |
+| Leituras de uso: uma linha por minuto com o uso de CPU, memória, GPU, rede e disco, e os nomes e o uso dos apps que mais consumiam | `%APPDATA%\com.heyyczer.dynamicisland\usage-log\`, um arquivo por dia | Rever o que o PC estava fazendo. Ficam 90 dias (dá para escolher 30, 90, 180, 365 dias ou guardar tudo); desligue **Salvar leituras** nas configurações do Monitor do sistema |
+| Notas | `%APPDATA%\com.heyyczer.dynamicisland\notes.txt`, texto puro | Guardar o que você escreve. Ficam até você apagar |
+| Itens fixados da área de transferência (textos e imagens) | `%APPDATA%\com.heyyczer.dynamicisland\` | Manter o que você fixa entre reinícios, até desafixar |
+| O que você abriu pelo lançador, os últimos 10: o nome e o app, a página de configurações, a ferramenta, o arquivo ou a pasta (com o caminho) | `%APPDATA%\com.heyyczer.dynamicisland\launcher-recent.json` | Mostrar quando o lançador abre |
+| Quais telas responderam a um pedido de brilho | `%APPDATA%\com.heyyczer.dynamicisland\monitors.json` | Não ficar perguntando a uma tela que não responde |
+| Eventos da agenda, itens não fixados da área de transferência, notificações espelhadas, o que está tocando, estatísticas do sistema ao vivo, o que o Procurar na tela lê | Só na memória | Mostrar na ilha; somem quando o app fecha |
 
-O app lê, sem enviar para lugar nenhum, informações que o Windows e outros apps já guardam no seu computador: dados de reprodução de mídia, notificações do Windows (só depois que você ativa o módulo Notificações), a área de transferência (o que é copiado por gerenciadores de senha é ignorado), bateria, volume, dispositivos Bluetooth, contadores de desempenho e as transcrições e configurações locais do Claude Code em `~/.claude`.
+O **Tempo de tela** vem ligado. A cada poucos segundos ele vê qual app está na frente, e para de contar quando ninguém usa o PC há dois minutos e nada mantém a tela ligada. Os apps da lista **Nunca registrar** (WhatsApp e Instagram, se você não mudar) não são salvos, nem no tempo de tela nem nas leituras de uso. Títulos de janela são salvos só nos apps da lista **Salvar títulos de janela de** (Visual Studio Code e Windows Terminal, se você não mudar). A lista compara nomes de apps e de programas, não de sites: um app privado aberto no navegador conta como tempo no navegador. Colocar um app na lista não apaga o que foi salvo antes.
+
+Os arquivos de tempo de tela, leituras de uso, notas e do lançador não são criptografados: quem consegue usar a sua conta do Windows consegue lê-los.
+
+O app lê, sem enviar para lugar nenhum, informações que o Windows e outros apps já guardam no seu computador: dados de reprodução de mídia, notificações do Windows (só depois que você ativa o módulo Notificações), a área de transferência (o que gerenciadores de senha marcam como privado nunca é lido), o app que está na frente e o título da janela (tempo de tela), a lista de apps em execução (Monitor do sistema), os nomes dos ícones da área de trabalho e dos arquivos nas janelas abertas do Explorador (Procurar na tela), o índice de pesquisa do próprio Windows, para nomes de arquivos e palavras dentro deles (lançador; a busca fica no seu PC), a lista de apps instalados (lançador), bateria, volume, os apps que estão tocando som, dispositivos de áudio, brilho da tela, dispositivos Bluetooth, contadores de desempenho e as transcrições e configurações locais do Claude Code em `~/.claude`. Quando você abre ou fecha uma notificação na ilha, o app também a remove da Central de Notificações do Windows.
 
 ## Como seus dados são protegidos
 
@@ -36,7 +46,7 @@ Como o app não tem servidor, nenhum dado seu chega até nós, então não exist
 - **Privilégio mínimo.** O app pede só o escopo somente leitura `calendar.readonly`, então não consegue alterar nem apagar nada na sua conta Google.
 - **Acesso curto e só em memória.** Os access tokens do Google expiram em cerca de uma hora e ficam só na memória. Os eventos da agenda ficam só na memória, nunca são gravados em disco, logs ou caches, e são descartados quando o app fecha ou você desconecta.
 - **Só local.** Os servidores internos do app (a API local, a ponte do Claude Code e o retorno do login) escutam só em `127.0.0.1` e não podem ser acessados pela sua rede nem pela internet.
-- **Área de transferência sensível ignorada.** O que gerenciadores de senha marcam como privado nunca é lido, e as imagens da área de transferência salvas para arrastar são apagadas toda vez que o app inicia.
+- **Área de transferência sensível ignorada.** O que gerenciadores de senha marcam como privado nunca é lido, e as imagens do histórico da área de transferência que você não fixou são apagadas toda vez que o app inicia.
 - **Revogação.** **Desconectar** revoga o token junto ao Google e o apaga do seu computador.
 - **Código aberto.** Todo o código do app é público em [github.com/SmitNVaghasiya/windows-dynamic-island](https://github.com/SmitNVaghasiya/windows-dynamic-island), então qualquer pessoa pode conferir como os dados são tratados. Problemas de segurança podem ser relatados pelas issues do repositório.
 
@@ -113,6 +123,9 @@ Quando o app fala com Google, Spotify, GitHub, Anthropic, YouTube, LRCLIB, Open-
 ## Apagando seus dados
 
 - Desconecte o Google Agenda ou o Spotify, ou remova tokens do GitHub e feeds, em **Configurações**.
+- Tempo de tela: **Abrir pasta** no painel ou nas configurações de Tempo de tela, e apague os arquivos. Leituras de uso: **Abrir pasta** nas configurações do Monitor do sistema, e apague os arquivos.
+- Notas: apague o texto, ou o arquivo `notes.txt`. Itens fixados da área de transferência: desafixe. A lista do lançador: apague `launcher-recent.json`.
+- As imagens que você escolheu guardar ficam em *Imagens\Capturas de Tela*; apague por lá.
 - Desinstale o app e apague `%APPDATA%\com.heyyczer.dynamicisland`.
 - Desativar a integração com o Claude Code em **Configurações** restaura o seu `~/.claude/settings.json` anterior.
 

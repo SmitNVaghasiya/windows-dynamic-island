@@ -42,7 +42,12 @@ This is a modified version of [Windows Island](https://github.com/HeyyCzer/windo
 - **Ask Claude:** a chat from anywhere with `Ctrl+Alt+Space`, using your Claude Code login
 - **Music:** controls, artwork and synced lyrics for Spotify, browsers and other players
 - **Find on screen:** `Ctrl+Alt+F` finds text on any monitor, even inside pictures
-- **Everyday tools:** weather, calendar, GitHub, notifications, clipboard history, a file shelf, a system monitor and a water reminder
+- **Launcher:** `Alt+Space` opens apps, settings and files, searches words inside files and does sums
+- **Quick controls:** volume per app, sound output, microphone mute and screen brightness
+- **Screen time and notes:** time per app today and over 7 days, and a scratchpad that saves as you type
+- **System monitor:** what each app uses, closing apps and saved readings
+- **Clipboard history:** search it, pin what you want to keep, click to paste
+- **Everyday tools:** weather, calendar, GitHub, notifications, a file shelf and a water reminder
 - **Your style:** a notch or a floating pill, at the top of the screen or in the taskbar
 - **Plugins:** add more modules, or [write your own](docs/plugins/README.md)
 
@@ -69,7 +74,7 @@ cc bugs --model opus   # anything after the name goes to claude
 
 ## Privacy
 
-There is no account, analytics or telemetry. Modules that need an online service, such as weather or GitHub, talk to it directly. The command log never leaves your PC. Read the [privacy policy](docs/privacy/index.md).
+There is no account, analytics or telemetry. Modules that need an online service, such as weather or GitHub, talk to it directly. The command log, screen time, usage readings, notes, pinned clipboard entries and the launcher's recent list are kept on your PC. Read the [privacy policy](docs/privacy/index.md).
 
 ## Build it yourself
 
@@ -86,5 +91,7 @@ bun run app:build:local  # installers, without a signing key
 ## Credits and license
 
 Original by [HeyyCzer](https://github.com/HeyyCzer), based on [Vorssaint](https://vorssaint.com). Modified by [SmitNVaghasiya](https://github.com/SmitNVaghasiya) since December 2026.
+
+Some code is adapted from [PixelPerch](https://github.com/Rover1218/PixelPerch) by Rover1218 (screen time, system monitor, launcher, Quick Controls) and [RustyFiles](https://github.com/gelenmedya/rustyfiles) by gelenmedya (file search in the launcher), both under the MIT License. Thanks to both.
 
 Licensed under the [GNU General Public License v3.0](LICENSE) or later, with an attribution term: see [NOTICE](NOTICE). For problems with this version, [open an issue here](https://github.com/SmitNVaghasiya/windows-dynamic-island/issues), not in the original project.

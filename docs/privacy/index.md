@@ -1,6 +1,6 @@
 # Privacy Policy — Island for Windows
 
-*Last updated: December 24, 2026*
+*Last updated: December 25, 2026*
 
 Island for Windows ("the app") is a free, open-source desktop app published at [github.com/SmitNVaghasiya/windows-dynamic-island](https://github.com/SmitNVaghasiya/windows-dynamic-island). It is a modified version of [Windows Island by HeyyCzer](https://github.com/HeyyCzer/windows-island). This policy explains what data the app touches, where it goes and how to remove it.
 
@@ -18,11 +18,21 @@ Island for Windows ("the app") is a free, open-source desktop app published at [
 | Settings | `%APPDATA%\com.heyyczer.dynamicisland\settings.json` | Remember your preferences |
 | Tokens and private links (Google Calendar and Spotify refresh tokens, GitHub token, private calendar feed URLs) | Windows Credential Manager | Keep secrets out of plain-text files |
 | Shelf items (paths to files you dropped, not the files) | `%APPDATA%\com.heyyczer.dynamicisland\shelf.json` | Keep the shelf between restarts |
-| Screenshots and attachments for Ask Claude, clipboard pictures | `%APPDATA%\com.heyyczer.dynamicisland\` and, when you choose to keep a picture, *Pictures\Screenshots* | Attach them to a question or let you drag them out |
+| Screenshots and attachments for Ask Claude, pictures in the clipboard history | `%APPDATA%\com.heyyczer.dynamicisland\` and, when you choose to keep a picture, *Pictures\Screenshots* | Attach them to a question or let you drag them out |
 | Claude Code command log: each permission request, your answer and every command it ran, with their text (up to 2,000 characters each) | `%APPDATA%\com.heyyczer.dynamicisland\claude-log\` | Look back at what ran. Files older than 60 days are deleted; turn it off in **Settings → Modules → AI Agents** |
-| Calendar events, clipboard text, mirrored notifications, now-playing info, system stats, the text read off the screen by Find on screen | Memory only | Show them in the island; gone when the app closes |
+| Screen time: each stretch an app was in front, with its start and end, the app's name and program file name, and the window title for the apps you chose | `%APPDATA%\com.heyyczer.dynamicisland\screen-time\`, one file per day | Show how long you used each app, today and over 7 days. Kept until you delete it; turn off the **Screen time** module in **Settings → Modules** |
+| Usage readings: one line a minute with CPU, memory, GPU, network and disk use, and the names and use of the busiest apps | `%APPDATA%\com.heyyczer.dynamicisland\usage-log\`, one file per day | Look back at what the PC was doing. Kept 90 days (you can choose 30, 90, 180, 365 days or keep all); turn off **Save readings** in the System monitor settings |
+| Notes | `%APPDATA%\com.heyyczer.dynamicisland\notes.txt`, plain text | Keep what you write. Kept until you erase it |
+| Pinned clipboard entries (text and pictures) | `%APPDATA%\com.heyyczer.dynamicisland\` | Keep what you pin between restarts, until you unpin it |
+| What you opened from the launcher, the last 10: name, and the app, settings page, tool, file or folder (with its path) | `%APPDATA%\com.heyyczer.dynamicisland\launcher-recent.json` | Show it when the launcher opens |
+| Which screens answered a brightness request | `%APPDATA%\com.heyyczer.dynamicisland\monitors.json` | Not ask a screen that doesn't answer again and again |
+| Calendar events, clipboard entries you haven't pinned, mirrored notifications, now-playing info, live system stats, what Find on screen reads | Memory only | Show them in the island; gone when the app closes |
 
-The app reads, without uploading anywhere, information Windows and other apps already keep on your computer: media playback info, Windows notifications (only after you enable the Notifications module), the clipboard (anything copied by password managers is ignored), battery, volume, Bluetooth devices, performance counters, and Claude Code's local transcripts and settings in `~/.claude`.
+**Screen time** is on by default. It looks every few seconds at which app is in front and stops counting when nobody has used the PC for two minutes and nothing keeps the screen on. Apps on the **Never record** list (WhatsApp and Instagram unless you change it) are not saved, neither in screen time nor in the usage readings. Window titles are saved only for the apps on the **Save window titles for** list (Visual Studio Code and Windows Terminal unless you change it). The list matches app and program names, not websites: a private app opened in a browser counts as time in that browser. Adding an app to the list does not remove what was saved before.
+
+The screen time, usage readings, notes and launcher files are not encrypted: anyone who can use your Windows account can read them.
+
+The app reads, without uploading anywhere, information Windows and other apps already keep on your computer: media playback info, Windows notifications (only after you enable the Notifications module), the clipboard (anything password managers mark as private is never read), the app in front and its window title (screen time), the list of running apps (System monitor), the names of desktop icons and of files in open Explorer windows (Find on screen), Windows' own search index for file names and words inside files (the launcher; the search stays on your PC), the list of installed apps (the launcher), battery, volume, the apps playing sound, audio devices, screen brightness, Bluetooth devices, performance counters, and Claude Code's local transcripts and settings in `~/.claude`. When you open or close a notification in the island, the app also removes it from Windows' Notification Center.
 
 ## How your data is protected
 
@@ -34,7 +44,7 @@ Because the app has no server, none of your data ever reaches us, so there is no
 - **Least privilege.** The app requests only the read-only scope `calendar.readonly`, so it cannot change or delete anything in your Google account.
 - **Short-lived, memory-only access.** Google access tokens expire after about an hour and are kept in memory only. Calendar events are kept in memory only, are never written to disk, logs or caches, and are discarded when the app closes or you disconnect.
 - **Local only.** The app's built-in servers (the local API, the Claude Code bridge and the sign-in redirect) listen on `127.0.0.1` only and cannot be reached from your network or the internet.
-- **Sensitive clipboard content skipped.** Anything password managers mark as private is never read, and clipboard pictures saved for dragging are deleted every time the app starts.
+- **Sensitive clipboard content skipped.** Anything password managers mark as private is never read, and pictures in the clipboard history that you haven't pinned are deleted every time the app starts.
 - **Revocation.** **Disconnect** revokes the Google token with Google and deletes it from your computer.
 - **Open source.** All of the app's code is public at [github.com/SmitNVaghasiya/windows-dynamic-island](https://github.com/SmitNVaghasiya/windows-dynamic-island), so anyone can check how data is handled. Security problems can be reported through the repository's issues.
 
@@ -111,6 +121,9 @@ When the app talks to Google, Spotify, GitHub, Anthropic, YouTube, LRCLIB, Open-
 ## Deleting your data
 
 - Disconnect Google Calendar or Spotify, or remove GitHub tokens and feeds, in **Settings**.
+- Screen time: **Open folder** in the Screen time panel or settings, then delete the files. Usage readings: **Open folder** in the System monitor settings, then delete the files.
+- Notes: erase the text, or delete `notes.txt`. Pinned clipboard entries: unpin them. The launcher's list: delete `launcher-recent.json`.
+- Pictures you chose to keep are in *Pictures\Screenshots*; delete them there.
 - Uninstall the app and delete `%APPDATA%\com.heyyczer.dynamicisland`.
 - Disabling the Claude Code integration in **Settings** restores your previous `~/.claude/settings.json`.
 

@@ -64,6 +64,10 @@ const t = strings[lang];
     <a href={`${REPO}/issues`}>{t.footer.issues}</a>
     <a href={href(t.otherLang.lang)} hreflang={t.otherLang.lang} lang={t.otherLang.lang}>{t.otherLang.label}</a>
     <span><a href={AUTHOR}>Original by HeyyCzer</a>. {t.footer.modified}. {t.footer.license}.</span>
+    <p>
+      {t.footer.credits[0]} <a href="https://github.com/Rover1218/PixelPerch">PixelPerch</a> {t.footer.credits[1]}
+      {" "}<a href="https://github.com/gelenmedya/rustyfiles">RustyFiles</a> {t.footer.credits[2]}
+    </p>
   </footer>
 </Base>
 

@@ -86,6 +86,10 @@
       version: "Version {version}",
       source: "Source code",
       license: "License",
+      credits: {
+        pixelperch: "Some screen time, monitor, launcher and Quick Controls code (MIT)",
+        rustyfiles: "Some of the launcher's file search code (MIT)",
+      },
       updates: {
         label: "Updates",
         idle: "Check whether a new version is out.",

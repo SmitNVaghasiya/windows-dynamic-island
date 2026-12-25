@@ -76,6 +76,10 @@
       version: "Versão {version}",
       source: "Código-fonte",
       license: "Licença",
+      credits: {
+        pixelperch: "Parte do código de tempo de tela, monitor, lançador e Controles rápidos (MIT)",
+        rustyfiles: "Parte do código da busca de arquivos do lançador (MIT)",
+      },
       updates: {
         label: "Atualizações",
         idle: "Verifica se há uma nova versão.",

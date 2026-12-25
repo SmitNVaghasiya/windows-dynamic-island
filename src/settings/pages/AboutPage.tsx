@@ -10,6 +10,11 @@ import { type SettingDef, setSetting, useSetting } from "../../core/settings";
 const REPO_URL = "https://github.com/SmitNVaghasiya/windows-dynamic-island";
 /** Fork: the credit NOTICE asks for; keep its wording and link. */
 const AUTHOR_URL = "https://github.com/HeyyCzer";
+/** Fork: projects some of the code is adapted from (both MIT). */
+const CREDITS = [
+	{ name: "PixelPerch by Rover1218", url: "https://github.com/Rover1218/PixelPerch", desc: "pixelperch" },
+	{ name: "RustyFiles by gelenmedya", url: "https://github.com/gelenmedya/rustyfiles", desc: "rustyfiles" },
+] as const;
 
 type UpdateStatus =
 	| { state: "idle" | "checking" | "latest" | "dev" | "portable" | "store" | "error" }
@@ -95,8 +100,7 @@ function UpdateRow() {
 export function AboutPage() {
 	const t = useT();
 	const openRepo = () => (isTauri ? command("open_repo") : window.open(REPO_URL, "_blank"));
-	const openAuthor = () =>
-		isTauri ? command("open_external", { url: AUTHOR_URL }) : window.open(AUTHOR_URL, "_blank");
+	const openLink = (url: string) => (isTauri ? command("open_external", { url }) : window.open(url, "_blank"));
 	const openWhatsNew = () => (isTauri ? command("open_whats_new") : window.open("#whats-new", "_blank"));
 
 	return (
@@ -116,11 +120,19 @@ export function AboutPage() {
 					</Button>
 				</Row>
 				<Row label="Original by HeyyCzer" desc={AUTHOR_URL.replace("https://", "")}>
-					<Button onClick={openAuthor}>
+					<Button onClick={() => openLink(AUTHOR_URL)}>
 						<GitHubIcon size={14} />
 						GitHub
 					</Button>
 				</Row>
+				{CREDITS.map((credit) => (
+					<Row key={credit.url} label={credit.name} desc={t(`settings.about.credits.${credit.desc}`)}>
+						<Button onClick={() => openLink(credit.url)}>
+							<GitHubIcon size={14} />
+							GitHub
+						</Button>
+					</Row>
+				))}
 				<UpdateRow />
 				<ModeRow />
 				<Row label={t("whatsNew.about.label")} desc={t("whatsNew.about.desc")}>
