@@ -36,6 +36,7 @@ import { replyRequest } from "../modules/ai-agents/common/components/PermissionP
 import { agentSettings } from "../modules/ai-agents/settings";
 import { openAsk, useAskEnabled } from "../modules/ask/store";
 import { requestFindFocus } from "../modules/find/store";
+import { requestLauncherFocus } from "../modules/search/store";
 import { AmbientBubbles, SecondaryBubble } from "./island/Bubbles";
 import { islandContent } from "./island/content";
 import { GlassProbes } from "./island/GlassProbes";
@@ -96,6 +97,7 @@ export function Island() {
 	const corner = useSetting(agentSettings.corner);
 	useTauriEvent("island://permission-reply", () => !corner && replyRequest.set(true));
 	useTauriEvent("island://find", requestFindFocus);
+	useTauriEvent("island://launcher", requestLauncherFocus);
 
 	const api: IslandApi = useMemo(
 		() => ({

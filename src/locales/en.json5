@@ -856,6 +856,7 @@
     label: "Keyboard shortcut",
     ask: "Open Ask Claude",
     find: "Open Find on screen",
+    launcher: "Open the launcher",
     permissionAllow: "Allow the waiting Claude Code request",
     permissionDeny: "Deny the waiting Claude Code request",
     permissionReply: "Reply to the waiting Claude Code request",
@@ -976,6 +977,28 @@
     peekOnScreenshot: {
       label: "Open on screenshots",
       desc: "Opens the island with the picture when you take a screenshot (Win+Shift+S, Print Screen…).",
+    },
+  },
+
+  // Launcher module (src-tauri/src/providers/launcher)
+  search: {
+    title: "Launcher",
+    about: "Finds apps, Windows settings, files and words inside files, and works out sums. The shortcut is Alt+Space unless you change it; Windows uses those keys for a window's own menu, which the launcher replaces while it's on.",
+    placeholder: "Search apps, files, settings or type a sum…",
+    recent: "Opened lately",
+    files: "Files",
+    contents: "Words inside files",
+    none: "Nothing found.",
+    indexedOnly: "Only files Windows has indexed show up · Ctrl+Enter: open folder",
+    indexFailed: "Windows Search isn't answering, so files are left out.",
+    indexing: "Indexing settings",
+    kind: {
+      app: "App",
+      setting: "Settings",
+      tool: "Windows tool",
+      file: "File",
+      folder: "Folder",
+      answer: "Enter to copy",
     },
   },
 

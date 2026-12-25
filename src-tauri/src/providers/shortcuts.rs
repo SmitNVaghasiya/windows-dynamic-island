@@ -29,7 +29,7 @@ struct Action {
     fallback: Option<&'static str>,
 }
 
-const BUILTIN_ACTIONS: [Action; 2] = [
+const BUILTIN_ACTIONS: [Action; 3] = [
     Action {
         id: "ask",
         default: "Ctrl+Alt+Space",
@@ -38,6 +38,12 @@ const BUILTIN_ACTIONS: [Action; 2] = [
     Action {
         id: "find",
         default: "Ctrl+Alt+F",
+        fallback: None,
+    },
+    // Fork: Alt+Space is also Windows' window menu, which it replaces.
+    Action {
+        id: "launcher",
+        default: "Alt+Space",
         fallback: None,
     },
 ];
@@ -93,6 +99,7 @@ pub fn event_for(shortcut: &Shortcut) -> Option<ShortcutTarget> {
     match id.as_str() {
         "ask" => Some(ShortcutTarget::Event("island://ask")),
         "find" => Some(ShortcutTarget::Event("island://find")),
+        "launcher" => Some(ShortcutTarget::Event("island://launcher")),
         "permissionAllow" => Some(ShortcutTarget::Permission(
             super::claude::permissions::Decision::Allow,
         )),
@@ -250,7 +257,10 @@ fn sync(hub: &Hub, paused: bool) {
         };
         candidates.retain(|keys| !keys.trim().is_empty());
         let waiting_only = PERMISSION_ACTIONS.iter().any(|a| a.id == action.id);
-        if paused || (waiting_only && !super::claude::permissions::keys_active()) {
+        // Fork: a launcher that is turned off leaves Alt+Space to Windows.
+        let off = action.id == "launcher"
+            && settings.get("module.search.enabled") == Some(Value::Bool(false));
+        if paused || off || (waiting_only && !super::claude::permissions::keys_active()) {
             candidates.clear();
         }
 

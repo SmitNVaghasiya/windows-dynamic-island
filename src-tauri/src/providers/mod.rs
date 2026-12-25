@@ -19,6 +19,7 @@ pub mod codex;
 pub mod credentials;
 pub mod find;
 pub mod github;
+pub mod launcher;
 pub mod monitor;
 pub mod music;
 pub mod notifications;
@@ -57,6 +58,7 @@ pub fn registry() -> Vec<Arc<dyn Provider>> {
         Arc::new(notifications::NotificationsProvider::default()),
         Arc::new(ask::AskProvider::default()),
         Arc::new(find::FindProvider::default()),
+        Arc::new(launcher::LauncherProvider::default()),
         Arc::new(shelf::ShelfProvider::default()),
         Arc::new(clipboard::ClipboardProvider::default()),
         Arc::new(claude::ClaudeProvider::default()),

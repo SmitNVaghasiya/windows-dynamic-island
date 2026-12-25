@@ -18,6 +18,7 @@ import { music } from "./music";
 import { notifications } from "./notifications";
 import { pluginsMock } from "./plugins";
 import { screentime } from "./screentime";
+import { search } from "./search";
 import { shelf } from "./shelf";
 import { system } from "./system";
 import { weather } from "./weather";
@@ -39,6 +40,7 @@ export const mocks: Mock[] = [
 	monitor,
 	weather,
 	screentime,
+	search,
 	pluginsMock,
 ];
 

@@ -10,6 +10,7 @@ import { monitorModule } from "./monitor";
 import { musicModule } from "./music";
 import { notificationsModule } from "./notifications";
 import { screentimeModule } from "./screentime";
+import { searchModule } from "./search";
 import { shelfModule } from "./shelf";
 import { weatherModule } from "./weather";
 
@@ -25,6 +26,7 @@ export const modules: IslandModule[] = [
 	musicModule,
 	aiAgentsModule,
 	findModule,
+	searchModule,
 	notificationsModule,
 	activitiesModule,
 	shelfModule,

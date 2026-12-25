@@ -24,6 +24,8 @@ export type ShortcutsState = Partial<Record<string, ShortcutStatus>>;
 const BUILTIN_SHORTCUTS: Record<string, SettingDef<string | null> & { fallback: string }> = {
 	ask: { key: "shortcut.ask", label: "shortcuts.ask", default: null, fallback: "Ctrl+Alt+Space" },
 	find: { key: "shortcut.find", label: "shortcuts.find", default: null, fallback: "Ctrl+Alt+F" },
+	// Fork.
+	launcher: { key: "shortcut.launcher", label: "shortcuts.launcher", default: null, fallback: "Alt+Space" },
 	// Fork: only active while Claude Code waits for a permission answer.
 	permissionAllow: {
 		key: "shortcut.permissionAllow",
@@ -80,6 +82,7 @@ export function shortcutStateIds(values: Record<string, unknown>): string[] {
 	return [
 		"ask",
 		"find",
+		"launcher",
 		...PERMISSION_SHORTCUTS,
 		...Object.keys(values)
 			.filter((key) => key.startsWith("shortcut.module."))

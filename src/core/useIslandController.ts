@@ -136,6 +136,8 @@ export function useIslandController(modules: IslandModule[]) {
 	// Global shortcuts (`core/shortcuts.ts`) open "Find on screen" ("Ask Claude": `Island.tsx`).
 	const enabled = (id: string) => entries.some((e) => e.module.id === id);
 	useTauriEvent("island://find", () => enabled("find") && expand("find"));
+	// Fork.
+	useTauriEvent("island://launcher", () => enabled("search") && expand("search"));
 	// Fork: the reply shortcut opens the AI Agents panel, where the reply box is
 	// (unless the corner stack shows requests).
 	const corner = useSetting(agentSettings.corner);

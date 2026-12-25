@@ -44,6 +44,8 @@ chrono-tz = "0.10"
 sha2 = "0.10"
 getrandom = "0.4"
 url = "2"
+# Launcher: sums, units and percentages (no dependencies, no network).
+fend-core = "1.5"
 # Plugin packages (zip), see `src/plugins/`.
 zip = { version = "9", default-features = false, features = ["deflate"] }
 # Plugin backends (WebAssembly components), see `src/plugins/backend/`.
@@ -105,6 +107,7 @@ windows = { version = "0.101", features = [
   "Win32_System_Performance",
   "Win32_System_Power",
   "Win32_System_Registry",
+  "Win32_System_Search",
   "Win32_System_SystemInformation",
   "Win32_System_SystemServices",
   "Win32_System_WinRT",
