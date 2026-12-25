@@ -855,7 +855,7 @@
     open: "Abrir",
     remove: "Remover",
     fileName: "Área de transferência",
-    privacy: "O texto fica só na memória e some quando a ilha fecha. O que os gerenciadores de senha copiam nunca é lido.",
+    privacy: "Só o que você fixa é salvo neste PC, até você desafixar ou remover. O resto some quando a ilha fecha (as imagens são arquivos temporários, apagados na próxima vez que ela abre). O que os gerenciadores de senha marcam como privado nunca é lido.",
     showOnCopy: {
       label: "Mostrar o que você copia",
       desc: "A ilha mostra por um instante o que você acabou de copiar.",

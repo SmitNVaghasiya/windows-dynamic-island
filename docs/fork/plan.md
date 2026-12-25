@@ -25,7 +25,7 @@ Base: upstream HeyyCzer/windows-dynamic-island v0.6.3 (commit 918a6ca).
 | 18 | 0.9.0: screen time, saved for good | done, to test by hand (Milo DI-35) |
 | 19 | 0.10.0: monitor shows which apps, X to end them, saved readings | done, to test by hand (Milo DI-36) |
 | 20 | 0.11.0: launcher (Alt+Space) | done, to test by hand (Milo DI-37) |
-| 21 | 0.12.0: clipboard pin, search, paste; notification count and sync | todo (Milo DI-38) |
+| 21 | 0.12.0: clipboard pin, search, paste; notification count and sync | done, to test by hand (Milo DI-38) |
 | 22 | 0.13.0: notes and Quick Controls | todo (Milo DI-39) |
 
 Order: A, B, E, C, D (safest first, most Windows-specific last).

@@ -909,7 +909,7 @@
     remove: "Kaldır",
     // File name for a picture saved from the clipboard (a date follows)
     fileName: "Pano",
-    privacy: "Metin yalnızca bellekte tutulur ve ada kapandığında silinir. Parola yöneticilerinin kopyaladıkları hiçbir zaman okunmaz.",
+    privacy: "Yalnızca sabitledikleriniz, sabitlemeyi kaldırana veya silene kadar bu bilgisayarda saklanır. Geri kalanı ada kapandığında silinir (resimler geçici dosyalardır, bir sonraki açılışta silinir). Parola yöneticilerinin özel olarak işaretledikleri hiçbir zaman okunmaz.",
     showOnCopy: {
       label: "Kopyalananı göster",
       desc: "Ada, az önce kopyaladığınız içeriği kısa bir süre gösterir.",

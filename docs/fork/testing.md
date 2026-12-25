@@ -96,3 +96,13 @@ Error cases: damaged `settings.json` → the app starts with defaults and keeps 
 - [ ] Part of a file name, then a word that's only inside a document: under "Files" and "Words inside files".
 - [ ] Ctrl+Enter on a file: its folder opens with the file selected. Paste a full path: that file is offered.
 - [ ] Settings → Shortcuts: change Alt+Space. With another app holding it, a message says it's taken. Module off: Alt+Space opens the window menu again.
+
+## M. Clipboard and notifications (0.12.0)
+- [ ] Click in Notepad, then click a text in the clipboard panel: it's pasted there. The same with a picture into Paint.
+- [ ] Search a word near the end of a long copied text: it's found. Ctrl+Enter copies without pasting, Esc returns to Notepad.
+- [ ] Minimise the window used before, click an entry: the panel says it was copied, not pasted.
+- [ ] Pin a text and a picture, copy 25 more things, press Clear, restart the app: both pins are still there, the rest is gone.
+- [ ] Copy a password from a password manager: it doesn't appear.
+- [ ] Get a notification and wait 6 minutes: the count stays on the closed island, and goes when the tab is opened.
+- [ ] Close a corner card: it's gone from Windows' Notification Center. Dismiss one there: its corner card closes.
+- [ ] Let a popup disappear by itself: the notification is still in Windows' Notification Center.

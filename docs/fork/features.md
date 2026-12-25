@@ -88,3 +88,10 @@ For each feature: what it does, its settings, and every upstream file it touches
 - New crate `fend-core` (MIT, no dependencies) for sums, with a 50 ms limit and no exchange rates. Not used: `nucleo-matcher` (no release since February 2024).
 - The module's id is `search` in the UI (the island already calls its module grid "launcher"), the provider's is `launcher`.
 - Upstream files touched: `src-tauri/Cargo.toml`, `providers/mod.rs`, `providers/shortcuts.rs` (`BUILTIN_ACTIONS`, `event_for`, `sync`), `src/components/Island.tsx`, `src/core/useIslandController.ts`, `src/core/shortcuts.ts`, `src/modules/index.ts`, `src/dev/mock/index.ts`, `src/locales/en.json5`. New: `providers/launcher/`, `src/modules/search/`, `src/dev/mock/search.ts`.
+
+## M. Clipboard and notifications (0.12.0)
+- Clipboard: a search box over the whole text (the UI holds only 300 characters of each entry), pins, and a click pastes into the window used before. Ctrl+V is sent only if that window really has the focus; otherwise the panel says it was only copied. In the box, Enter pastes, Ctrl+Enter copies, Esc goes back.
+- Only pins are saved: `pinned.json` and their pictures in the clipboard folder. They survive a restart, Clear, the limits and switching the module off. If the list is damaged, no picture is deleted.
+- Notifications: the unread count stays on the closed island until they're opened or cleared. Opening or closing one also removes it from Windows' Notification Center (`RemoveNotification`), and a corner card closes when Windows drops its notification (event `island://notifications-gone`).
+- Known limit: a window running as administrator ignores the paste, and Windows doesn't say so.
+- Upstream files touched: `providers/clipboard/{mod,os}.rs`, `src/modules/clipboard/` (`index.tsx`, `types.ts`, `components/ClipboardPanel.tsx`), `providers/notifications/mod.rs` (`action`, `run`), `providers/activities/mod.rs` (`action`), `src/corner/CornerApp.tsx`, `src/modules/notifications/index.tsx`, `src/dev/mock/{clipboard,notifications}.ts`, `src/locales/*.json5` (`clipboard.privacy`). New: `providers/clipboard/{pins,paste}.rs`, `components/ClipboardSearch.tsx`.
