@@ -52,3 +52,5 @@
 - Every new panel and settings page was looked at in the browser preview with made-up data: no errors. Not tried in the real app: everything that needs Windows (Alt+Space, pasting, sound, brightness, closing apps, notifications). Steps are in testing.md, J to N.
 - Open: turn on private vulnerability reporting on GitHub, or the link in SECURITY.md doesn't work. The Release workflow shows a failure each time because of its Microsoft Store (`msix`) job; the installers are fine.
 - Next: install 0.13.0 and go through testing.md J to N.
+- 0.13.0 is released (67e7f73). The first two checks on GitHub failed: a launcher test needs Windows Search, which is switched off there. The test now skips itself in that case, and the check lists failing tests on the run's page.
+- New ideas are in Milo's backlog (DI-22, 23, 12, 65 to 68). The owner wants the test list done first, then DI-22 (test card), after `/grill-me`.
