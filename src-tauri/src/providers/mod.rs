@@ -22,6 +22,7 @@ pub mod github;
 pub mod launcher;
 pub mod monitor;
 pub mod music;
+pub mod notes;
 pub mod notifications;
 pub mod process;
 pub mod screentime;
@@ -70,6 +71,7 @@ pub fn registry() -> Vec<Arc<dyn Provider>> {
         Arc::new(shortcuts::ShortcutsProvider::default()),
         Arc::new(weather::WeatherProvider::default()),
         Arc::new(screentime::ScreenTimeProvider::default()),
+        Arc::new(notes::NotesProvider),
     ]
 }
 

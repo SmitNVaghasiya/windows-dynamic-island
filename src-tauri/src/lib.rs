@@ -195,8 +195,13 @@ pub fn run() {
             plugins::backend::plugin_backend_panel,
             plugins::backend::plugin_backend_alarms,
         ])
-        .run(tauri::generate_context!())
-        .expect("error while running tauri application");
+        .build(tauri::generate_context!())
+        .expect("error while running tauri application")
+        .run(|_, event| {
+            if let tauri::RunEvent::Exit = event {
+                providers::notes::flush();
+            }
+        });
 }
 
 /// Brings the island forward on a page that takes the keyboard (`event` tells which).

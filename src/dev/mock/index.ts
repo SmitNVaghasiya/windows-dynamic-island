@@ -15,6 +15,7 @@ import { github } from "./github";
 import { logCall, type Mock } from "./kit";
 import { monitor } from "./monitor";
 import { music } from "./music";
+import { notes } from "./notes";
 import { notifications } from "./notifications";
 import { pluginsMock } from "./plugins";
 import { screentime } from "./screentime";
@@ -41,6 +42,7 @@ export const mocks: Mock[] = [
 	weather,
 	screentime,
 	search,
+	notes,
 	pluginsMock,
 ];
 

@@ -8,6 +8,7 @@ import { githubModule } from "./github";
 import { hydrationModule } from "./hydration";
 import { monitorModule } from "./monitor";
 import { musicModule } from "./music";
+import { notesModule } from "./notes";
 import { notificationsModule } from "./notifications";
 import { screentimeModule } from "./screentime";
 import { searchModule } from "./search";
@@ -36,5 +37,6 @@ export const modules: IslandModule[] = [
 	monitorModule,
 	weatherModule,
 	screentimeModule,
+	notesModule,
 	clockModule,
 ];

@@ -850,6 +850,13 @@
     empty: "Nothing yet. Apps show up as you use them.",
   },
 
+  // Notes module (src-tauri/src/providers/notes)
+  notes: {
+    title: "Notes",
+    placeholder: "Write anything. It saves as you type.",
+    failed: "Couldn't read your notes.",
+  },
+
   // Global shortcuts (settings page of the module they open)
   shortcuts: {
     title: "Keyboard shortcuts",
