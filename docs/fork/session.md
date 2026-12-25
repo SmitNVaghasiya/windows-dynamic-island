@@ -28,3 +28,7 @@
 - About page links to our repo and credits HeyyCzer (SP-968). Adapted the original website for the fork (SP-967): approved, published by the Website workflow on push.
 - The website is live. Tested `cc` on 0.8.0: jumps work, except with two tabs of one title (fixed in cc.ps1) and, as a test window showed, terminals on another virtual desktop (fixed in tabs.rs, reaches the app with 0.8.1).
 - Next: push, retest SP-751, then SP-761, 847, 859, 860 and the rest of 963; then release 0.8.1.
+
+## 2026-12-25 (laptop, Claude)
+- Tested on 0.8.0: Allow works, and Deny sends the typed text (SP-847 closed). A click from another virtual desktop opened VS Code, the bug already fixed in tabs.rs.
+- Set the version to 0.8.1. Next: update the installed app through About (tests self-update, SP-756), then retest the jump from another desktop (SP-751).
