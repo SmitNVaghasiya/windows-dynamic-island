@@ -43,27 +43,40 @@ struct Ctx {
     hub: Arc<Hub>,
     file: PathBuf,
     paths: Mutex<Vec<String>>,
+    /// What `file` holds, so it's only written when the shelf changed.
+    saved: Mutex<String>,
     thumbs: Mutex<HashMap<String, Option<String>>>,
+}
+
+/// Deleted or moved, as opposed to on a drive that isn't connected right now.
+fn is_gone(path: &str) -> bool {
+    let path = Path::new(path);
+    !path.exists() && path.ancestors().last().is_some_and(Path::exists)
 }
 
 impl Ctx {
     /// Drops entries whose file was deleted or moved, saves and publishes.
+    /// Those on a disconnected drive stay in the file, hidden until it's back.
     fn commit(&self) {
         let paths: Vec<String> = {
             let mut paths = self.paths.lock().unwrap();
-            paths.retain(|p| Path::new(p).exists());
+            paths.retain(|p| !is_gone(p));
             paths.truncate(MAX_ITEMS);
             paths.clone()
         };
-        if let Some(dir) = self.file.parent() {
-            let _ = std::fs::create_dir_all(dir);
-        }
         if let Ok(text) = serde_json::to_string(&paths) {
-            let _ = std::fs::write(&self.file, text);
+            let mut saved = self.saved.lock().unwrap();
+            if *saved != text {
+                match crate::disk::save(&self.file, &text) {
+                    Ok(()) => *saved = text,
+                    Err(e) => log::warn!("shelf not saved: {e}"),
+                }
+            }
         }
         let mut thumbs = self.thumbs.lock().unwrap();
         let items = paths
             .iter()
+            .filter(|p| Path::new(p).exists())
             .map(|p| {
                 let path = Path::new(p);
                 let thumb = thumbs
@@ -114,14 +127,12 @@ impl Provider for ShelfProvider {
             .app_data_dir()
             .unwrap_or_else(|_| std::env::temp_dir())
             .join("shelf.json");
-        let paths = std::fs::read_to_string(&file)
-            .ok()
-            .and_then(|t| serde_json::from_str::<Vec<String>>(&t).ok())
-            .unwrap_or_default();
+        let paths = crate::disk::load(&file).unwrap_or_default();
         let ctx = Arc::new(Ctx {
             hub,
             file,
             paths: Mutex::new(paths),
+            saved: Mutex::default(),
             thumbs: Mutex::default(),
         });
         *self.ctx.lock().unwrap() = Some(ctx.clone());
@@ -247,4 +258,21 @@ pub(crate) fn start_drag(
             Err(e) => log::warn!("drag failed: {e}"),
         }
     });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_missing_drive_is_not_a_deleted_file() {
+        let here = std::env::temp_dir();
+        assert!(!is_gone(&here.to_string_lossy()));
+        assert!(is_gone(&here.join("island-no-such-file").to_string_lossy()));
+        let unplugged = ('A'..='Z')
+            .map(|c| format!("{c}:\\"))
+            .find(|root| !Path::new(root).exists())
+            .unwrap();
+        assert!(!is_gone(&format!("{unplugged}photo.jpg")));
+    }
 }

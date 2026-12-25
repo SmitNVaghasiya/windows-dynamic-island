@@ -29,6 +29,10 @@ impl Rect {
     pub fn center(self) -> (f64, f64) {
         (self.x + self.w / 2.0, self.y + self.h / 2.0)
     }
+
+    fn contains(self, (x, y): (f64, f64)) -> bool {
+        (self.x..self.x + self.w).contains(&x) && (self.y..self.y + self.h).contains(&y)
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -42,6 +46,9 @@ pub struct Word {
 pub struct Line {
     pub words: Vec<Word>,
     pub monitor: usize,
+    /// An icon or file whose exact name Windows gave (`names.rs`): its one
+    /// "word" is the whole name, and a match marks all of it.
+    pub item: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -75,9 +82,21 @@ fn normalize(query: &str) -> Vec<char> {
 }
 
 /// Every match of `query`, line by line (the lines come in reading order).
+/// The OCR loses dots, underscores and spaces in small text ("packagejson"),
+/// so when nothing matches as typed, only letters and digits count.
 pub fn find(lines: &[Line], query: &str) -> Vec<Found> {
     let needle = normalize(query);
-    let mut found = Vec::new();
+    let found = matches(lines, &needle, false);
+    if !found.is_empty() {
+        return found;
+    }
+    let letters: Vec<char> = needle.into_iter().filter(|c| c.is_alphanumeric()).collect();
+    matches(lines, &letters, true)
+}
+
+fn matches(lines: &[Line], needle: &[char], letters_only: bool) -> Vec<Found> {
+    let mut found: Vec<Found> = Vec::new();
+    let mut items: Vec<Found> = Vec::new();
     if needle.is_empty() {
         return found;
     }
@@ -86,14 +105,28 @@ pub fn find(lines: &[Line], query: &str) -> Vec<Found> {
         let mut chars = Vec::new();
         let mut owners = Vec::new();
         for (i, word) in line.words.iter().enumerate() {
-            if i > 0 {
+            if i > 0 && !letters_only {
                 chars.push(' ');
                 owners.push(None);
             }
             for (j, c) in word.text.chars().enumerate() {
+                if letters_only && !c.is_alphanumeric() {
+                    continue;
+                }
                 chars.push(fold(c));
                 owners.push(Some((i, j)));
             }
+        }
+        if line.item {
+            if let Some(word) = line.words.first()
+                && chars.windows(needle.len()).any(|w| w == needle)
+            {
+                items.push(Found {
+                    rect: word.rect,
+                    monitor: line.monitor,
+                });
+            }
+            continue;
         }
         let mut start = 0;
         while start + needle.len() <= chars.len() {
@@ -110,7 +143,10 @@ pub fn find(lines: &[Line], query: &str) -> Vec<Found> {
             }
         }
     }
-    found
+    // The OCR may have read the same name off the screen.
+    found.retain(|f| !items.iter().any(|item| item.rect.contains(f.rect.center())));
+    items.append(&mut found);
+    items
 }
 
 /// The box around the matched chars: of each word, the slice of its width
@@ -154,7 +190,41 @@ mod tests {
                     rect: Rect { x, y, w, h: 20.0 },
                 })
                 .collect(),
+            item: false,
         }
+    }
+
+    #[test]
+    fn signs_the_ocr_lost_do_not_matter() {
+        let lines = [
+            line(0, 0.0, &[("packagejson", 0.0, 110.0)]),
+            line(0, 30.0, &[("node", 0.0, 40.0), ("modules", 50.0, 70.0)]),
+        ];
+        assert_eq!(find(&lines, "package.json").len(), 1);
+        assert_eq!(find(&lines, "node_modules")[0].rect.w, 120.0);
+        // As typed wins: the loose match isn't added to it.
+        let both = [
+            line(0, 0.0, &[("a.b", 0.0, 30.0)]),
+            line(0, 30.0, &[("ab", 0.0, 20.0)]),
+        ];
+        assert_eq!(find(&both, "a.b").len(), 1);
+        assert!(find(&lines, "...").is_empty());
+    }
+
+    #[test]
+    fn an_item_is_marked_whole_and_once() {
+        let mut icon = line(0, 0.0, &[("Quarterly report.pdf", 0.0, 80.0)]);
+        icon.item = true;
+        // What the OCR made of the same label, and the word elsewhere.
+        let lines = [
+            line(0, 5.0, &[("report", 10.0, 40.0)]),
+            line(0, 300.0, &[("report", 0.0, 40.0)]),
+            icon,
+        ];
+        let found = find(&lines, "report");
+        assert_eq!(found.len(), 2);
+        assert_eq!((found[0].rect.w, found[1].rect.y), (80.0, 300.0));
+        assert_eq!(find(&lines, "quarterly report").len(), 1);
     }
 
     #[test]

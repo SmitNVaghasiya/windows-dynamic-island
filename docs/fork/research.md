@@ -16,3 +16,19 @@
 - Other: Tauri 2.13, chrono 0.4.46, motion 15.0.3, Astro update, Turkish translation, warning when tagging without What's new notes, README/website screenshots.
 - Fork overlap: one-line alerts for permission requests/finished agents (5756fdf, 54fdcd6) and quiet hours (570379f) touch the same flow as corner cards. To decide: corner cards replace the permission alert when on; quiet hours should also mute corner cards.
 - Trial merge (merge-tree with `merge-upstream-v0.7.0`) conflicts: `src/components/Island.tsx`, `src/modules/ai-agents/claude/ClaudeSettings.tsx`, `src/modules/ai-agents/common/components/PermissionPrompt.tsx`, `src/modules/ai-agents/index.tsx`.
+
+## PixelPerch review (checked 2026-12-25: Rover1218/PixelPerch eeed1f1)
+Rust island + dock for Windows, MIT. Seven Sonnet agents read it; some drawing, settings-window and dock files were only skimmed, nothing was run.
+
+- **Licence:** its MIT code may go into our GPL-3.0 app. Keep "Copyright (c) 2026 Rover1218" and the MIT text in `NOTICE`, and one header line in each ported file. Don't take its name, icon, pictures or brand logos.
+- **Taken:** screen time, the app list and safe ending of apps (taskmgr), the launcher (search), volume per app / output device / mic / brightness (controls). Only backend logic: its screens are Direct2D, ours are React.
+- **Not taken:** dock (about 13,700 lines, undocumented Windows parts, a crash can leave no taskbar), wallpapers, AI links, file preview, screenshot tool, Wi-Fi / Bluetooth / night light (Win+A has them).
+- **Its weak points, not to copy:** apps grouped by exe name (all WebView2 apps end together, ours too), Explorer can be ended, a locked data file loads as empty, screen time kept 14 days as totals only.
+- **Speed:** nothing in its code shows Quick Controls are faster than Windows' own. Its published 15 to 43 MB of memory is for the closed island of early builds, not checked by us.
+- **Task managers looked at:** no app called "Rustify Pace" was found. RustWTM (history up to 7 days through a system service), Rust Task Manager (rtm, tested mostly under Wine) and RustyFytmg (never run on real Windows, says its README) are the closest.
+- **Why search missed desktop names:** the OCR drops dots, underscores and spaces in small text. With drawn 15 px labels it missed 5 of 20 on a plain background and 12 of 20 on a busy one; at 2x size 8 of 20 on the busy one. Labels on two lines never match.
+- **Milo:** steps are DI-34 to DI-39, their parts DI-45 to DI-62, later ideas DI-41 to DI-43.
+
+## Building on the laptop (since 2026-12-25)
+- Rust 1.98 (rustup) and bun are installed for the user; the C++ compiler and Windows SDK come with Visual Studio 2022 on drive F.
+- Set `CARGO_TARGET_DIR` to a folder outside OneDrive (`%LOCALAPPDATA%\island-build`), or OneDrive uploads the build output. Run `bun run build` before `cargo`: it needs `dist/`.

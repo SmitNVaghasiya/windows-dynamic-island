@@ -5,6 +5,7 @@
 //! The screen is read once when a search starts, with the island left out of
 //! the picture; typing then only filters what was read.
 
+mod names;
 mod ocr;
 mod overlay;
 mod text;
@@ -216,7 +217,10 @@ impl FindProvider {
             s.generation
         };
         let shots = self.capture();
+        let rects: Vec<RECT> = shots.iter().map(|shot| shot.rect).collect();
+        let names = std::thread::spawn(move || names::read(&rects));
         let read = ocr::read(&shots);
+        let mut names = names.join().unwrap_or_default();
 
         let mut s = self.session.lock().unwrap();
         // The search ended while reading: what was read goes nowhere.
@@ -226,7 +230,8 @@ impl FindProvider {
         s.scanning = false;
         match read {
             Ok(lines) => {
-                s.lines = lines;
+                names.extend(lines);
+                s.lines = names;
                 s.monitors = shots.iter().map(|shot| shot.rect).collect();
                 s.scanned = true;
             }
@@ -319,6 +324,7 @@ mod tests {
                     },
                 })
                 .collect(),
+            item: false,
         };
         let mut s = Session {
             lines: vec![line],

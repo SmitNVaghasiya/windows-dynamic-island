@@ -171,7 +171,11 @@ fn read_tile(
             });
         }
         if !words.is_empty() {
-            lines.push(Line { words, monitor });
+            lines.push(Line {
+                words,
+                monitor,
+                item: false,
+            });
         }
     }
     Ok(())

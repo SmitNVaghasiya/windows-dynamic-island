@@ -59,3 +59,9 @@ For each feature: what it does, its settings, and every upstream file it touches
 ## H. Website
 - The original site's look with our links, base path and credit, cut to one short page: the first screen is a desktop (island at the top, text at the bottom left), then the corner card (its three points change while you scroll, set straight from the scroll position, or on click), then 2 pictures and a short list. No Microsoft Store button. Publishes to https://smitnvaghasiya.github.io/windows-dynamic-island/ once GitHub Pages is on.
 - Upstream files touched: `website/astro.config.mjs`, `website/src/components/Landing.astro` (rewritten: on a merge conflict, keep ours), `website/src/components/Island.astro` (fills the first screen), `website/src/i18n/*`, `website/src/layouts/Base.astro` (their Google verification tag removed), `docs/privacy/*` (our repo links, the command log). New: `website/src/components/Corner.astro`.
+
+## I. Search finds desktop names, files that don't get lost (0.8.3)
+- Find on screen reads the exact names of desktop icons and of files in open Explorer windows from UI Automation, next to the OCR. An icon's match marks the whole icon.
+- When nothing matches as typed, only letters and digits count (the OCR reads `package.json` as `packagejson`).
+- Settings and the shelf are written to a temporary file and swapped in; a damaged file is kept as `.bad`. Shelf files on a disconnected drive are hidden, not forgotten.
+- Upstream files touched: `src-tauri/src/lib.rs` (`mod disk`), `settings.rs` (`load`, `save`), `providers/shelf.rs` (`commit`, `is_gone`, `saved`), `providers/find/mod.rs` (`scan`), `find/ocr.rs` (`item` field), `find/text.rs` (`find`, `matches`, `Line.item`). New: `src-tauri/src/disk.rs`, `providers/find/names.rs`.

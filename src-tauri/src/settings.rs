@@ -25,10 +25,7 @@ impl Settings {
             .app_config_dir()
             .unwrap_or_else(|_| std::env::temp_dir())
             .join("settings.json");
-        let data = std::fs::read_to_string(&path)
-            .ok()
-            .and_then(|t| serde_json::from_str::<Map<String, Value>>(&t).ok())
-            .unwrap_or_default();
+        let data = crate::disk::load(&path).unwrap_or_default();
         Self {
             path,
             data: Mutex::new(data),
@@ -45,11 +42,10 @@ impl Settings {
     }
 
     fn save(&self, data: &Map<String, Value>) {
-        if let Some(dir) = self.path.parent() {
-            let _ = std::fs::create_dir_all(dir);
-        }
-        if let Ok(text) = serde_json::to_string_pretty(data) {
-            let _ = std::fs::write(&self.path, text);
+        if let Ok(text) = serde_json::to_string_pretty(data)
+            && let Err(e) = crate::disk::save(&self.path, &text)
+        {
+            log::warn!("settings not saved: {e}");
         }
     }
 }

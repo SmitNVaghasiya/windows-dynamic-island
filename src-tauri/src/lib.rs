@@ -19,6 +19,7 @@
 mod autostart;
 mod corner;
 mod dialog;
+mod disk;
 mod display;
 mod file_drop;
 mod glass;
