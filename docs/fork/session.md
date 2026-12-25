@@ -54,3 +54,4 @@
 - Next: install 0.13.0 and go through testing.md J to N.
 - 0.13.0 is released (67e7f73). The first two checks on GitHub failed: a launcher test needs Windows Search, which is switched off there. The test now skips itself in that case, and the check lists failing tests on the run's page.
 - New ideas are in Milo's backlog (DI-22, 23, 12, 65 to 68). The owner wants the test list done first, then DI-22 (test card), after `/grill-me`.
+- Build folder `island-build` is cleaned (gone). Working copies left, all their work is in `main`, the owner decides later: controls, launcher, monitor, screentime (in `island-work`) and two `agent-*` ones in `.claude/worktrees`.
