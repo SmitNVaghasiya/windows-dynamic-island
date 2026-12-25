@@ -106,3 +106,12 @@ Error cases: damaged `settings.json` → the app starts with defaults and keeps 
 - [ ] Get a notification and wait 6 minutes: the count stays on the closed island, and goes when the tab is opened.
 - [ ] Close a corner card: it's gone from Windows' Notification Center. Dismiss one there: its corner card closes.
 - [ ] Let a popup disappear by itself: the notification is still in Windows' Notification Center.
+
+## N. Notes and Quick Controls (0.13.0)
+- [ ] Type in Notes, press Esc at once, open it again: the text is there. Type, quit from the tray, start again: still there.
+- [ ] Volume keys: the bar shows as before. Switch the output in Windows' settings: no bar. Unplug the headphones and plug them in: the keys show the bar again within about 3 s.
+- [ ] Play something in two apps: moving one app's slider changes only that app. At 0 it is muted.
+- [ ] With two outputs, click the other one: the sound moves there.
+- [ ] Mute the microphone during a call: the other side can't hear you.
+- [ ] Laptop brightness follows the slider, and the slider follows the brightness keys. An external monitor shows as "Screen 1" if it supports DDC/CI.
+- [ ] Settings → About: HeyyCzer first, then PixelPerch and RustyFiles; both links open.

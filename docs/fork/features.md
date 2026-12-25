@@ -95,3 +95,17 @@ For each feature: what it does, its settings, and every upstream file it touches
 - Notifications: the unread count stays on the closed island until they're opened or cleared. Opening or closing one also removes it from Windows' Notification Center (`RemoveNotification`), and a corner card closes when Windows drops its notification (event `island://notifications-gone`).
 - Known limit: a window running as administrator ignores the paste, and Windows doesn't say so.
 - Upstream files touched: `providers/clipboard/{mod,os}.rs`, `src/modules/clipboard/` (`index.tsx`, `types.ts`, `components/ClipboardPanel.tsx`), `providers/notifications/mod.rs` (`action`, `run`), `providers/activities/mod.rs` (`action`), `src/corner/CornerApp.tsx`, `src/modules/notifications/index.tsx`, `src/dev/mock/{clipboard,notifications}.ts`, `src/locales/*.json5` (`clipboard.privacy`). New: `providers/clipboard/{pins,paste}.rs`, `components/ClipboardSearch.tsx`.
+
+## N. Notes and Quick Controls (0.13.0)
+- Notes: one plain-text scratchpad in `notes.txt` in the app's data folder, saved half a second after typing starts, when the panel closes and when the app quits. If the file can't be read, the panel says so and can't be typed in.
+- Quick Controls: main volume, volume per app, output device, microphone mute (the default one and the one for calls) and brightness of the laptop (WMI) and external monitors (DDC/CI). Everything is read only while the panel is open; what this PC can't do isn't shown.
+- Switching the output uses a Windows object that isn't documented. If it's missing or fails, only that control goes.
+- `monitors.json` remembers monitors that don't answer DDC/CI, because asking can blank the screen on some adapters. After two failed runs they aren't asked until the next update.
+- The volume bar now follows Windows' change events instead of a check every 120 ms; a check every 3 s covers a restarted audio service.
+- `providers/controls/{audio,display}.rs` are adapted from PixelPerch (MIT, see `NOTICE`). Not used: the `brightness` crate (last release over a year old).
+- Upstream files touched: `src-tauri/Cargo.toml` (four `windows` features), `src-tauri/src/lib.rs` (`run`: saves notes on exit), `providers/mod.rs`, `providers/activities/volume.rs` (`watch`), `src/modules/index.ts`, `src/dev/mock/index.ts`, `src/locales/en.json5`. New: `providers/{notes,controls}/`, `src/modules/{notes,controls}/`, `src/dev/mock/{notes,controls}.ts`.
+
+## O. Privacy page and credits (0.13.0)
+- The privacy policy, website and README list what the new features save on the PC. Settings → About credits PixelPerch and RustyFiles; HeyyCzer stays first as the original author.
+- `SECURITY.md` now sends reports to this fork instead of HeyyCzer.
+- Upstream files touched: `docs/privacy/{index,pt-BR}.md`, `README.md`, `SECURITY.md`, `website/src/i18n/{en,pt-br}.ts`, `website/src/components/Landing.astro`, `src/settings/pages/AboutPage.tsx`, `src/locales/{en,pt-BR}.json5`.
