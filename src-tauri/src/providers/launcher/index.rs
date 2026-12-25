@@ -169,6 +169,7 @@ fn rows(sql: &str, max: usize, cancelled: &dyn Fn() -> bool) -> windows::core::R
 #[cfg(test)]
 mod tests {
     use super::*;
+    use windows::Win32::Foundation::ERROR_SERVICE_DISABLED;
 
     #[test]
     fn an_item_url_is_turned_into_the_real_path() {
@@ -186,7 +187,11 @@ mod tests {
     #[test]
     fn a_quote_in_the_text_stays_inside_the_sql_string() {
         let _ = unsafe { CoInitializeEx(None, COINIT_MULTITHREADED) };
-        let text = sql("o'brien", Within::Name, 5).unwrap();
+        let text = match sql("o'brien", Within::Name, 5) {
+            // Windows Search is switched off, as on GitHub's machines.
+            Err(e) if e.code() == ERROR_SERVICE_DISABLED.to_hresult() => return,
+            text => text.unwrap(),
+        };
         assert!(text.contains("o''brien"), "quote not escaped");
         assert!(text.to_lowercase().contains("system.filename"));
         let inside = sql("word", Within::Contents, 5).unwrap();
