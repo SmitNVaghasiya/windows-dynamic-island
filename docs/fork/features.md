@@ -106,6 +106,7 @@ For each feature: what it does, its settings, and every upstream file it touches
 - Upstream files touched: `src-tauri/Cargo.toml` (four `windows` features), `src-tauri/src/lib.rs` (`run`: saves notes on exit), `providers/mod.rs`, `providers/activities/volume.rs` (`watch`), `src/modules/index.ts`, `src/dev/mock/index.ts`, `src/locales/en.json5`. New: `providers/{notes,controls}/`, `src/modules/{notes,controls}/`, `src/dev/mock/{notes,controls}.ts`.
 
 ## O. Privacy page and credits (0.13.0)
+- `.github/workflows/check.yml`: failing Rust tests are listed on the run's page (upstream file).
 - `NOTICE` lists the code adapted from PixelPerch and RustyFiles with their MIT text (added with 0.9.0).
 - The privacy policy, website and README list what the new features save on the PC. Settings → About credits PixelPerch and RustyFiles; HeyyCzer stays first as the original author.
 - `SECURITY.md` now sends reports to this fork instead of HeyyCzer.

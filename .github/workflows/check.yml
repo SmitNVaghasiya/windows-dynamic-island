@@ -57,7 +57,16 @@ jobs:
 
       - name: Test
         working-directory: src-tauri
-        run: cargo test --lib
+        # Fork: failing tests are listed on the run's page, readable without signing in.
+        run: |
+          cargo test --lib 2>&1 | Tee-Object -FilePath "$env:RUNNER_TEMP/test.txt"
+          $code = $LASTEXITCODE
+          if ($code) {
+            Select-String -Path "$env:RUNNER_TEMP/test.txt" -Pattern 'panicked at|^error' -Context 0, 3 | ForEach-Object {
+              "::error::" + ((@($_.Line) + $_.Context.PostContext) -join '%0A')
+            }
+          }
+          exit $code
 
       # A dependency change shows up here before `Cargo.lock` is committed.
       - name: Lockfile up to date

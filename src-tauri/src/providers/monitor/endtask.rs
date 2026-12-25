@@ -126,6 +126,14 @@ mod tests {
             .flat_map(|a| &a.procs)
             .find(|p| p.pid == 4)
             .unwrap();
+        // As administrator (GitHub's machines) it may open: never try to end it.
+        if let Some(process) = open(
+            system,
+            PROCESS_TERMINATE | PROCESS_QUERY_LIMITED_INFORMATION,
+        ) {
+            let _ = unsafe { CloseHandle(process) };
+            return;
+        }
         assert_eq!(force(&[system]), Err("needsAdmin"));
     }
 }
