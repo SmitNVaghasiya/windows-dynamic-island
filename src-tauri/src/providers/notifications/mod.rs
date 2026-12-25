@@ -16,7 +16,7 @@ use std::time::Duration;
 use base64::Engine;
 use serde::Serialize;
 use serde_json::Value;
-use tauri::Manager;
+use tauri::{Emitter, Manager};
 use windows::Foundation::Size;
 use windows::Storage::Streams::{DataReader, RandomAccessStreamReference};
 use windows::UI::Notifications::Management::{
@@ -34,6 +34,9 @@ const POLL: Duration = Duration::from_secs(1);
 /// After sleep/resume many can arrive at once; only surface the newest few.
 const MAX_BURST: usize = 3;
 const MAX_HISTORY: usize = 20;
+/// Ids Windows no longer has (the corner closes their cards). Not the same as
+/// missing from the history, which also loses the oldest ones.
+const GONE_EVENT: &str = "island://notifications-gone";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Default)]
 #[serde(rename_all = "camelCase")]
@@ -122,6 +125,7 @@ impl Provider for NotificationsProvider {
                 };
                 if let Some(item) = item {
                     open_app(&item.aumid);
+                    remove_from_windows(id);
                     if let Some(a) = activities::handle() {
                         a.remove(&activity_id(id));
                     }
@@ -132,7 +136,13 @@ impl Provider for NotificationsProvider {
                     item.read = true;
                 }
             }
-            "clear" => ctx.state.lock().unwrap().items.clear(),
+            "dismiss" => dismiss(&ctx, payload.as_u64().unwrap_or_default() as u32),
+            "clear" => {
+                let ids: Vec<u32> = ctx.state.lock().unwrap().items.iter().map(|i| i.id).collect();
+                for id in ids {
+                    dismiss(&ctx, id);
+                }
+            }
             // Register the sparse package, then relaunch to pick up the identity.
             "enable" => match package::register(ctx.hub.app()) {
                 Ok(()) => {
@@ -201,14 +211,9 @@ fn run(ctx: Arc<Ctx>) {
         }
 
         // Dismissed in the Notification Center (or by the app): drop it here too.
-        let gone: Vec<u32> = known
-            .iter()
-            .copied()
-            .filter(|id| !present.contains(id))
-            .collect();
+        let gone = dropped(&mut known, &present);
         if !gone.is_empty() {
             for id in &gone {
-                known.remove(id);
                 if let Some(a) = activities::handle() {
                     a.remove(&activity_id(*id));
                 }
@@ -219,7 +224,45 @@ fn run(ctx: Arc<Ctx>) {
                 .items
                 .retain(|i| !gone.contains(&i.id));
             ctx.publish();
+            if let Err(e) = ctx.hub.app().emit(GONE_EVENT, &gone) {
+                log::warn!("notifications: {e}");
+            }
         }
+    }
+}
+
+/// Takes the ids Windows no longer has out of `known`.
+fn dropped(known: &mut HashSet<u32>, present: &HashSet<u32>) -> Vec<u32> {
+    let gone: Vec<u32> = known.difference(present).copied().collect();
+    known.retain(|id| present.contains(id));
+    gone
+}
+
+/// Gone from the island and from Windows' Notification Center.
+fn dismiss(ctx: &Ctx, id: u32) {
+    ctx.state.lock().unwrap().items.retain(|i| i.id != id);
+    if let Some(a) = activities::handle() {
+        a.remove(&activity_id(id));
+    }
+    remove_from_windows(id);
+}
+
+/// The island's popup for a notification was opened or closed.
+pub fn activity_handled(activity: &str) {
+    if let Some(id) = notification_id(activity) {
+        remove_from_windows(id);
+    }
+}
+
+fn notification_id(activity: &str) -> Option<u32> {
+    activity.strip_prefix("notification.")?.parse().ok()
+}
+
+fn remove_from_windows(id: u32) {
+    let removed = UserNotificationListener::Current().and_then(|l| l.RemoveNotification(id));
+    if let Err(e) = removed {
+        // Already gone, or no access.
+        log::debug!("notifications: {e}");
     }
 }
 
@@ -384,4 +427,18 @@ fn read_image(reference: &RandomAccessStreamReference) -> Option<String> {
         "data:{mime};base64,{}",
         base64::engine::general_purpose::STANDARD.encode(&buf)
     ))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_what_windows_dropped_is_gone() {
+        let mut known = HashSet::from([1, 2, 3]);
+        assert_eq!(dropped(&mut known, &HashSet::from([1, 3, 4])), [2]);
+        assert_eq!(known, HashSet::from([1, 3]));
+        assert_eq!(notification_id(&activity_id(7)), Some(7));
+        assert_eq!(notification_id("volume"), None);
+    }
 }

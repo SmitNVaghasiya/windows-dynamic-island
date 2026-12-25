@@ -13,7 +13,7 @@ import { NotificationsPanel } from "./components/NotificationsPanel";
 import { NotificationsSettings } from "./components/NotificationsSettings";
 import { NOTIFICATION_BLUE, NOTIFICATIONS_PROVIDER, type NotificationsState } from "./types";
 
-/** Unread notifications this recent keep a spot in the compact island. */
+/** An unread notification this recent keeps a spot in the compact island; the count stays. */
 const UNREAD_WINDOW_MS = 5 * 60_000;
 const ROW = 52;
 
@@ -43,12 +43,16 @@ export const notificationsModule: IslandModule = {
 						<Marquee text={latest.title} className="max-w-55 text-[13px] font-semibold" />
 					</>
 				),
-				right:
-					unread.length > 1 ? (
-						<span className="text-[12px] font-[650] text-[#0a84ff]">+{unread.length - 1}</span>
-					) : null,
+				right: null,
 				width: 340,
 			},
+			// Stays on the closed island until they're opened or cleared.
+			ambient: unread.length ? (
+				<span className="flex size-8.5 flex-col items-center justify-center gap-px">
+					<BellIcon size={15} color={NOTIFICATION_BLUE} />
+					<span className="text-[10.5px]/none font-bold tabular-nums">{unread.length}</span>
+				</span>
+			) : undefined,
 			expanded: <NotificationsPanel state={state} />,
 			expandedSize: { width: 560, height: 66 + Math.min(Math.max(items.length, 1), 4) * ROW },
 		};

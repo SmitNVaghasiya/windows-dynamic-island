@@ -19,6 +19,8 @@ interface InfoCard {
 	text: string | null;
 	/** Click: open what it's about. */
 	open?: () => void;
+	/** Its Windows notification: closing the card dismisses it there too. */
+	notification?: number;
 }
 
 /**
@@ -75,12 +77,24 @@ export function CornerApp() {
 			seen.current.add(n.id);
 			add({
 				key: `n:${n.id}`,
+				notification: n.id,
 				title: n.app ? `${n.app} · ${n.title}` : n.title,
 				text: n.body,
 				open: () => providerAction(NOTIFICATIONS_PROVIDER, "open", n.id),
 			});
 		}
 	}, [notifications]);
+
+	// Dismissed in Windows (or by its app): its card goes too.
+	useTauriEvent<number[]>("island://notifications-gone", (ids) =>
+		setInfo((list) => list.filter((c) => c.notification === undefined || !ids.includes(c.notification))),
+	);
+
+	const dismiss = (closed: InfoCard[]) => {
+		for (const c of closed)
+			if (c.notification !== undefined) providerAction(NOTIFICATIONS_PROVIDER, "dismiss", c.notification);
+		setInfo((list) => list.filter((c) => !closed.includes(c)));
+	};
 
 	// Oldest first, like the backend: the shortcuts answer the top card.
 	const asking = showAsking
@@ -137,7 +151,7 @@ export function CornerApp() {
 							type="button"
 							title={t("agents.corner.close")}
 							className="-my-1 -mr-2 grid size-9 flex-none place-items-center rounded-full bg-white/12 text-text hover:bg-white/25"
-							onClick={() => setInfo((list) => list.filter((c) => c.key !== card.key))}
+							onClick={() => dismiss([card])}
 						>
 							<XIcon size={18} />
 						</button>
@@ -147,7 +161,7 @@ export function CornerApp() {
 					<button
 						type="button"
 						className="self-end rounded-full bg-black/80 px-3 py-1 text-[11px] text-text-dim hover:text-text"
-						onClick={() => setInfo([])}
+						onClick={() => dismiss(cards)}
 					>
 						{t("agents.corner.clear")}
 					</button>

@@ -73,6 +73,7 @@ export const notifications = defineMock({
 	actions: {
 		notifications: {
 			markRead: () => state.set((s) => ({ ...s, items: s.items.map((n) => ({ ...n, read: true })) })),
+			dismiss: (id) => state.set((s) => ({ ...s, items: s.items.filter((n) => n.id !== id) })),
 			clear: () => state.set((s) => ({ ...s, items: [] })),
 			enable: () => state.set((s) => ({ ...s, access: "allowed" })),
 		},

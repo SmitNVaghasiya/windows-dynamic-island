@@ -231,11 +231,13 @@ impl Provider for ActivitiesProvider {
         match action {
             "remove" => {
                 activities.remove(id);
+                crate::providers::notifications::activity_handled(id);
             }
             // Click on an activity: open its link or app.
             "open" => {
                 if let Some(target) = activities.get(id).and_then(|a| a.action) {
                     crate::settings::open_url(&target);
+                    crate::providers::notifications::activity_handled(id);
                 }
             }
             _ => return Err(format!("{ID}: unknown action '{action}'")),
