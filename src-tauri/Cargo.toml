@@ -77,6 +77,11 @@ windows = { version = "0.101", features = [
   "Devices_Geolocation",
   "Win32_Devices_Display",
   "Wdk_System_SystemInformation",
+  # Quick Controls: audio device names and screen brightness (WMI).
+  "Win32_Devices_FunctionDiscovery",
+  "Win32_UI_Shell_PropertiesSystem",
+  "Win32_System_Rpc",
+  "Win32_System_Wmi",
   "Foundation",
   "Foundation_Collections",
   "Graphics",

@@ -16,6 +16,7 @@ pub mod calendar;
 pub mod claude;
 pub mod clipboard;
 pub mod codex;
+pub mod controls;
 pub mod credentials;
 pub mod find;
 pub mod github;
@@ -68,6 +69,7 @@ pub fn registry() -> Vec<Arc<dyn Provider>> {
         Arc::new(github::GithubProvider::default()),
         Arc::new(monitor::MonitorProvider::default()),
         Arc::new(calendar::CalendarProvider::default()),
+        Arc::new(controls::ControlsProvider::default()),
         Arc::new(shortcuts::ShortcutsProvider::default()),
         Arc::new(weather::WeatherProvider::default()),
         Arc::new(screentime::ScreenTimeProvider::default()),

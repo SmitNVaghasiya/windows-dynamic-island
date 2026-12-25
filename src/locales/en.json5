@@ -1089,6 +1089,21 @@
     },
   },
 
+  // Quick Controls module
+  controls: {
+    title: "Quick controls",
+    volume: "Volume",
+    // {name}: an app, or "Volume"
+    mute: "Mute {name}",
+    unmute: "Unmute {name}",
+    laptopScreen: "Laptop screen",
+    // {n}: the external screen's number
+    screen: "Screen {n}",
+    micOn: "Microphone on",
+    micOff: "Microphone muted",
+    output: "Sound output",
+  },
+
   // Clock module
   clock: {
     title: "Clock & calendar",
