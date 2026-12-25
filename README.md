@@ -36,22 +36,28 @@ This is a modified version of [Windows Island](https://github.com/HeyyCzer/windo
 | :---: | :---: | :---: |
 | <img src="docs/screenshots/fork-reply.png" width="270" alt="A typed reply to a permission request" /> | <img src="docs/screenshots/fork-question.png" width="270" alt="A question from Claude with three answers to pick from" /> | <img src="docs/screenshots/fork-plan.png" width="270" alt="A plan from Claude with an Approve plan button" /> |
 
+### Tools for the whole PC
+
+- **Launcher:** `Alt+Space` opens apps, settings and files, searches words inside files and does sums
+- **Screen time:** time per app today and over 7 days, saved only on your PC. Apps you choose are never recorded
+- **System monitor:** what each app uses, a button to close it, and readings you can look back at
+- **Clipboard:** search what you copied, pin what you want to keep, click to paste
+- **Quick controls:** volume per app, sound output, microphone mute and screen brightness
+- **Notes:** a scratchpad that saves as you type
+- **Find on screen:** also reads the exact names of desktop icons and files in open folders
+
 ## Everything else in the island
 
 - **AI agents:** live status, plan limits and token use for Claude Code, Codex and Antigravity
 - **Ask Claude:** a chat from anywhere with `Ctrl+Alt+Space`, using your Claude Code login
 - **Music:** controls, artwork and synced lyrics for Spotify, browsers and other players
 - **Find on screen:** `Ctrl+Alt+F` finds text on any monitor, even inside pictures
-- **Launcher:** `Alt+Space` opens apps, settings and files, searches words inside files and does sums
-- **Quick controls:** volume per app, sound output, microphone mute and screen brightness
-- **Screen time and notes:** time per app today and over 7 days, and a scratchpad that saves as you type
-- **System monitor:** what each app uses, closing apps and saved readings
-- **Clipboard history:** search it, pin what you want to keep, click to paste
+- **Live activities:** volume, battery, Bluetooth headphones, and progress sent by your own scripts
 - **Everyday tools:** weather, calendar, GitHub, notifications, a file shelf and a water reminder
 - **Your style:** a notch or a floating pill, at the top of the screen or in the taskbar
 - **Plugins:** add more modules, or [write your own](docs/plugins/README.md)
 
-The [original README](https://github.com/HeyyCzer/windows-island#readme) covers each of these in detail.
+The [original README](https://github.com/HeyyCzer/windows-island#readme) covers these in detail.
 
 ## Install
 

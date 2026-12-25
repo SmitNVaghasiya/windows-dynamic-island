@@ -36,6 +36,28 @@ Rust island + dock for Windows, MIT. Seven Sonnet agents read it; some drawing, 
 - **Not connected:** its search pipe is internal. Answers go only to its own dock, so the island would have to pose as that dock.
 - **If installed next to the island:** both want Alt+Space, so one needs another shortcut. Its README warns that Defender may flag it, because it isn't signed yet.
 
+## Taking updates from the projects we copied from
+Neither project is forked or a dependency: 9 Rust files hold adapted code (about 2,500 lines with our own changes and tests), so nothing updates by itself. Compare a source file with the commit we copied, and carry over by hand only what fixes something we use.
+
+| Our file (`src-tauri/src/providers/`) | Their file |
+|---|---|
+| `controls/audio.rs`, `controls/display.rs` | PixelPerch `src/controls/`, same names |
+| `launcher/pages.rs`, `launcher/shell.rs` | PixelPerch `src/search/`, same names |
+| `launcher/rank.rs` | PixelPerch `src/search/mod.rs` (`score`) |
+| `monitor/apps.rs` | PixelPerch `src/taskmgr/sys.rs`, `calc.rs` |
+| `monitor/endtask.rs`, `screentime/watch.rs` | PixelPerch `src/taskmgr/endtask.rs`, `src/screentime/watch.rs` |
+| `launcher/index.rs` | RustyFiles `crates/rf-win/src/wsearch.rs` |
+
+- PixelPerch: https://github.com/Rover1218/PixelPerch/compare/eeed1f1...HEAD
+- RustyFiles: https://github.com/gelenmedya/rustyfiles/commits/HEAD/crates/rf-win/src/wsearch.rs (copied at b8adaec)
+- After taking something, write the new commit here.
+- HeyyCzer's project is different: it is our real upstream and is merged with git, after a `fork-reviewer` mode 2 report and the owner's OK.
+- Crates and npm packages: `.github/dependabot.yml` asks for weekly updates, but Dependabot is off on forks until the owner turns it on (no update pull request here up to 2026-12-25).
+
+Checked 2026-12-25: PixelPerch is 23 commits ahead. In the parts we use, only Turkish letters in name matching changed; not taken. RustyFiles hasn't changed `wsearch.rs`. HeyyCzer has nothing newer than v0.8.0, which is merged.
+
+Known security problems, same day (osv.dev, 607 crates and 152 npm packages): none. Marked unmaintained: `chrono`, `chrono-tz`, `zbus_names`, `zvariant`, `zvariant_derive`.
+
 ## Building on the laptop (since 2026-12-25)
 - Rust 1.98 (rustup) and bun are installed for the user; the C++ compiler and Windows SDK come with Visual Studio 2022 on drive F.
 - Set `CARGO_TARGET_DIR` to a folder outside OneDrive (`%LOCALAPPDATA%\island-build`), or OneDrive uploads the build output. Run `bun run build` before `cargo`: it needs `dist/`.
