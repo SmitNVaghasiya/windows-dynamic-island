@@ -79,12 +79,15 @@ public static System.IntPtr NextTerminal(System.IntPtr after) {
     $ui = [System.Windows.Automation.AutomationElement]
     $isTab = New-Object System.Windows.Automation.PropertyCondition($ui::ControlTypeProperty, [System.Windows.Automation.ControlType]::TabItem)
     $window = [IntPtr]::Zero
+    $unread = $false
     $open = @(while (($window = [IslandCc.Win]::NextTerminal($window)) -ne [IntPtr]::Zero) {
-            $ui::FromHandle($window).FindAll([System.Windows.Automation.TreeScope]::Descendants, $isTab) |
-                ForEach-Object { $_.Current.Name }
+            $names = @($ui::FromHandle($window).FindAll([System.Windows.Automation.TreeScope]::Descendants, $isTab) |
+                    ForEach-Object { $_.Current.Name })
+            if ($names) { $names } else { $unread = $true }
         })
-    # The tabs could be read: only the open ones count, a closed tab's title is free again.
-    if ($open) { $taken = $open }
+    # All tabs could be read: only the open ones count, a closed tab's title is
+    # free again. A terminal on another desktop shows none: keep the recorded titles too.
+    $taken = if ($unread) { $taken + $open } elseif ($open) { $open } else { $taken }
 } catch {}
 
 $n = 1

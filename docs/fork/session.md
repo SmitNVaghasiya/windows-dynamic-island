@@ -32,3 +32,4 @@
 ## 2026-12-25 (laptop, Claude)
 - Tested on 0.8.0: Allow works, and Deny sends the typed text (SP-847 closed). A click from another virtual desktop opened VS Code, the bug already fixed in tabs.rs.
 - Set the version to 0.8.1. Next: update the installed app through About (tests self-update, SP-756), then retest the jump from another desktop (SP-751).
+- Released 0.8.1 and the installed app runs it. The jump from another desktop still failed: Windows lists that terminal but not its tabs. tabs.rs now brings the window forward first, and cc.ps1 keeps recorded names when a terminal can't be read. Reaches the app with 0.8.2.

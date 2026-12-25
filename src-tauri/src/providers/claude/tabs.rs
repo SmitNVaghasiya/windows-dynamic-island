@@ -58,6 +58,45 @@ fn terminal_windows() -> Vec<windows::Win32::Foundation::HWND> {
     found
 }
 
+/// Whether Windows hides the window, as it does on another virtual desktop.
+#[cfg(windows)]
+fn is_cloaked(hwnd: windows::Win32::Foundation::HWND) -> bool {
+    use windows::Win32::Graphics::Dwm::{DWMWA_CLOAKED, DwmGetWindowAttribute};
+
+    let mut cloaked = 0u32;
+    let read = unsafe {
+        DwmGetWindowAttribute(
+            hwnd,
+            DWMWA_CLOAKED,
+            (&raw mut cloaked).cast(),
+            size_of::<u32>() as u32,
+        )
+    };
+    read.is_ok() && cloaked != 0
+}
+
+/// Brings the window to the front, switching to its virtual desktop.
+#[cfg(windows)]
+fn bring_forward(hwnd: windows::Win32::Foundation::HWND) {
+    use windows::Win32::UI::Input::KeyboardAndMouse::{
+        KEYBD_EVENT_FLAGS, KEYEVENTF_KEYUP, VK_MENU, keybd_event,
+    };
+    use windows::Win32::UI::WindowsAndMessaging::{
+        IsIconic, SW_RESTORE, SetForegroundWindow, ShowWindow,
+    };
+
+    unsafe {
+        if IsIconic(hwnd).as_bool() {
+            let _ = ShowWindow(hwnd, SW_RESTORE);
+        }
+        // The island never holds the foreground; a tapped Alt lets Windows
+        // hand it over instead of only flashing the taskbar button.
+        keybd_event(VK_MENU.0 as u8, 0, KEYBD_EVENT_FLAGS(0), 0);
+        keybd_event(VK_MENU.0 as u8, 0, KEYEVENTF_KEYUP, 0);
+        let _ = SetForegroundWindow(hwnd);
+    }
+}
+
 /// Selects the tab titled `title` and brings its window forward. `false`
 /// when no Windows Terminal window has such a tab (closed, renamed…).
 #[cfg(windows)]
@@ -71,12 +110,7 @@ pub fn select(title: &str) -> Result<bool, String> {
         UIA_ControlTypePropertyId, UIA_NamePropertyId, UIA_SelectionItemPatternId,
         UIA_TabItemControlTypeId,
     };
-    use windows::Win32::UI::Input::KeyboardAndMouse::{
-        KEYBD_EVENT_FLAGS, KEYEVENTF_KEYUP, VK_MENU, keybd_event,
-    };
-    use windows::Win32::UI::WindowsAndMessaging::{
-        IsIconic, SW_RESTORE, SetForegroundWindow, ShowWindow,
-    };
+    use windows::Win32::UI::WindowsAndMessaging::GetWindowTextW;
     use windows::core::BSTR;
 
     let e = |e: windows::core::Error| e.to_string();
@@ -96,25 +130,39 @@ pub fn select(title: &str) -> Result<bool, String> {
                     .map_err(e)?,
             )
             .map_err(e)?;
-        for hwnd in terminal_windows() {
-            let Ok(window) = uia.ElementFromHandle(hwnd) else {
-                continue;
-            };
-            let Ok(found) = window.FindFirst(TreeScope_Descendants, &tab) else {
-                continue;
-            };
+        let find = |hwnd: windows::Win32::Foundation::HWND| {
+            uia.ElementFromHandle(hwnd)
+                .and_then(|window| window.FindFirst(TreeScope_Descendants, &tab))
+                .ok()
+        };
+
+        let windows = terminal_windows();
+        let mut hit = windows.iter().find_map(|&hwnd| Some((hwnd, find(hwnd)?)));
+        if hit.is_none() {
+            // A terminal on another virtual desktop shows no tabs until it's in
+            // front, so go there and look. Its window title is the active tab's:
+            // a window that already shows the wanted tab goes first.
+            let mut hidden: Vec<_> = windows.into_iter().filter(|&h| is_cloaked(h)).collect();
+            hidden.sort_by_key(|&hwnd| {
+                let mut text = [0u16; 512];
+                let len = GetWindowTextW(hwnd, &mut text) as usize;
+                String::from_utf16_lossy(&text[..len]) != title
+            });
+            hit = hidden.into_iter().find_map(|hwnd| {
+                bring_forward(hwnd);
+                // The tabs showed up after about 0.1 s when tried.
+                (0..20).find_map(|_| {
+                    std::thread::sleep(std::time::Duration::from_millis(50));
+                    Some((hwnd, find(hwnd)?))
+                })
+            });
+        }
+        if let Some((hwnd, found)) = hit {
             let pattern: IUIAutomationSelectionItemPattern = found
                 .GetCurrentPatternAs(UIA_SelectionItemPatternId)
                 .map_err(e)?;
             pattern.Select().map_err(e)?;
-            if IsIconic(hwnd).as_bool() {
-                let _ = ShowWindow(hwnd, SW_RESTORE);
-            }
-            // The island never holds the foreground; a tapped Alt lets Windows
-            // hand it over instead of only flashing the taskbar button.
-            keybd_event(VK_MENU.0 as u8, 0, KEYBD_EVENT_FLAGS(0), 0);
-            keybd_event(VK_MENU.0 as u8, 0, KEYEVENTF_KEYUP, 0);
-            let _ = SetForegroundWindow(hwnd);
+            bring_forward(hwnd);
             return Ok(true);
         }
         Ok(false)

@@ -42,7 +42,7 @@ For each feature: what it does, its settings, and every upstream file it touches
 
 ## D. `cc` launcher + jump to the terminal tab
 - `cc [label] [claude args]` (script switches are named `-Island…` so they can't swallow claude's flags) opens a new Windows Terminal tab titled `<project> - <label>` (or `<project>-N`) and starts Claude Code there with a `SessionStart` hook that records `%LOCALAPPDATA%\island-cc\tabs\<session id>.txt` = tab title (covers /clear and resume too). A title that is already open gets a number (`research 2`), because two tabs with one title can't be told apart.
-- Clicking a session in the island: if it has a recorded tab, UI Automation selects that tab in whichever Terminal window, on any virtual desktop, and brings it forward; otherwise the project opens in VS Code as before.
+- Clicking a session in the island: if it has a recorded tab, UI Automation selects that tab in whichever Terminal window, on any virtual desktop, and brings it forward (a terminal on another desktop shows no tabs, so the island switches to it first, then looks); otherwise the project opens in VS Code as before.
 - Install (once): copy `scripts/fork/cc.ps1` and `cc.cmd` into a folder on your PATH (e.g. `%USERPROFILE%\bin`). Rename both if `cc` clashes with another tool.
 - Upstream files touched: `claude/mod.rs` (`mod tabs`, `openSession` action), `src-tauri/Cargo.toml` (`Win32_UI_Accessibility` feature), `ai-agents/claude/index.tsx` (`openSession`). New: `claude/tabs.rs`, `scripts/fork/cc.ps1`, `scripts/fork/cc.cmd`.
 - v2 idea: find the tab without `cc`.
