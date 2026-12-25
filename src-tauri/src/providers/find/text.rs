@@ -91,6 +91,10 @@ pub fn find(lines: &[Line], query: &str) -> Vec<Found> {
         return found;
     }
     let letters: Vec<char> = needle.into_iter().filter(|c| c.is_alphanumeric()).collect();
+    // "c#" would match every "c".
+    if letters.len() < 3 {
+        return found;
+    }
     matches(lines, &letters, true)
 }
 

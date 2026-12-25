@@ -69,7 +69,7 @@ Error cases: tab closed → falls back to VS Code; renamed tab → falls back to
 
 ## I. Search, settings and shelf (0.8.3)
 - [ ] Show the desktop, search an icon's name: that icon is marked. Also one whose name wraps onto two lines.
-- [ ] Open a folder with `package.json`, search `package.json`: it's marked.
+- [ ] Open a folder with `package.json`, search `package.json`: it's marked (search `package` if Explorer hides file extensions). Scroll it out of view and read again: not marked.
 - [ ] Cover an icon with a window and read the screen again (↻): nothing is marked on that window for it.
 - [ ] Search a word in a web page or a picture: found as before.
 - [ ] Shelf: put a file from a USB stick on it, unplug, wait 20 s, plug in: the file is back. Delete a shelf file: it leaves the shelf.

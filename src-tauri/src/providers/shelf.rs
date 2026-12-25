@@ -58,25 +58,32 @@ impl Ctx {
     /// Drops entries whose file was deleted or moved, saves and publishes.
     /// Those on a disconnected drive stay in the file, hidden until it's back.
     fn commit(&self) {
-        let paths: Vec<String> = {
-            let mut paths = self.paths.lock().unwrap();
-            paths.retain(|p| !is_gone(p));
-            paths.truncate(MAX_ITEMS);
-            paths.clone()
-        };
-        if let Ok(text) = serde_json::to_string(&paths) {
+        // Looked up without holding the list: an unreachable network drive takes a while.
+        let mut gone = self.paths.lock().unwrap().clone();
+        gone.retain(|p| is_gone(p));
+        let paths = {
+            // Held until it's written, so an older list can't land after a newer one.
             let mut saved = self.saved.lock().unwrap();
-            if *saved != text {
+            let paths = {
+                let mut paths = self.paths.lock().unwrap();
+                paths.retain(|p| !gone.contains(p));
+                paths.truncate(MAX_ITEMS);
+                paths.clone()
+            };
+            if let Ok(text) = serde_json::to_string(&paths)
+                && *saved != text
+            {
                 match crate::disk::save(&self.file, &text) {
                     Ok(()) => *saved = text,
                     Err(e) => log::warn!("shelf not saved: {e}"),
                 }
             }
-        }
+            paths
+        };
+        let here: Vec<&String> = paths.iter().filter(|p| Path::new(p).exists()).collect();
         let mut thumbs = self.thumbs.lock().unwrap();
-        let items = paths
-            .iter()
-            .filter(|p| Path::new(p).exists())
+        let items = here
+            .into_iter()
             .map(|p| {
                 let path = Path::new(p);
                 let thumb = thumbs
@@ -190,7 +197,8 @@ impl Provider for ShelfProvider {
                         .unwrap_or(false);
                     if remove {
                         after.paths.lock().unwrap().retain(|p| *p != dragged);
-                        after.commit();
+                        // Not on the window's thread: a file check can take a while.
+                        std::thread::spawn(move || after.commit());
                     }
                 });
                 return Ok(Value::Null);

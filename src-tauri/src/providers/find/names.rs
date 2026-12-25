@@ -9,7 +9,8 @@ use windows::Win32::System::Com::{
 use windows::Win32::System::Variant::VARIANT;
 use windows::Win32::UI::Accessibility::{
     CUIAutomation, IUIAutomation, TreeScope_Descendants, UIA_BoundingRectanglePropertyId,
-    UIA_ControlTypePropertyId, UIA_ListItemControlTypeId, UIA_NamePropertyId,
+    UIA_ControlTypePropertyId, UIA_IsOffscreenPropertyId, UIA_ListItemControlTypeId,
+    UIA_NamePropertyId,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
     EnumChildWindows, EnumWindows, GA_ROOT, GetAncestor, GetClassNameW, IsIconic, IsWindowVisible,
@@ -114,6 +115,7 @@ unsafe fn items() -> windows::core::Result<Vec<(HWND, String, RECT)>> {
         let cache = uia.CreateCacheRequest()?;
         cache.AddProperty(UIA_NamePropertyId)?;
         cache.AddProperty(UIA_BoundingRectanglePropertyId)?;
+        cache.AddProperty(UIA_IsOffscreenPropertyId)?;
 
         for window in windows_of(WINDOWS, None) {
             for files in windows_of(LISTS, Some(window)) {
@@ -124,11 +126,15 @@ unsafe fn items() -> windows::core::Result<Vec<(HWND, String, RECT)>> {
                 else {
                     continue;
                 };
-                for i in 0..found.Length()? {
+                for i in 0..found.Length().unwrap_or(0) {
                     if let Ok(item) = found.GetElement(i)
                         && let Ok(name) = item.CachedName()
                         && let Ok(rect) = item.CachedBoundingRectangle()
                         && !name.is_empty()
+                        && rect.right > rect.left
+                        && rect.bottom > rect.top
+                        // Scrolled out of its list.
+                        && !item.CachedIsOffscreen().is_ok_and(|off| off.as_bool())
                     {
                         let item = (window, String::from_utf16_lossy(&name), rect);
                         // Explorer's lists are nested: both may give the same file.

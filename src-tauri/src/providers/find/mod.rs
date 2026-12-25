@@ -218,9 +218,15 @@ impl FindProvider {
         };
         let shots = self.capture();
         let rects: Vec<RECT> = shots.iter().map(|shot| shot.rect).collect();
-        let names = std::thread::spawn(move || names::read(&rects));
+        let (send, names) = std::sync::mpsc::channel();
+        std::thread::spawn(move || {
+            let _ = send.send(names::read(&rects));
+        });
         let read = ocr::read(&shots);
-        let mut names = names.join().unwrap_or_default();
+        // Explorer may be stuck; what the OCR read doesn't wait for it.
+        let mut names = names
+            .recv_timeout(Duration::from_secs(1))
+            .unwrap_or_default();
 
         let mut s = self.session.lock().unwrap();
         // The search ended while reading: what was read goes nowhere.
