@@ -29,6 +29,13 @@ Rust island + dock for Windows, MIT. Seven Sonnet agents read it; some drawing, 
 - **Why search missed desktop names:** the OCR drops dots, underscores and spaces in small text. With drawn 15 px labels it missed 5 of 20 on a plain background and 12 of 20 on a busy one; at 2x size 8 of 20 on the busy one. Labels on two lines never match.
 - **Milo:** steps are DI-34 to DI-39, their parts DI-45 to DI-62, later ideas DI-41 to DI-43.
 
+## RustyFiles for the launcher (checked 2026-12-25, main at b8adaec for wsearch.rs)
+- [RustyFiles](https://github.com/gelenmedya/rustyfiles) is a file manager (MIT, very active) with its own Alt+Space search. Only its README and search files were read; it was not installed.
+- **Taken:** `crates/rf-win/src/wsearch.rs`, which asks the Windows index for names and words inside files and lets Windows build the query. Better than PixelPerch's, which finds names only.
+- **Not taken:** its own name index (about 150 KB of source; 61 MB of memory for 4.8 million files, says its README).
+- **Not connected:** its search pipe is internal. Answers go only to its own dock, so the island would have to pose as that dock.
+- **If installed next to the island:** both want Alt+Space, so one needs another shortcut. Its README warns that Defender may flag it, because it isn't signed yet.
+
 ## Building on the laptop (since 2026-12-25)
 - Rust 1.98 (rustup) and bun are installed for the user; the C++ compiler and Windows SDK come with Visual Studio 2022 on drive F.
 - Set `CARGO_TARGET_DIR` to a folder outside OneDrive (`%LOCALAPPDATA%\island-build`), or OneDrive uploads the build output. Run `bun run build` before `cargo`: it needs `dist/`.

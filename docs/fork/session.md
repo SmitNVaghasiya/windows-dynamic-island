@@ -36,3 +36,11 @@
 - Released 0.8.2 and installed it. The jump from another desktop works; About shows our repo and the credit, links work. Closed SP-751, 963, 968.
 - Not tested by hand yet: two `cc research` tabs, an app notification, the settings pages, start with Windows after a restart, quiet hours sound (SP-860).
 - Next: back up the updater key (SP-756), then plan SP-865 (show what an edit changes in the permission card) with `/grill-me`.
+
+## 2026-12-25, afternoon (laptop, Claude): paused, usage limit
+- 0.8.3 is pushed (6c9fb3e). It releases itself once Check passes; not looked at yet.
+- On main: screen time (0.9.0).
+- Written, passed their own checks on their branch, not on main: 14b1d09 monitor (step-monitor), d0d175d launcher (step-launcher), 2400bb1 notifications and f8657d0 notes (step-screentime), 7d2892b volume events and f1197f4 Quick Controls (step-controls).
+- Next: run the checks, commit 0.9.0. Then cherry-pick in this order, each with docs, what's-new note and version: monitor 0.10.0 (use `screentime::is_private` in monitor/tasks.rs), launcher 0.11.0, clipboard and notifications 0.12.0, notes and Quick Controls 0.13.0. Run fork-reviewer after each.
+- Clipboard (pin, search, paste) was stopped early and left no code: start it from scratch.
+- No new panel has been looked at yet, in the app or a browser. The hand tests are in the Milo tasks.

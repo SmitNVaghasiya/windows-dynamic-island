@@ -65,3 +65,10 @@ For each feature: what it does, its settings, and every upstream file it touches
 - When nothing matches as typed, only letters and digits count (the OCR reads `package.json` as `packagejson`).
 - Settings and the shelf are written to a temporary file and swapped in; a damaged file is kept as `.bad`. Shelf files on a disconnected drive are hidden, not forgotten.
 - Upstream files touched: `src-tauri/src/lib.rs` (`mod disk`), `settings.rs` (`load`, `save`), `providers/shelf.rs` (`commit`, `is_gone`, `saved`), `providers/find/mod.rs` (`scan`), `find/ocr.rs` (`item` field), `find/text.rs` (`find`, `matches`, `Line.item`). New: `src-tauri/src/disk.rs`, `providers/find/names.rs`.
+
+## J. Screen time (0.9.0)
+- Every 5 s: which app is in front. Stops after 2 minutes without input unless something keeps the screen on, and on lock and sleep.
+- One JSON line per session (start, end, app, exe, title) in `%APPDATA%/<app id>/screen-time/YYYY-MM-DD.jsonl`, never deleted. `open.json` holds the session going on, saved once a minute, so a crash loses at most a minute.
+- Settings `screentime.never` (WhatsApp, Instagram: nothing is written) and `screentime.titles` (VS Code, Windows Terminal: window titles too). Never wins. Anything else that writes down app names asks `screentime::is_private`.
+- A Store app's window belongs to a frame of Windows; the app inside is looked up, so WhatsApp is recognised.
+- Upstream files touched: `src-tauri/Cargo.toml` (chrono `serde`), `providers/mod.rs`, `src/modules/index.ts`, `src/dev/mock/index.ts`, `src/locales/en.json5`. New: `providers/screentime/`, `src/modules/screentime/`, `src/dev/mock/screentime.ts`.

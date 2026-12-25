@@ -75,3 +75,9 @@ Error cases: tab closed → falls back to VS Code; renamed tab → falls back to
 - [ ] Shelf: put a file from a USB stick on it, unplug, wait 20 s, plug in: the file is back. Delete a shelf file: it leaves the shelf.
 - [ ] Change a setting, restart: it's kept.
 Error cases: damaged `settings.json` → the app starts with defaults and keeps the old file as `settings.json.bad`.
+
+## J. Screen time (0.9.0)
+- [ ] Use three apps, then WhatsApp, lock, unlock. Settings → Screen time → Open folder: today's file has the three with the right times and nothing about WhatsApp. Only VS Code and Terminal have a title.
+- [ ] Leave the PC alone for 3 minutes: that time isn't counted. The same with a video playing: it is.
+- [ ] The panel shows today and the last 7 days. Switch the module off: no new lines.
+- [ ] Known limit: Instagram or WhatsApp in a browser counts as time in the browser.
