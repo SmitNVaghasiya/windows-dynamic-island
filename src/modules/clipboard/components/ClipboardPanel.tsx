@@ -1,4 +1,14 @@
-import { ClipboardIcon, CopyIcon, ExternalLinkIcon, FolderIcon, MessageCircleIcon, TextIcon } from "lucide-react";
+import {
+	ClipboardIcon,
+	ClipboardPasteIcon,
+	CopyIcon,
+	ExternalLinkIcon,
+	FolderIcon,
+	MessageCircleIcon,
+	PinIcon,
+	PinOffIcon,
+	TextIcon,
+} from "lucide-react";
 import { type PointerEvent, type ReactNode, useRef, useState } from "react";
 import { TextButton } from "../../../components/ui/button";
 import { providerAction } from "../../../core/bridge";
@@ -9,6 +19,7 @@ import { formatAgo, useNow } from "../../ai-agents/common/format";
 import { attachFiles, draftRequest, openAsk, useAskEnabled } from "../../ask/store";
 import { addToShelf } from "../../shelf/actions";
 import { CLIPBOARD_PROVIDER, CLIPBOARD_YELLOW, type ClipboardState, type ClipItem, clipAction } from "../types";
+import { ClipboardSearch, useClipboardSearch } from "./ClipboardSearch";
 
 const DRAG_THRESHOLD = 5;
 /** How long "Copied!" / "Kept" stays on a row. */
@@ -34,37 +45,39 @@ export function clipTitle(t: Translate, item: ClipItem): string {
 export function ClipboardPanel({ state, hero }: { state: ClipboardState | undefined; hero: boolean }) {
 	const t = useT();
 	const items = state?.items ?? [];
-	const [first, ...rest] = items;
+	const search = useClipboardSearch(items);
+	const [notPasted, setNotPasted] = useState(false);
+	const big = hero && !search.query ? items[0] : undefined;
+	// Pins first, the rest newest first.
+	const listed = [...(search.matches ?? items.slice(big ? 1 : 0))].sort((a, b) => Number(b.pinned) - Number(a.pinned));
+
+	const paste = async (item: ClipItem) => setNotPasted(!(await clipAction<boolean>("paste", item.id)));
 
 	return (
 		<div className="flex h-full flex-col gap-1.5" onClick={(e) => e.stopPropagation()}>
 			<div className="flex items-center justify-between gap-3">
-				<span className="text-[12px] text-text-dim">{items.length ? t("clipboard.hint") : t("clipboard.empty")}</span>
-				{items.length > 0 && (
+				<span className={cn("truncate text-[12px] text-text-dim", notPasted && "text-danger")}>
+					{t(notPasted ? "clipboard.notPasted" : items.length ? "clipboard.hint" : "clipboard.empty")}
+				</span>
+				{items.some((i) => !i.pinned) && (
 					<TextButton onClick={() => providerAction(CLIPBOARD_PROVIDER, "clear")}>{t("clipboard.clear")}</TextButton>
 				)}
 			</div>
-			{hero && first ? (
-				<>
-					<Hero item={first} />
-					<ul className="min-h-0 flex-1 list-none overflow-y-auto [scrollbar-width:none]" data-scroll>
-						{rest.map((item) => (
-							<Row key={item.id} item={item} />
-						))}
-					</ul>
-				</>
-			) : (
-				<ul className="min-h-0 flex-1 list-none overflow-y-auto [scrollbar-width:none]" data-scroll>
-					{items.map((item) => (
-						<Row key={item.id} item={item} />
-					))}
-					{!items.length && (
-						<li className="grid h-full place-items-center text-text-faint">
-							<ClipboardIcon size={22} />
-						</li>
-					)}
-				</ul>
-			)}
+			{items.length > 0 && <ClipboardSearch search={search} onPick={paste} first={listed[0]} />}
+			{big && <Hero item={big} onPaste={paste} />}
+			<ul className="min-h-0 flex-1 list-none overflow-y-auto [scrollbar-width:none]" data-scroll>
+				{listed.map((item) => (
+					<Row key={item.id} item={item} onPaste={paste} />
+				))}
+				{!items.length && (
+					<li className="grid h-full place-items-center text-text-faint">
+						<ClipboardIcon size={22} />
+					</li>
+				)}
+				{search.matches?.length === 0 && (
+					<li className="grid h-full place-items-center text-[12px] text-text-faint">{t("clipboard.noMatch")}</li>
+				)}
+			</ul>
 		</div>
 	);
 }
@@ -84,6 +97,7 @@ function useItemActions(item: ClipItem) {
 	return {
 		done,
 		copy: () => clipAction("copy", item.id).then(() => flash("copied")),
+		pin: () => clipAction("pin", item.id),
 		keep: async () => {
 			const paths = await clipAction<string[]>("keep", item.id);
 			if (paths?.length) {
@@ -163,10 +177,15 @@ function Meta({ item }: { item: ClipItem }) {
 		item.source,
 		formatAgo(t, item.copiedAt, now),
 	].filter(Boolean);
-	return <span className="truncate text-[11.5px] text-text-dim">{parts.join(" · ")}</span>;
+	return (
+		<span className="flex items-center gap-1 text-[11.5px] text-text-dim">
+			{item.pinned && <PinIcon size={10} className="flex-none" color={CLIPBOARD_YELLOW} />}
+			<span className="truncate">{parts.join(" · ")}</span>
+		</span>
+	);
 }
 
-function Row({ item }: { item: ClipItem }) {
+function Row({ item, onPaste }: { item: ClipItem; onPaste: (item: ClipItem) => void }) {
 	const t = useT();
 	const a = useItemActions(item);
 	const drag = useDragOut(item);
@@ -174,9 +193,9 @@ function Row({ item }: { item: ClipItem }) {
 	return (
 		<li
 			className="group relative flex h-12 cursor-pointer items-center gap-2.5 rounded-xl px-2 hover:bg-white/6"
-			title={t("clipboard.copy")}
+			title={t("clipboard.paste")}
 			data-no-drag
-			onClick={a.copy}
+			onClick={() => onPaste(item)}
 			{...drag}
 		>
 			<Visual item={item} size={36} />
@@ -193,6 +212,12 @@ function Row({ item }: { item: ClipItem }) {
 				)}
 			</div>
 			<div className="hidden gap-1 group-hover:flex">
+				<RowAction icon={<CopyIcon size={11} />} label={t("clipboard.copy")} onClick={a.copy} />
+				<RowAction
+					icon={item.pinned ? <PinOffIcon size={11} /> : <PinIcon size={11} />}
+					label={t(item.pinned ? "clipboard.unpin" : "clipboard.pin")}
+					onClick={a.pin}
+				/>
 				{a.ask && <RowAction icon={<MessageCircleIcon size={11} />} label={t("clipboard.ask")} onClick={a.ask} />}
 				{item.kind !== "text" && (
 					<RowAction icon={<FolderIcon size={11} />} label={t("clipboard.keep")} onClick={a.keep} />
@@ -203,7 +228,7 @@ function Row({ item }: { item: ClipItem }) {
 	);
 }
 
-function Hero({ item }: { item: ClipItem }) {
+function Hero({ item, onPaste }: { item: ClipItem; onPaste: (item: ClipItem) => void }) {
 	const t = useT();
 	const a = useItemActions(item);
 	const drag = useDragOut(item);
@@ -228,6 +253,14 @@ function Hero({ item }: { item: ClipItem }) {
 					<Meta item={item} />
 				)}
 				<div className="mt-2 flex flex-wrap gap-1.5">
+					<button
+						type="button"
+						className="inline-flex items-center gap-1.25 rounded-full bg-white/10 px-2.5 py-1 text-[11.5px] font-semibold hover:bg-white/18"
+						title={t("clipboard.paste")}
+						onClick={() => onPaste(item)}
+					>
+						<ClipboardPasteIcon size={11} /> {t("clipboard.short.paste")}
+					</button>
 					<button
 						type="button"
 						className="inline-flex items-center gap-1.25 rounded-full bg-white/10 px-2.5 py-1 text-[11.5px] font-semibold hover:bg-white/18"
@@ -261,6 +294,14 @@ function Hero({ item }: { item: ClipItem }) {
 						onClick={a.open}
 					>
 						<ExternalLinkIcon size={11} /> {t("clipboard.open")}
+					</button>
+					<button
+						type="button"
+						className="inline-flex items-center gap-1.25 rounded-full bg-white/10 px-2.5 py-1 text-[11.5px] font-semibold hover:bg-white/18"
+						title={t(item.pinned ? "clipboard.unpin" : "clipboard.pin")}
+						onClick={a.pin}
+					>
+						{item.pinned ? <PinOffIcon size={11} /> : <PinIcon size={11} />}
 					</button>
 				</div>
 			</div>

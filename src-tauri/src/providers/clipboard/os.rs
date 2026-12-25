@@ -134,7 +134,7 @@ pub fn read() -> Result<Option<Copied>, String> {
 
     let _open = Open::new(None)?;
     if available(f.can_include_in_history)
-        && bytes(f.can_include_in_history).is_some_and(|b| b.get(..4) == Some(&[0, 0, 0, 0]))
+        && bytes(f.can_include_in_history).is_some_and(|b| refuses_history(&b))
     {
         return Ok(None);
     }
@@ -175,6 +175,12 @@ pub fn read() -> Result<Option<Copied>, String> {
         screenshot,
         own,
     }))
+}
+
+/// `CanIncludeInClipboardHistory` set to 0: a private copy. It is never read,
+/// so it can't be listed, pinned or merged with an earlier entry.
+fn refuses_history(flag: &[u8]) -> bool {
+    flag.get(..4) == Some(&[0, 0, 0, 0])
 }
 
 fn files() -> Option<Vec<PathBuf>> {
@@ -301,4 +307,15 @@ pub fn saved_screenshot(
                 image::png_size(&head)
             }) == Some(size)
         })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn private_copies() {
+        assert!(refuses_history(&[0, 0, 0, 0]));
+        assert!(!refuses_history(&[1, 0, 0, 0]));
+    }
 }

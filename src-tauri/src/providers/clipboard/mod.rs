@@ -3,15 +3,17 @@
 //! drag into another app, keep on the shelf or ask Claude about. Screenshots
 //! (Win+Shift+S, Print Screen, ShareX…) open the island with the picture.
 //!
-//! Privacy: text only lives in memory. Pictures are written to the app data
-//! folder (wiped at start) because dragging and attaching need a file. What
-//! password managers mark as private is never read, and nothing is read while
-//! the module is off.
+//! Privacy: only pinned entries are saved for good (see `pins.rs`). Other text
+//! only lives in memory, and other pictures are files that are deleted at the
+//! next start (dragging and attaching need a file). What password managers
+//! mark as private is never read, and nothing is read while the module is off.
 
 pub mod image;
 mod os;
+mod paste;
+mod pins;
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, UNIX_EPOCH};
@@ -71,6 +73,8 @@ struct ItemView {
     copied_at: u64,
     /// Copied again from the island itself: no "copied" pill for it.
     quiet: bool,
+    /// Saved to disk and never pruned.
+    pinned: bool,
 }
 
 enum Content {
@@ -94,6 +98,8 @@ struct Ctx {
     dir: PathBuf,
     entries: Mutex<Vec<Entry>>,
     next_id: AtomicU64,
+    /// Pins that couldn't be loaded, kept in the file.
+    unloaded: Vec<pins::Saved>,
 }
 
 impl Ctx {
@@ -117,12 +123,35 @@ impl Ctx {
             .unwrap_or(true)
     }
 
-    /// Forgets everything. True if there was something.
+    /// Forgets everything but the pins. True if there was something.
     fn clear(&self) -> bool {
+        forget_unpinned(&mut self.entries.lock().unwrap())
+    }
+
+    /// Call with `entries` locked, so two saves never run at once.
+    fn save_pins(&self, entries: &[Entry]) -> Result<(), String> {
+        pins::save(&self.dir, entries, &self.unloaded)
+            .inspect_err(|e| log::warn!("clipboard: can't save pins: {e}"))
+    }
+
+    fn pin(&self, id: u64) -> Result<(), String> {
         let mut entries = self.entries.lock().unwrap();
-        let had = !entries.is_empty();
-        entries.drain(..).for_each(delete_file);
-        had
+        let i = entries
+            .iter()
+            .position(|e| e.view.id == id)
+            .ok_or("no such item")?;
+        entries[i].view.pinned ^= true;
+        if let Err(e) = self.save_pins(&entries) {
+            entries[i].view.pinned ^= true;
+            return Err(e);
+        }
+        drop(entries);
+        self.publish();
+        Ok(())
+    }
+
+    fn search(&self, query: &str) -> Vec<u64> {
+        search(&self.entries.lock().unwrap(), query)
     }
 
     fn add(&self, copied: Copied, quiet: bool) {
@@ -149,86 +178,26 @@ impl Ctx {
                 }
                 entry
             }
-            None => match self.new_entry(self.next_id.fetch_add(1, Ordering::Relaxed), copied) {
-                Some(entry) => entry,
-                None => return,
-            },
+            None => {
+                let id = self.next_id.fetch_add(1, Ordering::Relaxed);
+                match new_entry(&self.dir, id, copied) {
+                    Some(entry) => entry,
+                    None => return,
+                }
+            }
         };
         entry.view.copied_at = now_ms();
         entry.view.quiet = quiet;
 
+        let pinned = entry.view.pinned;
         let mut entries = self.entries.lock().unwrap();
         entries.insert(0, entry);
-        let mut pictures = 0;
-        let mut kept = Vec::with_capacity(entries.len());
-        for (i, e) in entries.drain(..).enumerate() {
-            let is_picture = matches!(e.content, Content::Picture { .. });
-            pictures += is_picture as usize;
-            if i < MAX_ITEMS && (!is_picture || pictures <= MAX_PICTURES) {
-                kept.push(e);
-            } else {
-                delete_file(e);
-            }
+        prune(&mut entries);
+        if pinned {
+            let _ = self.save_pins(&entries);
         }
-        *entries = kept;
         drop(entries);
         self.publish();
-    }
-
-    fn new_entry(&self, id: u64, copied: Copied) -> Option<Entry> {
-        let mut view = ItemView {
-            id,
-            kind: Kind::Text,
-            preview: None,
-            chars: None,
-            thumb: None,
-            width: None,
-            height: None,
-            path: None,
-            names: Vec::new(),
-            screenshot: copied.screenshot,
-            source: copied.source,
-            copied_at: 0,
-            quiet: false,
-        };
-        let content = match copied.clip {
-            Clip::Text(text) => {
-                view.preview = Some(preview(&text));
-                view.chars = Some(text.chars().count());
-                Content::Text(text)
-            }
-            Clip::Files(paths) => {
-                view.kind = Kind::Files;
-                view.names = paths
-                    .iter()
-                    .map(|p| {
-                        p.file_name()
-                            .map_or_else(|| p.to_string_lossy(), |n| n.to_string_lossy())
-                            .to_string()
-                    })
-                    .collect();
-                Content::Files(paths)
-            }
-            Clip::Picture(picture) => {
-                view.kind = Kind::Image;
-                let path = self.dir.join(format!("clip-{id}.png"));
-                let saved = image::encode_png(&picture)
-                    .and_then(|png| std::fs::write(&path, png).map_err(|e| e.to_string()));
-                if let Err(e) = saved {
-                    log::warn!("clipboard: can't save picture: {e}");
-                    return None;
-                }
-                view.thumb = thumb_url(&picture);
-                view.width = Some(picture.width);
-                view.height = Some(picture.height);
-                view.path = Some(path.to_string_lossy().to_string());
-                Content::Picture {
-                    path,
-                    fingerprint: image::fingerprint(&picture),
-                }
-            }
-        };
-        Some(Entry { view, content })
     }
 
     fn find<T>(&self, id: u64, f: impl FnOnce(&Entry) -> T) -> Result<T, String> {
@@ -279,10 +248,14 @@ impl Ctx {
     fn remove(&self, id: u64) {
         let removed = {
             let mut entries = self.entries.lock().unwrap();
-            entries
+            let removed = entries
                 .iter()
                 .position(|e| e.view.id == id)
-                .map(|i| entries.remove(i))
+                .map(|i| entries.remove(i));
+            if removed.as_ref().is_some_and(|e| e.view.pinned) {
+                let _ = self.save_pins(&entries);
+            }
+            removed
         };
         if let Some(entry) = removed {
             delete_file(entry);
@@ -345,6 +318,115 @@ impl Ctx {
             _ => Err("not text".to_string()),
         })?
     }
+}
+
+fn new_entry(dir: &Path, id: u64, copied: Copied) -> Option<Entry> {
+    let mut view = ItemView {
+        id,
+        kind: Kind::Text,
+        preview: None,
+        chars: None,
+        thumb: None,
+        width: None,
+        height: None,
+        path: None,
+        names: Vec::new(),
+        screenshot: copied.screenshot,
+        source: copied.source,
+        copied_at: 0,
+        quiet: false,
+        pinned: false,
+    };
+    let content = match copied.clip {
+        Clip::Text(text) => {
+            view.preview = Some(preview(&text));
+            view.chars = Some(text.chars().count());
+            Content::Text(text)
+        }
+        Clip::Files(paths) => {
+            view.kind = Kind::Files;
+            view.names = paths
+                .iter()
+                .map(|p| {
+                    p.file_name()
+                        .map_or_else(|| p.to_string_lossy(), |n| n.to_string_lossy())
+                        .to_string()
+                })
+                .collect();
+            Content::Files(paths)
+        }
+        Clip::Picture(picture) => {
+            view.kind = Kind::Image;
+            let path = dir.join(format!("clip-{id}.png"));
+            // A pinned picture being reloaded is already on disk.
+            let saved = if path.exists() {
+                Ok(())
+            } else {
+                image::encode_png(&picture)
+                    .and_then(|png| std::fs::write(&path, png).map_err(|e| e.to_string()))
+            };
+            if let Err(e) = saved {
+                log::warn!("clipboard: can't save picture: {e}");
+                return None;
+            }
+            view.thumb = thumb_url(&picture);
+            view.width = Some(picture.width);
+            view.height = Some(picture.height);
+            view.path = Some(path.to_string_lossy().to_string());
+            Content::Picture {
+                path,
+                fingerprint: image::fingerprint(&picture),
+            }
+        }
+    };
+    Some(Entry { view, content })
+}
+
+/// Drops the oldest unpinned entries over the limits. Pins don't count.
+fn prune(entries: &mut Vec<Entry>) {
+    let (mut items, mut pictures) = (0, 0);
+    let mut kept = Vec::with_capacity(entries.len());
+    for e in entries.drain(..) {
+        let is_picture = matches!(e.content, Content::Picture { .. });
+        let fits = items < MAX_ITEMS && (!is_picture || pictures < MAX_PICTURES);
+        if !e.view.pinned && fits {
+            items += 1;
+            pictures += is_picture as usize;
+        }
+        if e.view.pinned || fits {
+            kept.push(e);
+        } else {
+            delete_file(e);
+        }
+    }
+    *entries = kept;
+}
+
+fn forget_unpinned(entries: &mut Vec<Entry>) -> bool {
+    let before = entries.len();
+    let (kept, dropped): (Vec<_>, Vec<_>) = entries.drain(..).partition(|e| e.view.pinned);
+    dropped.into_iter().for_each(delete_file);
+    *entries = kept;
+    entries.len() != before
+}
+
+/// Ids of the entries holding `query` (any case) in their whole text, file
+/// paths or source app.
+fn search(entries: &[Entry], query: &str) -> Vec<u64> {
+    let query = query.to_lowercase();
+    let has = |text: &str| text.to_lowercase().contains(&query);
+    entries
+        .iter()
+        .filter(|e| {
+            e.view.source.as_deref().is_some_and(has)
+                || match &e.content {
+                    Content::Text(text) => has(text),
+                    Content::Files(paths) => paths.iter().any(|p| has(&p.to_string_lossy())),
+                    Content::Picture { .. } => false,
+                }
+        })
+        .map(|e| e.view.id)
+        .collect()
 }
 
 fn delete_file(entry: Entry) {
@@ -474,14 +556,14 @@ impl Provider for ClipboardProvider {
             .app_data_dir()
             .unwrap_or_else(|_| std::env::temp_dir())
             .join("clipboard");
-        // Pictures from the previous run.
-        let _ = std::fs::remove_dir_all(&dir);
-        let _ = std::fs::create_dir_all(&dir);
+        // Keeps the pins and removes the rest of the previous run.
+        let loaded = pins::load(&dir);
         let ctx = Arc::new(Ctx {
             hub,
             dir,
-            entries: Mutex::default(),
-            next_id: AtomicU64::new(1),
+            entries: Mutex::new(loaded.entries),
+            next_id: AtomicU64::new(loaded.next_id),
+            unloaded: loaded.unloaded,
         });
         *self.ctx.lock().unwrap() = Some(ctx.clone());
         ctx.publish();
@@ -502,6 +584,16 @@ impl Provider for ClipboardProvider {
         };
         match action {
             "copy" => ctx.copy(id()?)?,
+            // False: it's on the clipboard, but the window didn't take the focus.
+            "paste" => {
+                ctx.copy(id()?)?;
+                return Ok(Value::Bool(paste::into_last_window()));
+            }
+            "pin" => ctx.pin(id()?)?,
+            "search" => {
+                let query = payload["query"].as_str().unwrap_or_default();
+                return Ok(ctx.search(query).into());
+            }
             "remove" => ctx.remove(id()?),
             "clear" => {
                 ctx.clear();
@@ -532,5 +624,105 @@ mod tests {
         assert_eq!(preview("  hello \n\n  world\t!  "), "hello world !");
         let long = "word ".repeat(200);
         assert_eq!(preview(&long).chars().count(), PREVIEW_CHARS);
+    }
+
+    fn temp(name: &str) -> PathBuf {
+        let dir = std::env::temp_dir().join(format!("island-clip-{name}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        dir
+    }
+
+    fn entry(dir: &Path, id: u64, clip: Clip, pinned: bool) -> Entry {
+        let copied = Copied {
+            clip,
+            source: None,
+            screenshot: false,
+            own: false,
+        };
+        let mut entry = new_entry(dir, id, copied).unwrap();
+        entry.view.pinned = pinned;
+        entry
+    }
+
+    fn picture(shade: u8) -> Clip {
+        Clip::Picture(Picture {
+            width: 2,
+            height: 2,
+            rgba: [shade, shade, shade, 255].repeat(4),
+        })
+    }
+
+    fn ids(entries: &[Entry]) -> Vec<u64> {
+        entries.iter().map(|e| e.view.id).collect()
+    }
+
+    #[test]
+    fn pins_are_never_pruned_or_cleared() {
+        let dir = temp("prune");
+        // Newest first: more than the limits, then two old pins.
+        let mut entries: Vec<Entry> = (0..MAX_PICTURES as u64 + 2)
+            .map(|i| entry(&dir, i, picture(i as u8), false))
+            .chain((100..130).map(|i| entry(&dir, i, Clip::Text(i.to_string()), false)))
+            .chain([
+                entry(&dir, 200, Clip::Text("pinned".into()), true),
+                entry(&dir, 201, picture(201), true),
+            ])
+            .collect();
+        prune(&mut entries);
+        assert_eq!(entries.len(), MAX_ITEMS + 2);
+        let pictures = entries.iter().filter(|e| e.view.kind == Kind::Image);
+        assert_eq!(pictures.count(), MAX_PICTURES + 1);
+        assert!(!dir.join(format!("clip-{MAX_PICTURES}.png")).exists());
+
+        assert!(forget_unpinned(&mut entries));
+        assert_eq!(ids(&entries), [200, 201]);
+        assert!(dir.join("clip-201.png").exists() && !dir.join("clip-0.png").exists());
+        assert!(!forget_unpinned(&mut entries));
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn pins_survive_a_restart() {
+        let dir = temp("reload");
+        let entries = [
+            entry(&dir, 1, Clip::Text("secret draft".into()), false),
+            entry(&dir, 2, picture(2), false),
+            entry(&dir, 3, Clip::Text("kept".into()), true),
+            entry(&dir, 4, picture(4), true),
+            entry(&dir, 5, Clip::Files(vec!["a.txt".into()]), true),
+        ];
+        pins::save(&dir, &entries, &[]).unwrap();
+        let json = std::fs::read_to_string(dir.join("pinned.json")).unwrap();
+        assert!(!json.contains("secret draft"));
+
+        let loaded = pins::load(&dir);
+        assert_eq!(ids(&loaded.entries), [3, 4, 5]);
+        assert!(loaded.entries.iter().all(|e| e.view.pinned && e.view.quiet));
+        assert_eq!(loaded.next_id, 6);
+        assert!(dir.join("clip-4.png").exists() && !dir.join("clip-2.png").exists());
+        assert!(loaded.entries[1].view.thumb.is_some());
+
+        // A damaged list deletes no picture, and their ids aren't reused.
+        std::fs::write(dir.join("pinned.json"), "[").unwrap();
+        let damaged = pins::load(&dir);
+        assert!(damaged.entries.is_empty() && dir.join("clip-4.png").exists());
+        assert_eq!(damaged.next_id, 5);
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn searches_the_whole_text() {
+        let dir = temp("search");
+        let long = format!("{}Needle at the end", "word ".repeat(200));
+        let entries = [
+            entry(&dir, 1, Clip::Text(long), false),
+            entry(&dir, 2, Clip::Files(vec![r"C:\x\Report.pdf".into()]), false),
+        ];
+        assert!(!entries[0].view.preview.as_ref().unwrap().contains("Needle"));
+        assert_eq!(search(&entries, "needle"), [1]);
+        assert_eq!(search(&entries, "REPORT"), [2]);
+        assert!(search(&entries, "absent").is_empty());
+        let _ = std::fs::remove_dir_all(dir);
     }
 }

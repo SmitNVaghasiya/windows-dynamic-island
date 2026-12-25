@@ -1,8 +1,8 @@
 import { ClipboardIcon } from "lucide-react";
 /**
  * Clipboard — what you copy shows up in the island for a moment, screenshots
- * open it with the picture, and the latest items stay listed to copy again,
- * drag out, keep on the shelf or ask Claude about.
+ * open it with the picture, and the latest items stay listed to search, paste,
+ * pin, drag out, keep on the shelf or ask Claude about.
  * Backend: `src-tauri/src/providers/clipboard/`.
  */
 import { Block, Desc } from "../../components/ui/card";
@@ -22,6 +22,7 @@ const FLASH_MS = 3000;
 /** A fresh picture is shown big in the panel for this long. */
 const HERO_MS = 20_000;
 const ROW = 48;
+const SEARCH = 38;
 const MAX_ROWS = 4;
 
 function ClipboardSettings() {
@@ -69,7 +70,7 @@ export const clipboardModule: IslandModule = {
 				width: 340,
 			},
 			expanded: <ClipboardPanel state={state} hero={hero} />,
-			expandedSize: { width: 560, height: 46 + (hero ? 124 : 0) + rows * ROW },
+			expandedSize: { width: 560, height: 46 + (items.length ? SEARCH : 0) + (hero ? 124 : 0) + rows * ROW },
 			alert: latest?.screenshot
 				? { content: <ClipboardAlert item={latest} />, width: 380, opensOnHover: true }
 				: undefined,

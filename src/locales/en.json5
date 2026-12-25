@@ -952,7 +952,13 @@
     // {n}: number of characters
     chars: "{n} characters",
     empty: "Copy something and it shows up here.",
-    hint: "Click to copy again · drag pictures and files out",
+    hint: "Click to paste · drag pictures and files out",
+    search: "Search your clipboard",
+    noMatch: "Nothing matches.",
+    paste: "Click to paste",
+    notPasted: "Copied, but not pasted. Press Ctrl+V where you want it.",
+    pin: "Pin (saved on this PC)",
+    unpin: "Unpin",
     clear: "Clear",
     copy: "Copy again",
     copiedAgain: "Copied!",
@@ -961,6 +967,7 @@
     kept: "On the shelf",
     // Short button labels next to a fresh picture
     short: {
+      paste: "Paste",
       copy: "Copy",
       ask: "Ask Claude",
       keep: "Keep",
@@ -969,7 +976,7 @@
     remove: "Remove",
     // File name for a picture saved from the clipboard (a date follows)
     fileName: "Clipboard",
-    privacy: "Text is only kept in memory and is gone when the island closes. What password managers copy is never read.",
+    privacy: "Only what you pin is saved on this PC, until you unpin or remove it. The rest is gone when the island closes (pictures are temporary files, deleted at the next start). What password managers mark as private is never read.",
     showOnCopy: {
       label: "Show what you copy",
       desc: "The island shows what you just copied for a moment.",

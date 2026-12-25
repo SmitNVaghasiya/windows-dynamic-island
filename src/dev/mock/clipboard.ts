@@ -15,6 +15,7 @@ const item = (fields: Record<string, unknown>) => ({
 	source: null,
 	copiedAt: Date.now(),
 	quiet: true,
+	pinned: false,
 	...fields,
 });
 
@@ -60,7 +61,13 @@ export const clipboard = defineMock({
 			run: () => copy({ preview: "const answer = 42;", chars: 18, source: "Visual Studio Code" }),
 		},
 	],
-	actions: { clipboard: { clear: () => state.set({ items: [] }) } },
+	actions: {
+		clipboard: {
+			clear: () => state.set((s) => ({ items: s.items.filter((i) => i.pinned) })),
+			pin: (id) => state.set((s) => ({ items: s.items.map((i) => (i.id === id ? { ...i, pinned: !i.pinned } : i)) })),
+			paste: () => false,
+		},
+	},
 });
 
 export const setClipboard = state.set;

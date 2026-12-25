@@ -20,6 +20,8 @@ export interface ClipItem {
 	copiedAt: number;
 	/** Copied again from the island: no "copied" pill. */
 	quiet: boolean;
+	/** Saved to disk and never pruned. */
+	pinned: boolean;
 }
 
 export interface ClipboardState {
@@ -29,5 +31,7 @@ export interface ClipboardState {
 export const CLIPBOARD_PROVIDER = "clipboard";
 export const CLIPBOARD_YELLOW = "#FFD60A";
 
-export const clipAction = <T = unknown>(action: "copy" | "remove" | "drag" | "open" | "keep" | "text", id: number) =>
-	providerAction<T>(CLIPBOARD_PROVIDER, action, id);
+export const clipAction = <T = unknown>(
+	action: "copy" | "paste" | "pin" | "remove" | "drag" | "open" | "keep" | "text",
+	id: number,
+) => providerAction<T>(CLIPBOARD_PROVIDER, action, id);
